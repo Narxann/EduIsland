@@ -3,47 +3,153 @@
   "_tailbar": "Aral -> 4 buleg (chapter) -> tus bur 4 uruu (room). rooms jagsaaltad zuvhun belen bolson faily nemne. Bulgiin ner, uliral ni TAAMAG, suruh bichigtei tulgaj zasna.",
   "islands": [
     {
-      "id": "physics", "name": "Физик", "title": "Физикийн арал", "order": 1,
-      "color": "#F2A93B", "accent": "#FFD84D",
+      "id": "physics",
+      "name": "Физик",
+      "title": "Физикийн арал",
+      "order": 1,
+      "color": "#F2A93B",
+      "accent": "#FFD84D",
       "desc": "Хөдөлгөөн, энерги, цахилгаан, гэрэл.",
       "chapters": [
-        {"id": 1, "name": "Хөдөлгөөн ба хүч", "semester": "1-р улирал", "rooms": ["ch1_r1.json"]},
-        {"id": 2, "name": "Температур ба энерги", "semester": "1-р улирал", "rooms": []},
-        {"id": 3, "name": "Цахилгаан ба соронз", "semester": "2-р улирал", "rooms": []},
-        {"id": 4, "name": "Гэрэл ба дуу", "semester": "2-р улирал", "rooms": []}
+        {
+          "id": 1,
+          "name": "Хөдөлгөөн ба хүч",
+          "semester": "1-р улирал",
+          "rooms": [
+            "ch1_r1.json"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Температур ба энерги",
+          "semester": "1-р улирал",
+          "rooms": []
+        },
+        {
+          "id": 3,
+          "name": "Цахилгаан ба соронз",
+          "semester": "2-р улирал",
+          "rooms": [
+            "ch3_r1.json"
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Гэрэл ба дуу",
+          "semester": "2-р улирал",
+          "rooms": []
+        }
       ]
     },
     {
-      "id": "math", "name": "Математик", "title": "Математикийн арал", "order": 2,
-      "color": "#7B6CF6", "accent": "#F2C94C",
+      "id": "math",
+      "name": "Математик",
+      "title": "Математикийн арал",
+      "order": 2,
+      "color": "#7B6CF6",
+      "accent": "#F2C94C",
       "desc": "Тоо, алгебр, геометр. Пирамид, планетари, алтан нуман хаалга.",
       "chapters": [
-        {"id": 1, "name": "Тоо ба зэрэг язгуур", "semester": "1-р улирал", "rooms": ["ch1_r1.json"]},
-        {"id": 2, "name": "Илэрхийлэл ба тэгшитгэл", "semester": "1-р улирал", "rooms": []},
-        {"id": 3, "name": "Дараалал ба функц", "semester": "2-р улирал", "rooms": []},
-        {"id": 4, "name": "Геометр ба статистик", "semester": "2-р улирал", "rooms": []}
+        {
+          "id": 1,
+          "name": "Тоо ба зэрэг язгуур",
+          "semester": "1-р улирал",
+          "rooms": [
+            "ch1_r1.json"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Илэрхийлэл ба тэгшитгэл",
+          "semester": "1-р улирал",
+          "rooms": []
+        },
+        {
+          "id": 3,
+          "name": "Дараалал ба функц",
+          "semester": "2-р улирал",
+          "rooms": []
+        },
+        {
+          "id": 4,
+          "name": "Геометр ба статистик",
+          "semester": "2-р улирал",
+          "rooms": []
+        }
       ]
     },
     {
-      "id": "chemistry", "name": "Хими", "title": "Химийн арал", "order": 3,
-      "color": "#3FC1C9", "accent": "#B46CFF",
+      "id": "chemistry",
+      "name": "Хими",
+      "title": "Химийн арал",
+      "order": 3,
+      "color": "#3FC1C9",
+      "accent": "#B46CFF",
       "desc": "Бодис ба урвал. Шилэн цэцэрлэг, колбон цамхаг, өнгөт усан сан.",
       "chapters": [
-        {"id": 1, "name": "Бодис ба түүний бүтэц", "semester": "1-р улирал", "rooms": ["ch1_r1.json"]},
-        {"id": 2, "name": "Бүлэг 2", "semester": "1-р улирал", "rooms": []},
-        {"id": 3, "name": "Бүлэг 3", "semester": "2-р улирал", "rooms": []},
-        {"id": 4, "name": "Бүлэг 4", "semester": "2-р улирал", "rooms": []}
+        {
+          "id": 1,
+          "name": "Бодис ба түүний бүтэц",
+          "semester": "1-р улирал",
+          "rooms": [
+            "ch1_r1.json"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Бүлэг 2",
+          "semester": "1-р улирал",
+          "rooms": []
+        },
+        {
+          "id": 3,
+          "name": "Бүлэг 3",
+          "semester": "2-р улирал",
+          "rooms": []
+        },
+        {
+          "id": 4,
+          "name": "Бүлэг 4",
+          "semester": "2-р улирал",
+          "rooms": []
+        }
       ]
     },
     {
-      "id": "informatics", "name": "Мэдээлэл зүй", "title": "Мэдээлэл зүйн арал", "order": 4,
-      "color": "#2ED39A", "accent": "#5DF2FF",
+      "id": "informatics",
+      "name": "Мэдээлэл зүй",
+      "title": "Мэдээлэл зүйн арал",
+      "order": 4,
+      "color": "#2ED39A",
+      "accent": "#5DF2FF",
       "desc": "Компьютер ба алгоритм. Сервер цамхаг, антенн, гэрэлтэй хэлхээ.",
       "chapters": [
-        {"id": 1, "name": "Алгоритм", "semester": "1-р улирал", "rooms": ["ch1_r1.json"]},
-        {"id": 2, "name": "Бүлэг 2", "semester": "1-р улирал", "rooms": []},
-        {"id": 3, "name": "Бүлэг 3", "semester": "2-р улирал", "rooms": []},
-        {"id": 4, "name": "Бүлэг 4", "semester": "2-р улирал", "rooms": []}
+        {
+          "id": 1,
+          "name": "Алгоритм",
+          "semester": "1-р улирал",
+          "rooms": [
+            "ch1_r1.json"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Бүлэг 2",
+          "semester": "1-р улирал",
+          "rooms": []
+        },
+        {
+          "id": 3,
+          "name": "Бүлэг 3",
+          "semester": "2-р улирал",
+          "rooms": []
+        },
+        {
+          "id": 4,
+          "name": "Бүлэг 4",
+          "semester": "2-р улирал",
+          "rooms": []
+        }
       ]
     }
   ]

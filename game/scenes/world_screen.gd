@@ -29,7 +29,7 @@ func _ready() -> void:
 	var isl := ContentLoader.get_island(subj)
 	var total := ContentLoader.total_rooms(subj)
 	_sheet("Үргэлжлүүлэх", "%s · %d / %d өрөө" % [isl.get("title", subj), GameState.done_count(subj), total],
-		"Орох", func(): main.show_screen("island", {"subject": subj}))
+		"Орох", func(): main.show_screen("island3d", {"subject": subj}))
 
 
 func _island(isl: Dictionary, center: Vector2) -> Control:
@@ -55,7 +55,7 @@ func _island(isl: Dictionary, center: Vector2) -> Control:
 	var sb := UI.box_style(gray.lerp(Color("#5ea443"), 0.15 + 0.85 * f), 90, col, 10)
 	for st in ["normal", "hover", "focus", "pressed"]:
 		top.add_theme_stylebox_override(st, sb)
-	top.pressed.connect(func(): main.show_screen("island", {"subject": isl["id"]}))
+	top.pressed.connect(func(): main.show_screen("island3d", {"subject": isl["id"]}))
 	box.add_child(top)
 
 	# deerh label (prototype-iin .lab.subj)

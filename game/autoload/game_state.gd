@@ -81,8 +81,12 @@ func chapter_done_rooms(subject: String, c: int) -> int:
 
 
 ## Umnuh bulgee duusgahad guur zasagdaj daraagiin buleg neegdene
+## Uruugui (haraahan belen bish) buleg-iig algasna.
 func chapter_unlocked(subject: String, c: int) -> bool:
-	return c <= 1 or chapter_done(subject, c - 1)
+	for k in range(1, c):
+		if ContentLoader.room_count(subject, k) > 0 and not chapter_done(subject, k):
+			return false
+	return true
 
 
 ## Uruu shugaman neegdene: umnuh uruugee duusgasan bol l neegdene

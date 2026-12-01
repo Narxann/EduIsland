@@ -11,6 +11,11 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "game" / "content"
 SUBJECTS = {"math", "physics", "informatics", "chemistry"}
 TYPES = {"mcq", "number", "order"}
+# tusgai togloomuud: game_data-d zaaval baih talbaruud (game/minigames/registry.gd-tei taaruulna)
+GAMES = {
+    "quiz": [],
+    "physics_circuit": ["items", "question", "options", "answer"],
+}
 
 errors = []
 warnings = []
@@ -112,7 +117,15 @@ def main():
                 sec = data.get("textbook_section", "")
                 if not sec or sec.startswith("TODO"):
                     warn(where, "textbook_section buglugduugui (ML-iin sedev ene talbaraas tootsogdono)")
+                game = data.get("game", "quiz")
+                if game not in GAMES:
+                    err(where, f"game '{game}' burtgeegui. Bolomjtoi: {sorted(GAMES)}")
+                for key in GAMES.get(game, []):
+                    if key not in data.get("game_data", {}):
+                        err(where, f"game_data.{key} alga ({game}-d zaaval)")
                 qs = data.get("questions", [])
+                if game != "quiz":
+                    continue
                 if not (3 <= len(qs) <= 10):
                     warn(where, f"asuultiin too {len(qs)} (zuvlumj: 5-8)")
                 for i, q in enumerate(qs):

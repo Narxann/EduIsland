@@ -1,7 +1,7 @@
 extends Control
 ## Undsen scene. Prototype-iin butets:
 ##   deed bar: [<-] [garchig] [coin] [≡]
-##   dund: solidog delgets (profile / world / island / room)
+##   dund: solidog delgets (profile / world / island3d / lab / room / island=jagsaalt)
 ##   deer ni: toast, menu
 ## Delgets solih: main.show_screen("island", {"subject": "physics"})
 
@@ -9,7 +9,8 @@ const SCREENS := {
 	"profile": preload("res://scenes/profile_screen.gd"),
 	"world": preload("res://scenes/world_screen.gd"),
 	"island": preload("res://scenes/island_screen.gd"),
-	"room": preload("res://scenes/room_screen.gd"),
+	"island3d": preload("res://world/island_world.gd"),
+	"lab": preload("res://world/lab_world.gd"),
 }
 const TEACHER_WEB_URL := "https://eduisland-teacher.vercel.app"   # deploy hiisnii daraa solino
 
@@ -185,10 +186,16 @@ func show_screen(name: String, args := {}) -> void:
 	_menu.visible = false
 	for c in _content.get_children():
 		c.queue_free()
-	if not SCREENS.has(name):
+	var scr: Script
+	if name == "room":
+		# uruu: JSON-ii "game" talbaraar togloomoo songono (baihgui bol quiz)
+		scr = MiniGames.script_for(ContentLoader.get_room(args.get("subject", ""), args.get("c", 1), args.get("r", 1)))
+	elif SCREENS.has(name):
+		scr = SCREENS[name]
+	else:
 		push_error("tanigdahgui delgets: " + name)
 		return
-	var s: Control = SCREENS[name].new()
+	var s: Control = scr.new()
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	s.set("main", self)
 	s.set("args", args)
