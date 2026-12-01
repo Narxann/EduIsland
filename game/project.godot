@@ -1,5 +1,5 @@
 ; Engine configuration file.
-; Godot 4.4 deer neegeerei.
+; Godot 4.7 deer neegeerei (standard, .NET bish).
 
 config_version=5
 
@@ -8,7 +8,7 @@ config_version=5
 config/name="EduIsland"
 config/description="Offline ajilladag, togloomchilson surgaltiin app (8-r angi)"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.4", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]

@@ -17,7 +17,7 @@ AI Changemakers 100x100 Capstone төсөл · C түвшин (ML + GenAI) · 5 
 ## Шийдэл
 | Хэсэг | Технологи | Хавтас |
 |---|---|---|
-| Сурагчийн тоглоом (Android + Web) | Godot 4.4 (Compatibility renderer, low-poly 3D), GDScript | `game/` |
+| Сурагчийн тоглоом (Android + Web) | Godot 4.7 (Compatibility renderer, low-poly 3D), GDScript | `game/` |
 | Багшийн вэб самбар | React + Vite | `web/` |
 | Backend API | FastAPI (Python) | `backend/` |
 | Өгөгдлийн сан | Supabase Postgres | `supabase/` |
@@ -71,7 +71,7 @@ npm run dev                      # http://localhost:5173
 "Туршилтын өгөгдлөөр үзэх" товчоор backend-гүйгээр ч харж болно.
 
 ### Тоглоом
-1. [Godot 4.4](https://godotengine.org/download)-ийг татаж суулгана.
+1. [Godot 4.7](https://godotengine.org/download)-ийн **стандарт (.NET биш)** хувилбарыг татаж суулгана.
 2. `game/project.godot`-ийг нээгээд F5 дарна.
 3. Тест ажиллуулах: `godot --headless --path game -s res://tests/smoke_test.gd`
 4. Android export: Project → Export → Android (Android SDK болон debug keystore хэрэгтэй).

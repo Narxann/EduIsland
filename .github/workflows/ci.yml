@@ -31,11 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Godot 4.4.1 tatah
+      - name: Godot 4.7.2 tatah
         run: |
-          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
           unzip -q godot.zip
       - name: Smoke test
         run: |
-          ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --import || true
-          ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game -s res://tests/smoke_test.gd
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --import || true
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game -s res://tests/smoke_test.gd
