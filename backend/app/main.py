@@ -1,0 +1,239 @@
+"""
+EduIsland backend (FastAPI).
+Ajilluulah: uvicorn app.main:app --reload   (backend/ hawtsaas)
+Barimt bichig: http://127.0.0.1:8000/docs
+"""
+import hashlib
+import os
+import secrets
+import time
+from collections import defaultdict
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from . import llm
+from .features import FEATURES, label, make_features
+from .model import StudentModel, TeacherCluster
+from .store import make_store
+
+load_dotenv()
+
+app = FastAPI(title="EduIsland API", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv("CORS_ORIGINS", "*").split(","),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+store = make_store()
+student_model = StudentModel()
+teacher_cluster = TeacherCluster()
+
+
+# ---------- schema ----------
+
+class Attempt(BaseModel):
+    skill_id: str
+    correct: bool = True
+    attempts: int = 1
+    hints_used: int = 0
+    sec: float = 0
+    ts: float
+
+
+class PredictIn(BaseModel):
+    history: list[Attempt] = Field(default_factory=list, description="umnuh oroldlogo, tsagaar eremblesen")
+    skill_id: str
+    difficulty: int = 1
+    ts: float | None = None
+
+
+class SyncIn(BaseModel):
+    student_code: str
+    class_code: str
+    nickname: str = ""
+    events: list[dict]
+
+
+class ClassIn(BaseModel):
+    school: str
+    grade: int = 8
+    name: str = Field(description="ж: 8А")
+    student_count: int = 30
+
+
+class ExplainIn(BaseModel):
+    subject: str
+    question: str
+    student_answer: str
+    correct_answer: str
+
+
+# ---------- tuslah ----------
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def teacher_class(class_code: str, authorization: str = Header(default="")) -> dict:
+    """Bagshiin token shalgana: Authorization: Bearer <token>"""
+    c = store.get_class(class_code.upper())
+    token = authorization.removeprefix("Bearer ").strip()
+    if not c or not token or not secrets.compare_digest(c["token_hash"], _hash(token)):
+        raise HTTPException(401, "Ангийн код эсвэл багшийн түлхүүр буруу")
+    return c
+
+
+def _attempts_by_student(events: list[dict]) -> dict[str, list[dict]]:
+    by = defaultdict(list)
+    for e in events:
+        if e["type"] == "attempt":
+            by[e["student_code"]].append({**e["payload"], "ts": e["ts"]})
+    for v in by.values():
+        v.sort(key=lambda a: a["ts"])
+    return by
+
+
+# ---------- endpoints ----------
+
+@app.get("/health")
+def health():
+    return {"ok": True, "model": student_model.name, "features": FEATURES}
+
+
+@app.post("/predict")
+def predict(body: PredictIn):
+    """Suragch daraagiin asuultad (skill_id) anh udaa zuv hariulah magadlal."""
+    hist = [a.model_dump() for a in body.history]
+    ts = body.ts or (hist[-1]["ts"] + 60 if hist else time.time())
+    row = make_features(hist, body.skill_id, body.difficulty, ts)
+    p = student_model.predict([row])[0]
+    return {"p_correct": round(p, 4), "model": student_model.name, "features": dict(zip(FEATURES, row))}
+
+
+@app.post("/sync")
+def sync(body: SyncIn):
+    """App-aas offline queue irne. event_id davhardval toolohgui (dahin ilgeesen ch zugeer)."""
+    cls = store.get_class(body.class_code.upper())
+    if not cls:
+        raise HTTPException(404, "Ангийн код олдсонгүй")
+    code = body.student_code
+    if code.startswith("local-") or not code:
+        # anh udaa serverd orj irj baigaa suragch: jinhene kod ugnu
+        code = "S-" + secrets.token_hex(3).upper()
+    store.upsert_student(code, cls["class_code"], body.nickname[:30])
+    rows, accepted = [], []
+    for e in body.events:
+        eid, typ = e.get("event_id"), e.get("type")
+        if not eid or typ not in ("attempt", "help"):
+            continue
+        payload = {k: v for k, v in e.items() if k not in ("event_id", "type", "ts")}
+        rows.append({"event_id": eid, "student_code": code, "class_code": cls["class_code"],
+                     "type": typ, "ts": float(e.get("ts", time.time())), "payload": payload})
+        accepted.append(eid)
+    store.insert_events(rows)
+    return {"accepted": accepted, "student_code": code}
+
+
+@app.post("/teacher/classes")
+def create_class(body: ClassIn):
+    """Bagsh angi uusgene. Token-iig NEG L UDAA haruulna, bagsh hadgalna."""
+    code = f"{body.grade}{body.name[-1:].upper()}-{secrets.randbelow(9000) + 1000}"
+    token = secrets.token_urlsafe(16)
+    store.create_class({"class_code": code, "school": body.school, "grade": body.grade, "name": body.name,
+                        "student_count": body.student_count, "token_hash": _hash(token)})
+    return {"class_code": code, "teacher_token": token}
+
+
+@app.get("/teacher/classes/{class_code}/summary")
+def class_summary(cls: dict = Depends(teacher_class)):
+    """Bagshiin dashboard: suragch burийн tuluv, ML buleg, ersdel, angiin sul sedvuud."""
+    students = store.class_students(cls["class_code"])
+    events = store.class_events(cls["class_code"])
+    by = _attempts_by_student(events)
+    helps = defaultdict(list)
+    for e in events:
+        if e["type"] == "help":
+            helps[e["student_code"]].append({**e["payload"], "ts": e["ts"]})
+
+    out, skill_stats = [], defaultdict(lambda: [0, 0])
+    for s in students:
+        hist = by.get(s["student_code"], [])
+        for a in hist:
+            skill_stats[a.get("skill_id", "?")][0] += label(a)
+            skill_stats[a.get("skill_id", "?")][1] += 1
+        # suuliin 20 oroldlogo burt "tuhain uyed" zagvar yu gej taamaglaj baisan be
+        last = hist[-20:]
+        start = len(hist) - len(last)
+        rows = [make_features(hist[:start + i], a.get("skill_id", ""), a.get("difficulty", 1), a["ts"])
+                for i, a in enumerate(last)]
+        probs = student_model.predict(rows)
+        n = len(hist)
+        acc = sum(label(a) for a in hist) / n if n else 0
+        p20 = sum(probs) / len(probs) if probs else 0
+        has_help = len(helps[s["student_code"]]) > 0
+        if n == 0:
+            activity = "red"           # ehleegui
+        elif has_help:
+            activity = "red"           # tuslamj hussen
+        else:
+            activity = "yellow" if time.time() - hist[-1]["ts"] < 3600 else "green"
+        out.append({
+            "student_code": s["student_code"],
+            "nickname": s["nickname"],
+            "attempts": n,
+            "first_try_acc": round(acc, 3),
+            "p_last20": round(p20, 3),
+            "at_risk": n >= 10 and p20 < 0.5,
+            "ml_group": teacher_cluster.group(
+                acc, sum(a.get("hints_used", 0) for a in hist) / max(n, 1),
+                sum(a.get("attempts", 1) for a in hist) / max(n, 1), p20) if n >= 10 else "unknown",
+            "activity": activity,
+            "help_requests": helps[s["student_code"]][-5:],
+        })
+
+    topics = sorted(
+        [{"skill_id": k, "first_try_acc": round(v[0] / v[1], 3), "attempts": v[1]}
+         for k, v in skill_stats.items() if v[1] >= 5],
+        key=lambda x: x["first_try_acc"])
+    # sul = 60%-aas doosh, sain = 60%-aas deesh (neg sedev hoyuland ni orohgui)
+    weak = [t for t in topics if t["first_try_acc"] < 0.6]
+    strong = [t for t in topics if t["first_try_acc"] >= 0.6][::-1]
+    return {
+        "class": {k: cls[k] for k in ("class_code", "school", "grade", "name", "student_count")},
+        "students": out,
+        "weak_topics": weak[:3],
+        "strong_topics": strong[:3],
+        "at_risk_count": sum(1 for s in out if s["at_risk"]),
+        "model": student_model.name,
+    }
+
+
+@app.post("/teacher/classes/{class_code}/ai-report")
+def ai_report(cls: dict = Depends(teacher_class)):
+    """LLM-eer angiin tailan. Ner ilgeehgui, zuvhun too statistik."""
+    s = class_summary(cls)
+    stats = {
+        "suragchiin_too": len(s["students"]),
+        "ersdeltei": s["at_risk_count"],
+        "sul_sedvuud": s["weak_topics"],
+        "sain_sedvuud": s["strong_topics"],
+        "dundaj_zuv_huvi": round(sum(x["first_try_acc"] for x in s["students"]) / max(len(s["students"]), 1), 3),
+    }
+    try:
+        return {"report": llm.ask(llm.class_report_prompt(stats)), "stats": stats}
+    except llm.LLMUnavailable as e:
+        raise HTTPException(503, f"AI одоогоор ажиллахгүй байна: {e}")
+
+
+@app.post("/ai/explain")
+def ai_explain(body: ExplainIn):
+    """Suragch gatsahad (online uyed) LLM tailbar. Hariultiig shuud helehgui."""
+    try:
+        return {"text": llm.ask(llm.explain_prompt(body.subject, body.question, body.student_answer, body.correct_answer))}
+    except llm.LLMUnavailable as e:
+        raise HTTPException(503, f"AI одоогоор ажиллахгүй байна: {e}")

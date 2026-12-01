@@ -1,0 +1,34 @@
+# nuuts zuils - HEZEE CH push hiihgui
+.env
+*.env
+!.env.example
+kaggle.json
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+backend/models/*.joblib
+backend/genai_eval/results.csv
+.pytest_cache/
+
+# node
+node_modules/
+web/dist/
+
+# godot
+game/.godot/
+game/export/
+*.apk
+*.aab
+game/android/
+
+# ML ugugdul (Kaggle-ees tatna, repo-d oruulahgui)
+ml/data/
+*.parquet
+*.csv
+!backend/genai_eval/*.csv
+
+.DS_Store

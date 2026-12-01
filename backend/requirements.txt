@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+python-dotenv>=1.0
+httpx>=0.27
+numpy>=1.26
+pandas>=2.2
+# Colab deer surgasan sklearn-iin huvilbartai ijil baih yostoi (Colab: import sklearn; sklearn.__version__)
+scikit-learn==1.6.1
+joblib>=1.4
+pytest>=8.0
