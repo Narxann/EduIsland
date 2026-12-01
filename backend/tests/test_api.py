@@ -62,6 +62,7 @@ def test_full_flow():
     st = s["students"][0]
     assert st["attempts"] == 12 and st["activity"] == "red" and len(st["help_requests"]) == 1
     assert st["ml_group"] in ("red", "yellow", "green")
+    assert st["total_sec"] == 12 * 30 and st["last_active"] is not None
     names = [t["skill_id"] for t in s["weak_topics"]] + [t["skill_id"] for t in s["strong_topics"]]
     assert len(names) == 2 and len(set(names)) == 2   # neg sedev hoyuland ni orohgui
 

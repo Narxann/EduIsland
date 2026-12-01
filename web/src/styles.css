@@ -102,3 +102,6 @@ dd { margin: 0; font-weight: 900; text-align: right; }
 .bar i { display: block; height: 100%; background: var(--red); border-radius: 5px; }
 .bar i.good { background: var(--green); }
 @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+.classroom { width: 100%; height: auto; display: block; margin-top: 4px; }
+.classroom .kid:hover circle { filter: brightness(1.05); }

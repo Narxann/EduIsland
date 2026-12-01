@@ -17,7 +17,13 @@ export function demoSummary() {
     const p = attempts ? Math.round((acc * 0.8 + r() * 0.2) * 1000) / 1000 : 0
     const help = attempts && r() < 0.15
     const ml = attempts < 10 ? 'unknown' : acc < 0.5 ? 'red' : acc < 0.75 ? 'yellow' : 'green'
+    const today = attempts ? Math.round(300 + r() * 2400) : 0
     return {
+      total_sec: attempts * 45,
+      today_sec: today,
+      last_active: attempts ? Date.now() / 1000 - Math.round(r() * 7200) : null,
+      where: attempts ? { subject: ['physics', 'math', 'chemistry', 'informatics'][i % 4], chapter: 1 + (i % 3), room: 1 + (i % 4) } : null,
+      rooms_played: attempts ? 1 + (i % 9) : 0,
       student_code: `S-DEMO${String(i).padStart(2, '0')}`,
       nickname: n,
       attempts,

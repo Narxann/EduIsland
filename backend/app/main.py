@@ -182,7 +182,15 @@ def class_summary(cls: dict = Depends(teacher_class)):
             activity = "red"           # tuslamj hussen
         else:
             activity = "yellow" if time.time() - hist[-1]["ts"] < 3600 else "green"
+        # hicheel hiisen hugatsaa: niit, unuudur (UB tsagaar), suuld haana baisan
+        today0 = time.time() - (time.time() + 8 * 3600) % 86400
+        last_a = hist[-1] if hist else {}
         out.append({
+            "total_sec": round(sum(float(a.get("sec", 0)) for a in hist)),
+            "today_sec": round(sum(float(a.get("sec", 0)) for a in hist if a["ts"] >= today0)),
+            "last_active": last_a.get("ts"),
+            "where": {k: last_a.get(k) for k in ("subject", "chapter", "room")} if hist else None,
+            "rooms_played": len({(a.get("subject"), a.get("chapter"), a.get("room")) for a in hist if a.get("room")}),
             "student_code": s["student_code"],
             "nickname": s["nickname"],
             "attempts": n,

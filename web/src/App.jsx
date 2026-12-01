@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createClass, getAiReport, getSummary } from './api.js'
 import { demoSummary } from './demo.js'
+import Classroom, { fmtTime } from './Classroom.jsx'
 
 // Багшийн хэсэг: нэвтрэх -> виртуал анги -> сурагч бүрийн дэлгэрэнгүй, AI тайлан.
 // Дизайн нь "EduIsland 4 арал.html" prototype-ийн өнгө, фонт, картыг дагана.
@@ -157,7 +158,6 @@ function Dashboard({ auth, demo, onLogout }) {
 
   const st = data.students
   const helps = st.flatMap((s) => s.help_requests.map((h) => ({ ...h, nickname: s.nickname })))
-  const desks = [...st, ...Array(Math.max(0, data.class.student_count - st.length)).fill(null)]
 
   return (
     <div className="dash">
@@ -181,20 +181,8 @@ function Dashboard({ auth, demo, onLogout }) {
             <h2>Виртуал анги</h2>
             <div className="legend">{Object.entries(ACTIVITY).map(([k, v]) => <span key={k}><i className={v.cls} />{v.label}</span>)}</div>
           </div>
-          <div className="board">Самбар</div>
-          <div className="desks">
-            {desks.map((s, i) => s ? (
-              <button key={s.student_code} className={`desk ${ACTIVITY[s.activity]?.cls} ${sel?.student_code === s.student_code ? 'sel' : ''}`} onClick={() => setSel(s)}>
-                <span className="ava">{s.nickname.slice(0, 1)}</span>
-                <b>{s.nickname}</b>
-                <small>{s.attempts ? `${Math.round(s.first_try_acc * 100)}% зөв` : 'эхлээгүй'}</small>
-                {s.at_risk && <em>эрсдэлтэй</em>}
-                {s.help_requests.length > 0 && <em className="help">тусламж</em>}
-              </button>
-            ) : (
-              <div key={'e' + i} className="desk empty"><small>сул ширээ</small></div>
-            ))}
-          </div>
+          <Classroom data={data} sel={sel} onSelect={setSel} />
+          <p className="quiet tiny">Сурагч дээр дарж дэлгэрэнгүйг харна. Нэрийн доорх цаг нь өнөөдөр хичээллэсэн хугацаа. Шар (!) нь тусламж хүссэн, улаан (!) нь загвараар эрсдэлтэй гарсан сурагч.</p>
         </section>
 
         <aside className="side">
@@ -202,6 +190,10 @@ function Dashboard({ auth, demo, onLogout }) {
             <section className="card">
               <div className="head"><h2>{sel.nickname}</h2><button className="x" onClick={() => setSel(null)} aria-label="Хаах">×</button></div>
               <dl>
+                <dt>Өнөөдөр хичээллэсэн</dt><dd>{fmtTime(sel.today_sec)}</dd>
+                <dt>Нийт хичээллэсэн</dt><dd>{fmtTime(sel.total_sec)}</dd>
+                <dt>Сүүлд идэвхтэй</dt><dd>{ago(sel.last_active)}</dd>
+                {sel.where && <><dt>Одоо байгаа газар</dt><dd>{SUBJECT[sel.where.subject] || sel.where.subject} · {sel.where.chapter}-р бүлэг, өрөө {sel.where.room}</dd></>}
                 <dt>Оролдлого</dt><dd>{sel.attempts}</dd>
                 <dt>Анх удаа зөв</dt><dd>{Math.round(sel.first_try_acc * 100)}%</dd>
                 <dt>Загварын таамаг (сүүлийн 20)</dt><dd>{Math.round(sel.p_last20 * 100)}%</dd>
@@ -229,6 +221,15 @@ function Dashboard({ auth, demo, onLogout }) {
       </main>
     </div>
   )
+}
+
+function ago(ts) {
+  if (!ts) return 'хараахан үгүй'
+  const m = Math.round((Date.now() / 1000 - ts) / 60)
+  if (m < 1) return 'дөнгөж сая'
+  if (m < 60) return `${m} мин өмнө`
+  if (m < 1440) return `${Math.floor(m / 60)} цагийн өмнө`
+  return `${Math.floor(m / 1440)} өдрийн өмнө`
 }
 
 function Topics({ list, good }) {
