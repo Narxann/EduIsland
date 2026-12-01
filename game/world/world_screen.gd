@@ -17,6 +17,7 @@ var floor_y := 0.0
 var radius := 9.0            # dur yavj boloh hyazgaar (dugui)
 var rect := Rect2()          # esvel tegsh untsugt (laboratori)
 var speed := 5.0
+var has_player := true      # delhii zurag deer dur hereggui
 var follow := false         # kamer durig dagah uu (ugui bol cam_center deer togtmol)
 var cam_center := Vector3.ZERO
 
@@ -67,17 +68,22 @@ func _ready() -> void:
 
 	_build_world()
 
-	var shirt := Color(GameState.profile().get("color", "#2f6fde"))
-	player = LP.kid(shirt)
-	world.add_child(player)
-	player.position = _start_pos()
-	_target = player.position
+	if has_player:
+		player = LP.kid(GameState.avatar())
+		world.add_child(player)
+		player.position = _start_pos()
+		_target = player.position
 	_snap_camera()
 
 
 # ---------- udamshuulj bichih ----------
 
 func _build_world() -> void:
+	pass
+
+
+## Jil bur kadrt duudagdana (animation)
+func _tick(_delta: float) -> void:
 	pass
 
 
@@ -106,6 +112,7 @@ func walk_to(pos: Vector3, cb: Callable = Callable()) -> void:
 
 
 func _process(delta: float) -> void:
+	_tick(delta)
 	if player == null:
 		return
 	var to := _target - player.position
@@ -127,7 +134,7 @@ func _process(delta: float) -> void:
 
 
 func _snap_camera() -> void:
-	var c := player.position if follow else cam_center
+	var c := player.position if (follow and player) else cam_center
 	cam.position = c + cam_offset
 	cam.look_at(c, Vector3.UP)
 

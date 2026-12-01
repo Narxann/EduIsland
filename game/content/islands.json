@@ -55,7 +55,8 @@
           "name": "Тоо ба зэрэг язгуур",
           "semester": "1-р улирал",
           "rooms": [
-            "ch1_r1.json"
+            "ch1_r1.json",
+            "ch1_r2.json"
           ]
         },
         {
@@ -97,9 +98,11 @@
         },
         {
           "id": 2,
-          "name": "Бүлэг 2",
+          "name": "Хүчил ба шүлт",
           "semester": "1-р улирал",
-          "rooms": []
+          "rooms": [
+            "ch2_r1.json"
+          ]
         },
         {
           "id": 3,
@@ -129,7 +132,8 @@
           "name": "Алгоритм",
           "semester": "1-р улирал",
           "rooms": [
-            "ch1_r1.json"
+            "ch1_r1.json",
+            "ch1_r2.json"
           ]
         },
         {

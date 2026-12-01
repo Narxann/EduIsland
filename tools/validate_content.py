@@ -15,6 +15,9 @@ TYPES = {"mcq", "number", "order"}
 GAMES = {
     "quiz": [],
     "physics_circuit": ["items", "question", "options", "answer"],
+    "chem_neutralize": ["ph_steps", "target", "question"],
+    "info_robot": ["levels"],
+    "math_numberline": ["min", "max", "targets"],
 }
 
 errors = []

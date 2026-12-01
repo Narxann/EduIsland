@@ -4,6 +4,7 @@ Ajilluulah: uvicorn app.main:app --reload   (backend/ hawtsaas)
 Barimt bichig: http://127.0.0.1:8000/docs
 """
 import hashlib
+import json
 import os
 import secrets
 import time
@@ -57,6 +58,7 @@ class SyncIn(BaseModel):
     student_code: str
     class_code: str
     nickname: str = ""
+    avatar: dict | None = None   # togloomiin dur (arsni ungu, us, huvtsas) - huviin medeelel bish
     events: list[dict]
 
 
@@ -89,6 +91,15 @@ def teacher_class(class_code: str, authorization: str = Header(default="")) -> d
     return c
 
 
+def _load_avatar(v):
+    if isinstance(v, str):
+        try:
+            return json.loads(v)
+        except ValueError:
+            return None
+    return v
+
+
 def _attempts_by_student(events: list[dict]) -> dict[str, list[dict]]:
     by = defaultdict(list)
     for e in events:
@@ -97,6 +108,19 @@ def _attempts_by_student(events: list[dict]) -> dict[str, list[dict]]:
     for v in by.values():
         v.sort(key=lambda a: a["ts"])
     return by
+
+
+AVATAR_KEYS = {"skin", "hair", "hair_col", "shirt", "wear"}
+
+
+def _clean_avatar(av: dict | None) -> dict | None:
+    """Zuvhun medegdsen talbaruudiig avna (ugugdliin sand yamar ch json hiilgehgui)."""
+    if not isinstance(av, dict):
+        return None
+    out = {k: av[k] for k in AVATAR_KEYS if k in av}
+    if not isinstance(out.get("wear", {}), dict):
+        out["wear"] = {}
+    return out
 
 
 # ---------- endpoints ----------
@@ -132,7 +156,7 @@ def sync(body: SyncIn):
     if code.startswith("local-") or not code:
         # anh udaa serverd orj irj baigaa suragch: jinhene kod ugnu
         code = "S-" + secrets.token_hex(3).upper()
-    store.upsert_student(code, cls["class_code"], body.nickname[:30])
+    store.upsert_student(code, cls["class_code"], body.nickname[:30], _clean_avatar(body.avatar))
     rows, accepted = [], []
     for e in body.events:
         eid, typ = e.get("event_id"), e.get("type")
@@ -200,6 +224,7 @@ def class_summary(cls: dict = Depends(teacher_class)):
             "rooms_played": len({(a.get("subject"), a.get("chapter"), a.get("room")) for a in hist if a.get("room")}),
             "student_code": s["student_code"],
             "nickname": s["nickname"],
+            "avatar": _load_avatar(s.get("avatar")),
             "attempts": n,
             "first_try_acc": round(acc, 3),
             "p_last20": round(p20, 3),

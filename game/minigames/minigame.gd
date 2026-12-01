@@ -145,6 +145,45 @@ func step_done(explanation := "") -> Dictionary:
 	return res
 
 
+## Turshiltiin daraah shalgah asuult (buh togloomd ijil). Zuv bol step_done() + on_done.
+func ask_question(text: String, options: Array, answer: int, explanation: String, on_done: Callable, wrong_msg := "") -> void:
+	begin_step()
+	var q := UI.label(text, 30, UI.INK, 900)
+	tray_box.add_child(q)
+	tray_box.move_child(q, 1)
+	var grid := GridContainer.new()
+	grid.columns = 2 if options.size() == 4 or options.size() == 2 else min(options.size(), 3)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	tray_box.add_child(grid)
+	tray_box.move_child(grid, 2)
+	for i in options.size():
+		var b := UI.ghost(str(options[i]), 28)
+		b.add_theme_font_override("font", UI.font(900))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 100
+		b.pressed.connect(func():
+			if i != answer:
+				UI.set_ghost_style(b, Color("#fff8e6"), Color("#f0c36b"))
+				b.add_theme_stylebox_override("disabled", UI.box_style(Color("#fff8e6"), 28, Color("#f0c36b"), 4))
+				b.disabled = true
+				mistake(wrong_msg)
+				return
+			for x in grid.get_children():
+				x.disabled = true
+			step_done(explanation)
+			on_done.call())
+		grid.add_child(b)
+
+
+## "Uruug duusgah" tovch nemne
+func add_finish_button() -> void:
+	var nxt := UI.primary("Өрөөг дуусгах")
+	nxt.pressed.connect(finish)
+	tray_box.add_child(nxt)
+	tray_box.move_child(nxt, 1)
+
+
 ## Uruu duuslaa: od, coin, medlegiig tusdaa haruulna.
 func finish() -> void:
 	var stars := 3 if room_wrong <= 1 else (2 if room_wrong <= 4 else 1)
@@ -158,9 +197,18 @@ func finish() -> void:
 	var t := UI.label("Өрөө %d дууслаа!" % r, 48, UI.INK, 900)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var st := UI.label("★".repeat(stars) + "☆".repeat(3 - stars), 56, UI.GOLD, 900)
-	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(st)
+	# odnuud neg negeer "pop" hiij garch irne
+	var srow := UI.hbox(12)
+	srow.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(srow)
+	for i in 3:
+		var sl := UI.label("★" if i < stars else "☆", 72, UI.GOLD if i < stars else Color("#d6d9dd"), 900, false)
+		sl.pivot_offset = Vector2(28, 44)
+		sl.scale = Vector2.ZERO
+		srow.add_child(sl)
+		var tw := create_tween()
+		tw.tween_interval(0.25 + i * 0.25)
+		tw.tween_property(sl, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var g := UI.hbox(14)
 	g.add_child(_gain(UI.GOLD_BG, "+%d coin" % (GameState.coins - _coin_start), "Дэлгүүрт хувцас, чимэглэл авна", Color("#5c4300")))
 	g.add_child(_gain(UI.KNOW_BG, "+%d мэдлэг" % room_knowledge, "Ойлголт чинь бэхжлээ", UI.BLUE2))
@@ -173,6 +221,37 @@ func finish() -> void:
 	v.add_child(b)
 	_col.add_child(p)
 	_col.add_child(UI.spacer())
+	_coin_burst()
+
+
+## Coin-ii hesguud deeshee usrej unana (CPUParticles2D: huuchin utsan deer GPU hereggui)
+func _coin_burst() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
+	g.colors = PackedColorArray([Color("#ffe28a"), Color("#f2b705"), Color(0.95, 0.72, 0.02, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1, 0.5)
+	tex.width = 32
+	tex.height = 32
+	var pt := CPUParticles2D.new()
+	pt.texture = tex
+	pt.amount = 26
+	pt.one_shot = true
+	pt.explosiveness = 0.85
+	pt.lifetime = 1.6
+	pt.direction = Vector2(0, -1)
+	pt.spread = 55
+	pt.initial_velocity_min = 450
+	pt.initial_velocity_max = 800
+	pt.gravity = Vector2(0, 1200)
+	pt.scale_amount_min = 0.8
+	pt.scale_amount_max = 1.6
+	pt.position = Vector2(size.x / 2, size.y * 0.45)
+	add_child(pt)
+	pt.emitting = true
 
 
 # ---------- dotood ----------

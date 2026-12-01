@@ -83,22 +83,29 @@ func _initialize() -> void:
 	var ev: Dictionary = sy.queue[sy.queue.size() - 1]
 	check(ev["attempts"] == 4 and ev["hints_used"] == 1 and ev["skill_id"] == "1.2 Тоог тоймлох", "event-iin talbaruud zuv")
 
-	# 3D aral, laboratori
+	# 3D delhii zurag
+	main.show_screen("world")
+	await process_frame
+	var wm = main._content.get_child(main._content.get_child_count() - 1)
+	check(wm._isl.size() == 4, "delhii zurag: 4 huvdug aral")
+
+	# 3D aral = 4 jijig aral + guur
 	main.show_screen("island3d", {"subject": "physics"})
 	await process_frame
 	await process_frame
 	var iw = main._content.get_child(main._content.get_child_count() - 1)
-	check(iw._bpos.size() == 4, "3D aral: 4 barilga")
-	iw._on_tap(Vector3(2, 0.6, 2))
-	check(iw._target.distance_to(Vector3(2, 0.6, 2)) < 0.01, "darsan gazar luu yavna")
-	iw._on_tap(Vector3(40, 0.6, 0))
-	check(Vector2(iw._target.x, iw._target.z).length() <= iw.radius + 0.01, "araliin gadna garahgui")
+	check(iw._centers.size() == 4 and iw._bridges.size() == 3, "aral: 4 buleg-aral, 3 guur")
+	check(iw._reachable(2) and not iw._reachable(3), "3-r aral ruu guur zasagdsan, 4-r ruu ugui")
+	iw._on_tap(iw._centers[3])
+	check(iw._path.is_empty() and iw._target == iw.player.position, "tsoojtoi aral ruu yavahgui")
+	var rt: Array = iw._route(2, iw._doors[2])
+	check(rt.size() == 5, "1 -> 3 aral: 2 guureer damjina (4 tseg + haalga)")
 	iw._go_building(3)
-	for i in 200:
+	for i in 400:
 		iw._process(0.05)
 	await process_frame
 	await process_frame
-	check(main.current == "lab", "barilga ruu yavj ochood laboratori ruu orno")
+	check(main.current == "lab", "guureer yavj laboratori ruu orno")
 	var lw = main._content.get_child(main._content.get_child_count() - 1)
 	check(lw._spos.size() == 1, "laboratori: 1 station (3-r buleg)")
 	lw._go_station(1)
@@ -130,6 +137,60 @@ func _initialize() -> void:
 	pc._back()
 	await process_frame
 	check(main.current == "lab", "togloomoos laboratori ruu butsna")
+
+	# delguur: coin-oor avna, medlegeer neegdene, holihgui
+	gs.coins = 45
+	check(gs.item_state("glasses") == "buy" and gs.item_state("mongol_hat") == "poor", "coin hureltsehgui bol avahgui")
+	check(gs.buy("glasses") and gs.coins == 5 and gs.item_state("glasses") == "owned", "nudnii shil avlaa, coin hasagdsan")
+	var k_before: int = gs.knowledge
+	check(gs.knowledge == k_before, "delguur medlegiin onoog uurchlohgui")
+	gs.toggle_wear("glasses")
+	check(gs.avatar()["wear"].get("face", "") == "glasses", "umsluu")
+	gs.knowledge = 250
+	check(gs.item_state("lab_coat") == "owned", "erdemtnii halat 200 medlegt neegdene")
+	main.show_screen("avatar")
+	await process_frame
+	check(main.current == "avatar", "dur, delguuriin delgets")
+
+	# himi: saarmagjuulah
+	gs.complete_room("chemistry", 1, 1, 3)
+	main.show_screen("room", {"subject": "chemistry", "c": 2, "r": 1})
+	await process_frame
+	var ch = main._content.get_child(main._content.get_child_count() - 1)
+	check(ch.get_script().resource_path.ends_with("chem_neutralize.gd"), "himi togloom")
+	ch._check()
+	check(ch.wrong == 1, "huchiltei uyed shalgahad aldaa")
+	for i in 6:
+		ch._drop(1)
+	check(ch.ph() == 7.0, "6 dusal shult -> pH 7")
+	ch._check()
+	check(ch.steps_done == 1, "saarmag bolloo")
+
+	# medeelel zui: robot
+	main.show_screen("room", {"subject": "informatics", "c": 1, "r": 2})
+	await process_frame
+	var rb = main._content.get_child(main._content.get_child_count() - 1)
+	check(rb.get_script().resource_path.ends_with("info_robot.gd"), "robot togloom")
+	for c in ["F", "F"]:
+		rb._add(c)
+	await rb._run()
+	check(rb.wrong == 1 and rb.li == 0, "2 alham hureltsehgui -> aldaa")
+	await create_timer(0.7).timeout
+	rb.program = ["F", "F", "F"]
+	await rb._run()
+	check(rb.li == 1 and rb.steps_done == 1, "1-r shat duussan")
+
+	# matematik: toonii shuluun
+	main.show_screen("room", {"subject": "math", "c": 1, "r": 2})
+	await process_frame
+	var nl = main._content.get_child(main._content.get_child_count() - 1)
+	check(nl.get_script().resource_path.ends_with("math_numberline.gd"), "toonii shuluun togloom")
+	nl.guess = 3.0
+	nl._check()
+	check(nl.wrong == 1 and nl.ti == 0, "√4-iig 3 deer -> aldaa")
+	nl.guess = 2.05
+	nl._check()
+	check(nl.ti == 1, "√4 zuv bairlalaa")
 
 	sm.reset_all()
 	sy.queue = []

@@ -49,7 +49,8 @@ def test_full_flow():
                "difficulty": 1, "correct": True, "attempts": 1 if i % 3 else 3,
                "hints_used": 0 if i % 3 else 1, "sec": 30, "ts": t + i * 60} for i in range(12)]
     events.append({"event_id": "h1", "type": "help", "subject": "math", "level": 1, "qid": "math-1.2-003", "ts": t})
-    r = client.post("/sync", json={"student_code": "local-1", "class_code": code, "nickname": "Од", "events": events})
+    av = {"skin": 1, "hair": 2, "hair_col": 0, "shirt": "#c2378a", "wear": {"face": "glasses"}, "hack": "x"}
+    r = client.post("/sync", json={"student_code": "local-1", "class_code": code, "nickname": "Од", "avatar": av, "events": events})
     assert r.status_code == 200
     body = r.json()
     assert len(body["accepted"]) == 13 and body["student_code"].startswith("S-")
@@ -63,6 +64,7 @@ def test_full_flow():
     assert st["attempts"] == 12 and st["activity"] == "red" and len(st["help_requests"]) == 1
     assert st["ml_group"] in ("red", "yellow", "green")
     assert st["total_sec"] == 12 * 30 and st["last_active"] is not None
+    assert st["avatar"]["wear"]["face"] == "glasses" and "hack" not in st["avatar"]   # zuvhun medegdsen talbar
     names = [t["skill_id"] for t in s["weak_topics"]] + [t["skill_id"] for t in s["strong_topics"]]
     assert len(names) == 2 and len(set(names)) == 2   # neg sedev hoyuland ni orohgui
 

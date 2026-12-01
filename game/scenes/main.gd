@@ -11,6 +11,7 @@ const SCREENS := {
 	"island": preload("res://scenes/island_screen.gd"),
 	"island3d": preload("res://world/island_world.gd"),
 	"lab": preload("res://world/lab_world.gd"),
+	"avatar": preload("res://scenes/avatar_screen.gd"),
 }
 const TEACHER_WEB_URL := "https://eduisland-teacher.vercel.app"   # deploy hiisnii daraa solino
 
@@ -133,6 +134,7 @@ func _build_menu() -> void:
 	var v := UI.vbox(4)
 	_menu.add_child(v)
 	var items := [
+		["Миний дүр ба дэлгүүр", func(): show_screen("avatar")],
 		["Сурагч солих", func(): show_screen("profile")],
 		["Одоо синк хийх", func(): SyncManager.try_sync(); toast(sync_text())],
 		["Багшаар нэвтрэх", func(): OS.shell_open(TEACHER_WEB_URL)],

@@ -13,8 +13,9 @@ const iso = (x, y, z = 0, ox = 0, oy = 0) => [ox + (x - y) * (TW / 2), oy + (x +
 const pts = (arr) => arr.map((p) => p.join(',')).join(' ')
 
 const STATUS = { green: '#2c8a4f', yellow: '#f2b705', red: '#d94a3a' }
-const SKIN = ['#c98d62', '#e0a77a', '#a86f48', '#d9a07a']
-const HAIR = ['#1f1a17', '#3a2418', '#5b3a22', '#1f1a17']
+// Togloomiin GameState.SKINS / HAIR_COLORS-tei ijil (dur hoyor gazar adilhan haragdana)
+const SKIN = ['#f1c9a5', '#e0a77a', '#c98d62', '#a86f48']
+const HAIR = ['#1f1a17', '#3a2418', '#6b4226', '#c9a24a', '#9aa0a6']
 const SHIRT = ['#2f6fde', '#c2378a', '#2c8a4f', '#e07a1f', '#7b52c7', '#0f8b8d']
 
 export const fmtTime = (sec) => {
@@ -46,15 +47,32 @@ function Desk({ x, y, ox, oy }) {
 function Kid({ s, cx, cy, sel, onClick }) {
   const k = hash(s.student_code)
   const ring = STATUS[s.activity] || '#8a9098'
+  // togloomoos irsen dur baival tuuniig, ugui bol kod-oos togtmol ungu
+  const av = s.avatar || {}
+  const wear = av.wear || {}
+  const skin = SKIN[(av.skin ?? k) % SKIN.length]
+  const hair = HAIR[(av.hair_col ?? (k >> 3)) % HAIR.length]
+  const body = wear.body === 'lab_coat' ? '#f7f7f2' : wear.body === 'deel' ? '#2f6fde' : av.shirt || SHIRT[k % SHIRT.length]
+  const style = (av.hair ?? 0) % 4
+  const hy = cy - 38
   return (
     <g className="kid" onClick={onClick} style={{ cursor: 'pointer' }} role="button" aria-label={`${s.nickname}, ${fmtTime(s.today_sec)}`}>
       <ellipse cx={cx} cy={cy + 2} rx="16" ry="6" fill="rgba(0,0,0,.18)" />
       {/* bie */}
-      <path d={`M${cx - 14} ${cy} Q${cx - 14} ${cy - 26} ${cx} ${cy - 26} Q${cx + 14} ${cy - 26} ${cx + 14} ${cy} Z`} fill={SHIRT[k % SHIRT.length]} />
+      <path d={`M${cx - 14} ${cy} Q${cx - 14} ${cy - 26} ${cx} ${cy - 26} Q${cx + 14} ${cy - 26} ${cx + 14} ${cy} Z`} fill={body} stroke={wear.body === 'lab_coat' ? '#c9cdd2' : 'none'} />
+      {wear.body === 'deel' && <rect x={cx - 13} y={cy - 12} width="26" height="4" fill="#f2b705" />}
+      {style === 1 && <rect x={cx - 13} y={hy - 4} width="26" height="22" rx="6" fill={hair} />}
       {/* tolgoi */}
-      <circle cx={cx} cy={cy - 38} r="13" fill={SKIN[k % SKIN.length]} stroke={sel ? '#2f6fde' : ring} strokeWidth={sel ? 4 : 3} />
-      <path d={`M${cx - 13} ${cy - 40} Q${cx} ${cy - 60} ${cx + 13} ${cy - 40} Q${cx} ${cy - 48} ${cx - 13} ${cy - 40}Z`} fill={HAIR[(k >> 3) % HAIR.length]} />
-      <circle cx={cx - 4.5} cy={cy - 37} r="1.6" fill="#1d2733" /><circle cx={cx + 4.5} cy={cy - 37} r="1.6" fill="#1d2733" />
+      <circle cx={cx} cy={hy} r="13" fill={skin} stroke={sel ? '#2f6fde' : ring} strokeWidth={sel ? 4 : 3} />
+      <path d={`M${cx - 13} ${hy - 2} Q${cx} ${hy - 22} ${cx + 13} ${hy - 2} Q${cx} ${hy - 10} ${cx - 13} ${hy - 2}Z`} fill={hair} />
+      {style === 2 && <circle cx={cx} cy={hy - 17} r="5" fill={hair} />}
+      {style === 3 && [-9, -3, 3, 9].map((dx) => <circle key={dx} cx={cx + dx} cy={hy - 13} r="4.5" fill={hair} />)}
+      <circle cx={cx - 4.5} cy={hy + 1} r="1.6" fill="#1d2733" /><circle cx={cx + 4.5} cy={hy + 1} r="1.6" fill="#1d2733" />
+      {wear.face === 'glasses' && <path d={`M${cx - 9} ${hy} h7 M${cx + 2} ${hy} h7 M${cx - 2} ${hy} h4`} stroke="#1d2733" strokeWidth="2" />}
+      {wear.face === 'goggles' && <rect x={cx - 10} y={hy - 3} width="20" height="6" rx="3" fill="#5df2ff" />}
+      {wear.hat === 'cap' && <path d={`M${cx - 12} ${hy - 8} Q${cx} ${hy - 22} ${cx + 12} ${hy - 8} Z M${cx} ${hy - 9} h14 v3 h-14Z`} fill="#d94a3a" />}
+      {wear.hat === 'mongol_hat' && <g><path d={`M${cx - 12} ${hy - 9} L${cx} ${hy - 26} L${cx + 12} ${hy - 9} Z`} fill="#2f6fde" /><rect x={cx - 13} y={hy - 11} width="26" height="4" rx="2" fill="#3a2418" /><circle cx={cx} cy={hy - 27} r="2.5" fill="#d94a3a" /></g>}
+      {wear.hat === 'headphones' && <path d={`M${cx - 14} ${hy + 2} Q${cx} ${hy - 26} ${cx + 14} ${hy + 2}`} stroke="#2b2f36" strokeWidth="3" fill="none" />}
       {/* ner + unuudriin tsag neg pill dotor */}
       <g transform={`translate(${cx}, ${cy + 22})`}>
         <rect x="-40" y="-13" width="80" height="34" rx="12" fill={sel ? '#1d2733' : '#fff'} stroke={ring} strokeWidth="2" />

@@ -23,11 +23,16 @@ class LocalStore:
             class_code text primary key, school text, grade int, name text,
             student_count int, token_hash text, created_at real);
         create table if not exists students (
-            student_code text primary key, class_code text, nickname text, created_at real);
+            student_code text primary key, class_code text, nickname text, created_at real, avatar text);
         create table if not exists events (
             event_id text primary key, student_code text, class_code text,
             type text, ts real, payload text);
         """)
+        # huuchin db-d avatar bagana baihgui bol nemne
+        cols = [r[1] for r in self.db.execute("pragma table_info(students)")]
+        if "avatar" not in cols:
+            self.db.execute("alter table students add column avatar text")
+            self.db.commit()
 
     def create_class(self, row: dict) -> None:
         with self.lock:
@@ -41,11 +46,13 @@ class LocalStore:
         r = self.db.execute("select * from classes where class_code=?", (code,)).fetchone()
         return dict(r) if r else None
 
-    def upsert_student(self, student_code: str, class_code: str, nickname: str) -> None:
+    def upsert_student(self, student_code: str, class_code: str, nickname: str, avatar: dict | None = None) -> None:
         with self.lock:
             self.db.execute(
-                "insert into students values (?,?,?,?) on conflict(student_code) do update set nickname=excluded.nickname",
-                (student_code, class_code, nickname, time.time()))
+                "insert into students (student_code, class_code, nickname, created_at, avatar) values (?,?,?,?,?) "
+                "on conflict(student_code) do update set nickname=excluded.nickname, "
+                "avatar=coalesce(excluded.avatar, students.avatar)",
+                (student_code, class_code, nickname, time.time(), json.dumps(avatar) if avatar else None))
             self.db.commit()
 
     def insert_events(self, rows: list[dict]) -> None:
@@ -93,9 +100,11 @@ class SupabaseStore:
         rows = self._get("classes", {"class_code": f"eq.{code}", "select": "*"})
         return rows[0] if rows else None
 
-    def upsert_student(self, student_code: str, class_code: str, nickname: str) -> None:
-        self._post("students", {"student_code": student_code, "class_code": class_code, "nickname": nickname},
-                   "resolution=merge-duplicates,return=minimal")
+    def upsert_student(self, student_code: str, class_code: str, nickname: str, avatar: dict | None = None) -> None:
+        row = {"student_code": student_code, "class_code": class_code, "nickname": nickname}
+        if avatar:
+            row["avatar"] = avatar
+        self._post("students", row, "resolution=merge-duplicates,return=minimal")
 
     def insert_events(self, rows: list[dict]) -> None:
         if rows:

@@ -95,6 +95,7 @@ func try_sync() -> void:
 		"student_code": _sending_code,
 		"class_code": batch[0]["class_code"],
 		"nickname": batch[0].get("nickname", ""),
+		"avatar": _avatar_of(_sending_code),   # bagshiin angid ijil dureer haragdana
 		"events": batch,
 	}
 	_busy = true
@@ -129,6 +130,16 @@ func _on_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArr
 	_set_online(true)
 	if not ok_ids.is_empty():
 		try_sync()
+
+
+func _avatar_of(code: String) -> Dictionary:
+	for p in GameState.profiles:
+		if p["student_code"] == code:
+			var av: Dictionary = p.get("avatar", {})
+			# zuvhun harah heregtei hesgiig ilgeene
+			return {"skin": av.get("skin", 0), "hair": av.get("hair", 0), "hair_col": av.get("hair_col", 0),
+				"shirt": av.get("shirt", "#2f6fde"), "wear": av.get("wear", {})}
+	return {}
 
 
 func _set_online(v: bool) -> void:

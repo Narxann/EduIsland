@@ -10,6 +10,22 @@ const DAILY_COIN_LIMIT := 200   # udurt avah coin-ii deed hyazgaar (eruul gamifi
 const COIN_PER_QUESTION := 5
 const COIN_PER_ROOM := 10
 const AVATAR_COLORS := ["#2f6fde", "#c2378a", "#2c8a4f", "#e07a1f", "#7b52c7", "#0f8b8d"]
+const SKINS := ["#f1c9a5", "#e0a77a", "#c98d62", "#a86f48"]
+const HAIR_COLORS := ["#1f1a17", "#3a2418", "#6b4226", "#c9a24a", "#9aa0a6"]
+const HAIR_STYLES := ["Богино", "Урт", "Боодолтой", "Сэгсгэр"]
+
+## Delguur: coin-oor avna. Uniin dun togtmol, sanamsargui (gacha) zuil BAIHGUI, jinhene mungu BAIHGUI.
+## unlock: medlegiin onoo hureltsehed neegdene (unegui). "Erdemtnii halat" = shiidver #7.
+const SHOP := [
+	{"id": "glasses", "name": "Нүдний шил", "slot": "face", "price": 40},
+	{"id": "goggles", "name": "Хамгаалалтын шил", "slot": "face", "price": 70},
+	{"id": "cap", "name": "Бейсболк", "slot": "hat", "price": 50},
+	{"id": "mongol_hat", "name": "Монгол малгай", "slot": "hat", "price": 120},
+	{"id": "headphones", "name": "Чихэвч", "slot": "hat", "price": 90},
+	{"id": "lab_coat", "name": "Эрдэмтний халат", "slot": "body", "price": 0, "unlock": 200},
+	{"id": "deel", "name": "Хүүхдийн дээл", "slot": "body", "price": 150},
+	{"id": "backpack_gold", "name": "Алтан цүнх", "slot": "back", "price": 80},
+]
 
 # profiles: [{id, nickname, class_code, student_code, color}]
 var profiles: Array = []
@@ -23,6 +39,8 @@ var coins_day := ""
 var last_subject := "physics"
 # progress["physics"]["1.2"] = {"done": true, "stars": 3}   (buleg.uruu)
 var progress := {}
+# suuld duussan uruu: aral deer butsaj irehed "sergeh" animation togloh (hadgalahgui)
+var last_restore := {}
 
 
 func has_profile() -> bool:
@@ -54,6 +72,70 @@ func switch_profile(id: String) -> void:
 	current_id = id
 	SaveManager.save_profiles()
 	from_dict(SaveManager.load_progress(id))
+
+
+# ---------- dur (avatar) ba delguur ----------
+
+func default_avatar(i := 0) -> Dictionary:
+	return {"skin": i % SKINS.size(), "hair": i % HAIR_STYLES.size(), "hair_col": 0,
+		"shirt": AVATAR_COLORS[i % AVATAR_COLORS.size()], "owned": [], "wear": {}}
+
+
+func avatar() -> Dictionary:
+	var p := profile()
+	if p.is_empty():
+		return default_avatar()
+	if not p.has("avatar"):
+		p["avatar"] = default_avatar()
+	return p["avatar"]
+
+
+func set_avatar(key: String, value) -> void:
+	avatar()[key] = value
+	SaveManager.save_profiles()
+	changed.emit()
+
+
+func shop_item(id: String) -> Dictionary:
+	for it in SHOP:
+		if it["id"] == id:
+			return it
+	return {}
+
+
+## "owned" | "buy" | "locked" | "poor"
+func item_state(id: String) -> String:
+	var it := shop_item(id)
+	if avatar()["owned"].has(id):
+		return "owned"
+	if it.has("unlock"):
+		return "owned" if knowledge >= int(it["unlock"]) else "locked"
+	return "buy" if coins >= int(it["price"]) else "poor"
+
+
+func buy(id: String) -> bool:
+	if item_state(id) != "buy":
+		return false
+	coins -= int(shop_item(id)["price"])
+	avatar()["owned"].append(id)
+	SaveManager.save_profiles()
+	SaveManager.save_progress()
+	changed.emit()
+	return true
+
+
+## Umsuh / tailah. Neg slot-d neg l zuil.
+func toggle_wear(id: String) -> void:
+	if item_state(id) != "owned":
+		return
+	var slot: String = shop_item(id)["slot"]
+	var wear: Dictionary = avatar()["wear"]
+	if wear.get(slot, "") == id:
+		wear.erase(slot)
+	else:
+		wear[slot] = id
+	SaveManager.save_profiles()
+	changed.emit()
 
 
 # ---------- yavts ----------
@@ -121,6 +203,8 @@ func complete_room(subject: String, c: int, r: int, stars: int) -> int:
 	var old: Dictionary = room_state(subject, c, r)
 	progress[subject][key] = {"done": true, "stars": max(stars, old["stars"])}
 	last_subject = subject
+	if not old["done"]:
+		last_restore = {"subject": subject, "c": c, "r": r, "chapter_done": chapter_done(subject, c)}
 	var bonus := 0
 	if not old["done"]:
 		bonus = _give_coins(COIN_PER_ROOM)

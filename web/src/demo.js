@@ -24,6 +24,7 @@ export function demoSummary() {
       last_active: attempts ? Date.now() / 1000 - Math.round(r() * 7200) : null,
       where: attempts ? { subject: ['physics', 'math', 'chemistry', 'informatics'][i % 4], chapter: 1 + (i % 3), room: 1 + (i % 4) } : null,
       rooms_played: attempts ? 1 + (i % 9) : 0,
+      avatar: { skin: i % 4, hair: i % 4, hair_col: i % 5, shirt: ['#2f6fde', '#c2378a', '#2c8a4f', '#e07a1f', '#7b52c7', '#0f8b8d'][i % 6], wear: i % 5 === 0 ? { body: 'lab_coat', face: 'glasses' } : i % 7 === 0 ? { hat: 'mongol_hat' } : i % 3 === 0 ? { hat: 'cap' } : {} },
       student_code: `S-DEMO${String(i).padStart(2, '0')}`,
       nickname: n,
       attempts,
