@@ -27,14 +27,18 @@ var _table: GridContainer
 var _rings := {}
 
 
+func _setup() -> void:
+	dark = true
+
+
 func _build(_area: VBoxContainer) -> void:
 	gd = data.get("game_data", {})
 	steps = gd.get("steps", [])
-	var task := UI.card(UI.KNOW_BG, 32)
+	var task := UI.glass(28)
 	var tv := UI.vbox(6)
 	task.add_child(tv)
-	tv.add_child(UI.label(str(gd.get("task", "")), 26, UI.INK, 800))
-	_goal = UI.label("", 26, UI.BLUE2, 900)
+	tv.add_child(UI.label(str(gd.get("task", "")), 26, Color.WHITE, 800))
+	_goal = UI.label("", 26, Color("#7fb8ff"), 900)
 	tv.add_child(_goal)
 	body.add_child(task)
 
@@ -47,7 +51,7 @@ func _build(_area: VBoxContainer) -> void:
 	body.add_child(_cont)
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
-	_vp.transparent_bg = true
+	_vp.transparent_bg = false
 	_cont.add_child(_vp)
 	_build_lab()
 
@@ -58,7 +62,7 @@ func _build(_area: VBoxContainer) -> void:
 		_table.columns = cols.size()
 		_table.add_theme_constant_override("h_separation", 24)
 		for c_ in cols:
-			_table.add_child(UI.label(str(c_), 22, UI.QUIET, 900, false))
+			_table.add_child(UI.label(str(c_), 22, UI.ON_GLASS_SUB, 900, false))
 		tray_box.add_child(_table)
 		tray_box.move_child(_table, 1)
 	_show_goal()
@@ -71,10 +75,14 @@ func _build_lab() -> void:
 	_vp.add_child(w)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color("#141c29")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("#e8f1ff")
-	env.environment.ambient_light_energy = 0.55
+	env.environment.ambient_light_color = Color("#c3d0e3")
+	env.environment.ambient_light_energy = 0.45
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment.glow_enabled = true
+	env.environment.glow_hdr_threshold = 1.0
 	w.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-60, 25, 0)
@@ -88,9 +96,17 @@ func _build_lab() -> void:
 	w.add_child(_cam)
 	_cam.look_at_from_position(Vector3(0, 8.6, 6.2), Vector3(0, 0.0, 0.4))
 	# shiree (laboratoriin tsagaan-tsenher, zurag 3 shig)
-	w.add_child(LP.box(Vector3(10, 0.3, 4.4), Color("#f2f4f6"), Vector3(0, -0.15, 0)))
-	w.add_child(LP.box(Vector3(10, 0.32, 0.25), Color("#2f6fde"), Vector3(0, -0.15, 2.2)))
-	w.add_child(LP.box(Vector3(10, 3.5, 0.2), Color("#dfe7f0"), Vector3(0, 1.6, -2.4)))
+	# baraan chuluun shiree, tsenher LED irmeg (concept zurag 4)
+	w.add_child(LP.box(Vector3(10, 0.3, 4.4), Color("#555d68"), Vector3(0, -0.15, 0)))
+	var edge := LP.box(Vector3(10, 0.06, 0.08), Color.WHITE, Vector3(0, -0.05, 2.22))
+	edge.material_override = SCN.glow_mat(Color("#3d8bff"), 3.0)
+	w.add_child(edge)
+	w.add_child(LP.box(Vector3(10, 0.25, 0.25), Color("#2b313a"), Vector3(0, -0.2, 2.2)))
+	w.add_child(LP.box(Vector3(22, 8.0, 0.2), Color("#222b38"), Vector3(0, 1.6, -2.4)))
+	w.add_child(LP.box(Vector3(22, 0.2, 14), Color("#2a323e"), Vector3(0, -1.2, 2.0)))   # laboratoriin shal (shireenii doord)
+	var wl := LP.box(Vector3(10, 0.05, 0.05), Color.WHITE, Vector3(0, 0.4, -2.28))
+	wl.material_override = SCN.glow_mat(Color("#3d8bff"), 2.5)
+	w.add_child(wl)
 	for o in gd.get("objects", []):
 		var n := _make(o)
 		var p: Array = o.get("pos", [0, 0])
@@ -104,7 +120,8 @@ func _build_lab() -> void:
 			l.pixel_size = 0.009
 			l.position = Vector3(0, float(o.get("label_y", 1.6)), 0)
 			n.add_child(l)
-		var rd := LP.label(str(o.get("readout", "")), 34, UI.BLUE2)
+		var rd := LP.label(str(o.get("readout", "")), 34, Color("#8fd0ff"))
+		rd.outline_modulate = Color(0.05, 0.08, 0.14, 0.9)
 		rd.name = "readout"
 		rd.pixel_size = 0.009
 		rd.position = Vector3(0, float(o.get("label_y", 1.6)) + 0.45, 0)
@@ -407,7 +424,7 @@ func _add_row(cells: Array) -> void:
 	if _table == null:
 		return
 	for c_ in cells:
-		_table.add_child(UI.label(str(c_), 26, UI.INK, 900, false))
+		_table.add_child(UI.label(str(c_), 26, Color.WHITE, 900, false))
 	rows.append(cells)
 
 

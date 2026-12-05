@@ -7,8 +7,25 @@ var subject := ""
 var c := 1
 var _spos: Array = []
 
-const W := 12.0
-const D := 10.0
+const W := 14.0
+const D := 15.0
+
+
+## Orchin laboratori: baraan-tsenher, LED gerel, glow (concept zurag 3)
+func _env_ready(env: Environment) -> void:
+	vp.transparent_bg = false
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#141b26")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#a9bad3")
+	env.ambient_light_energy = 0.38
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true
+	env.glow_intensity = 0.8
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.1
 
 
 func _build_world() -> void:
@@ -19,7 +36,8 @@ func _build_world() -> void:
 	var n := ContentLoader.room_count(subject, c)
 	joystick_mode = true
 	speed = 3.6
-	chase_offset = Vector3(0, 7.5, 8.0)
+	chase_offset = Vector3(0, 3.9, 5.6)
+	look_h = 1.7
 	cam_size = 13.5
 	cam.size = cam_size
 	cam_center = Vector3(0, 0, 1.2)
@@ -27,54 +45,106 @@ func _build_world() -> void:
 	floor_y = 0.0
 	rect = Rect2(-W / 2 + 0.6, -D / 2 + 0.6, W - 1.2, D - 1.2)
 
-	main.set_top(ch.get("name", ""), "%s · %d / %d өрөө" % [isl.get("title", ""), GameState.chapter_done_rooms(subject, c), n],
+	main.set_top(ch.get("name", ""), "Лаборатори · %d / %d" % [GameState.chapter_done_rooms(subject, c), n],
 		func(): main.show_screen("island3d", {"subject": subject}))
 
 	var accent := Color(isl.get("color", "#2f6fde"))
-	# shal, hana
-	world.add_child(LP.box(Vector3(W, 0.3, D), Color("#b8875a"), Vector3(0, -0.15, 0)))
-	world.add_child(LP.box(Vector3(W, 4.0, 0.3), Color("#eadfc8"), Vector3(0, 2.0, -D / 2)))
-	world.add_child(LP.box(Vector3(0.3, 4.0, D), Color("#d9cdb2"), Vector3(-W / 2, 2.0, 0)))
-	world.add_child(LP.box(Vector3(W, 0.4, 0.34), accent.darkened(0.2), Vector3(0, 0.2, -D / 2 + 0.2)))
-	# samvar + tavtsan
-	world.add_child(LP.box(Vector3(3.6, 2.0, 0.1), Color("#2f5a46"), Vector3(-2.0, 2.4, -D / 2 + 0.2)))
-	var bl := LP.label(ch.get("name", ""), 36, Color("#f4f1e6"))
-	bl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	bl.outline_size = 0
-	bl.position = Vector3(-2.0, 2.4, -D / 2 + 0.27)
-	world.add_child(bl)
-	for x in [2.4, 3.4, 4.2]:
-		world.add_child(LP.cyl(0.18, 0.2, 0.5, 6, accent.lightened(0.2), Vector3(x, 2.6, -D / 2 + 0.4)))
-	world.add_child(LP.box(Vector3(3.0, 0.1, 0.6), Color("#9c6b3e"), Vector3(3.3, 2.3, -D / 2 + 0.35)))
-	world.add_child(LP.tree(Vector3(-W / 2 + 0.8, 0, D / 2 - 0.9), Color("#4f9a3c")))
+	var led := Color("#3d8bff")
+	# shal: guyalgatai saaral havtan
+	world.add_child(LP.box(Vector3(W, 0.3, D + 8), Color("#4a515b"), Vector3(0, -0.15, 4)))
+	for i in range(-6, 7):
+		world.add_child(LP.box(Vector3(0.03, 0.01, D), Color("#474d56"), Vector3(i * 1.1, 0.005, 0)))
+	for j in range(-5, 6):
+		world.add_child(LP.box(Vector3(W, 0.01, 0.03), Color("#474d56"), Vector3(0, 0.006, j * 1.1)))
+	# hana: tsagaan, doodoh LED zuraas
+	world.add_child(LP.box(Vector3(W, 4.6, 0.3), Color("#2b3442"), Vector3(0, 2.3, -D / 2)))
+	world.add_child(LP.box(Vector3(0.3, 4.6, D), Color("#323b4a"), Vector3(-W / 2, 2.3, 0)))
+	world.add_child(LP.box(Vector3(0.3, 4.6, D), Color("#323b4a"), Vector3(W / 2, 2.3, 0)))
+	for wpos in [[Vector3(0, 0.25, -D / 2 + 0.17), Vector3(W, 0.06, 0.04)], [Vector3(-W / 2 + 0.17, 0.25, 0), Vector3(0.04, 0.06, D)], [Vector3(W / 2 - 0.17, 0.25, 0), Vector3(0.04, 0.06, D)]]:
+		var l := LP.box(wpos[1], led, wpos[0])
+		l.material_override = SCN.glow_mat(led, 3.0)
+		world.add_child(l)
+	# zuun hana: tom tsonh (gadaa tenger)
+	for k in 3:
+		var wz := -4.5 + k * 3.0
+		var pane := LP.box(Vector3(0.05, 2.6, 2.5), Color.WHITE, Vector3(-W / 2 + 0.17, 2.4, wz))
+		pane.material_override = SCN.glow_mat(Color("#bfe0ff"), 0.9)
+		world.add_child(pane)
+		world.add_child(LP.box(Vector3(0.12, 2.8, 0.12), Color("#2b313a"), Vector3(-W / 2 + 0.2, 2.4, wz + 1.3)))
+	# hologram delgets (hurdnii grafik)
+	var holo := LP.box(Vector3(4.6, 2.4, 0.05), Color.WHITE, Vector3(1.6, 2.7, -D / 2 + 0.2))
+	var hm := SCN.glow_mat(Color("#1d5fd8"), 1.2)
+	hm.albedo_color = Color(0.12, 0.35, 0.85, 0.75)
+	hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	holo.material_override = hm
+	world.add_child(holo)
+	var hl := LP.label(_holo_text(), 34, Color("#d9ecff"))
+	hl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	hl.outline_size = 0
+	hl.position = Vector3(1.6, 3.55, -D / 2 + 0.25)
+	world.add_child(hl)
+	# grafik shugam
+	var g1 := LP.box(Vector3(2.6, 0.05, 0.02), Color.WHITE, Vector3(1.4, 2.6, -D / 2 + 0.25))
+	g1.rotation.z = 0.5
+	g1.material_override = SCN.glow_mat(Color("#7fd2ff"), 2.5)
+	world.add_child(g1)
+	for ax in [[Vector3(0.0, 2.35, -D / 2 + 0.24), Vector3(3.2, 0.03, 0.02)], [Vector3(-1.5, 2.85, -D / 2 + 0.24), Vector3(0.03, 1.1, 0.02)]]:
+		var a_ := LP.box(ax[1], Color.WHITE, ax[0] + Vector3(1.6, 0, 0))
+		a_.material_override = SCN.glow_mat(Color("#cfe6ff"), 1.5)
+		world.add_child(a_)
+	# deed gerel (taazny LED zuraas)
+	for x in [-3.8, 0.0, 3.8]:
+		var strip := LP.box(Vector3(2.2, 0.06, 0.25), Color.WHITE, Vector3(x, 4.4, -3.0))
+		strip.material_override = SCN.glow_mat(Color("#eaf3ff"), 2.0)
+		world.add_child(strip)
+		var om := OmniLight3D.new()
+		om.light_color = Color("#dce9ff")
+		om.light_energy = 1.1
+		om.omni_range = 6.0
+		om.position = Vector3(x, 3.6, -2.6)
+		world.add_child(om)
+	# ugaalga, tavtsan (baruun hana)
+	world.add_child(KIT.make("space/cargo_A", Vector3(W / 2 - 0.8, 0, 2.5), 1.6, -90))
+	world.add_child(KIT.make("space/containers_A", Vector3(W / 2 - 0.8, 0.84, 2.5), 1.6, -90))
+	world.add_child(KIT.make("city/bush", Vector3(-W / 2 + 0.8, 0, D / 2 - 1.0), 3.0))
 
-	# station-uud (uruu)
+	# station-uud (uruu): baraan saaral shiree, tsagaan deed tal, tsenher LED
 	for r in range(1, n + 1):
 		var i := r - 1
-		# 3 dasgal = 3 shiree neg egneend
-		var p := Vector3(-3.8 + i * 3.8, 0, -1.6)
+		var p := Vector3(-3.8 + i * 3.8, 0, -3.4)
 		_spos.append(p)
 		var done: bool = GameState.room_state(subject, c, r)["done"]
 		var open := GameState.room_unlocked(subject, c, r)
-		var top := Color("#2c8a4f") if done else (Color("#f2b705") if open else Color("#9aa0a6"))
-		world.add_child(LP.box(Vector3(2.6, 0.12, 1.3), Color("#b07d4f"), p + Vector3(0, 1.05, 0)))
-		for lx in [-1.1, 1.1]:
-			for lz in [-0.5, 0.5]:
-				world.add_child(LP.box(Vector3(0.1, 1.0, 0.1), Color("#5a3d25"), p + Vector3(lx, 0.5, lz)))
-		# shireen deerh bagaj (hicheeleer)
-		_equipment(p + Vector3(0, 1.11, 0), open)
+		var top := Color("#2c8a4f") if done else (Color("#f2b705") if open else Color("#6b727c"))
+		world.add_child(LP.box(Vector3(2.6, 0.95, 1.3), Color("#3a414b"), p + Vector3(0, 0.5, 0)))
+		world.add_child(LP.box(Vector3(2.75, 0.1, 1.45), Color("#eef1f4"), p + Vector3(0, 1.02, 0)))
+		var strip := LP.box(Vector3(2.62, 0.05, 0.03), Color.WHITE, p + Vector3(0, 0.12, 0.67))
+		strip.material_override = SCN.glow_mat(led if open else Color("#55606e"), 3.0 if open else 0.4)
+		world.add_child(strip)
+		var num := LP.label(str(r), 64, Color("#d9e4f2"))
+		num.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		num.no_depth_test = false
+		num.outline_size = 0
+		num.position = p + Vector3(-0.9, 0.6, 0.66)
+		world.add_child(num)
+		_equipment(p + Vector3(0, 1.07, 0), open, r)
 		# tuluviin dugui shal deer
-		var ring := LP.cyl(0.55, 0.55, 0.04, 16, top, p + Vector3(0, 0.03, 1.3))
+		var ring := LP.cyl(0.55, 0.55, 0.03, 20, top, p + Vector3(0, 0.02, 1.35))
+		ring.material_override = SCN.glow_mat(top, 0.8)
 		world.add_child(ring)
 		var room := ContentLoader.get_room(subject, c, r)
 		var st := "✓" if done else ("" if open else "түгжээтэй")
-		var lab := LP.label("Өрөө %d · %s\n%s" % [r, room.get("title", ""), st], 34, Color("#1d2733") if open else Color("#4a525c"))
-		lab.position = p + Vector3(0, 2.6, 0)
+		var lab := LP.label("%d · %s\n%s" % [r, room.get("title", ""), st], 22, Color.WHITE if open else Color("#c3ccd8"))
+		lab.outline_modulate = Color(0.06, 0.1, 0.17, 0.9)
+		lab.outline_size = 14
+		lab.fixed_size = true        # kamer oirhon baisan ch delgets deer ijil hemjeetei
+		lab.pixel_size = 0.0008
+		lab.position = p + Vector3(0, 2.2, 0)
 		world.add_child(lab)
 
 	var nx := _next_in_chapter()
 	if nx > 0:
-		set_pin(_spos[nx - 1] + Vector3(0, 3.6, 0))
+		set_pin(_spos[nx - 1] + Vector3(-0.8, 1.9, 0.3))
 	if nx > 0:
 		build_sheet("Дараагийн өрөө", "Өрөө %d · %s" % [nx, ContentLoader.get_room(subject, c, nx).get("title", "")], "Орох",
 			func(): _go_station(nx))
@@ -109,29 +179,71 @@ func _nearby() -> Dictionary:
 
 
 func _start_pos() -> Vector3:
-	return Vector3(0, 0, D / 2 - 0.9)   # haalganaas orj irne
+	return Vector3(0, 0, D / 2 - 1.2)   # haalganaas orj irne
 
 
-func _equipment(at: Vector3, open: bool) -> void:
-	var tint := 1.0 if open else 0.0
-	match subject:
-		"chemistry":
-			world.add_child(LP.sphere(0.32, Color("#4fe07a").lerp(Color("#bbbbbb"), 1 - tint), at + Vector3(-0.5, 0.32, 0), 8))
-			world.add_child(LP.cyl(0.1, 0.1, 0.5, 6, Color("#d6f1ee"), at + Vector3(-0.5, 0.75, 0)))
-			world.add_child(LP.cyl(0.22, 0.28, 0.5, 8, Color("#b46cff").lerp(Color("#bbbbbb"), 1 - tint), at + Vector3(0.5, 0.25, 0)))
-		"informatics":
-			world.add_child(LP.box(Vector3(1.0, 0.65, 0.06), Color("#2a3442"), at + Vector3(0, 0.55, -0.25)))
-			world.add_child(LP.box(Vector3(0.9, 0.5, 0.02), Color("#5df2ff").lerp(Color("#555555"), 1 - tint), at + Vector3(0, 0.55, -0.21)))
-			world.add_child(LP.box(Vector3(0.9, 0.05, 0.35), Color("#3d4a5c"), at + Vector3(0, 0.03, 0.2)))
-		"math":
-			world.add_child(LP.box(Vector3(0.4, 0.4, 0.4), Color("#e0644a"), at + Vector3(-0.6, 0.2, 0)))
-			world.add_child(LP.cyl(0.0, 0.35, 0.6, 4, Color("#f2c94c"), at + Vector3(0, 0.3, 0)))
-			world.add_child(LP.sphere(0.25, Color("#4f86c6"), at + Vector3(0.6, 0.25, 0), 8))
+func _player_ready() -> void:
+	player.rotation.y = PI   # shiree ruu harna
+
+
+func _holo_text() -> String:
+	match "%s_%d" % [subject, c]:
+		"physics_1": return "v = s / t"
+		"physics_2": return "Q = c·m·Δt"
+		"physics_3": return "I = U / R"
+		"math_1": return "x + 3 = 7"
+		"math_2": return "a : b = c : d"
+		"math_3": return "S = a·h / 2"
+	return ""
+
+
+## Shiree deerh bagaj: buleg buriin sedev (concept: nalu havtgai, kolb, helhee)
+func _equipment(at: Vector3, open: bool, r: int) -> void:
+	var g := Node3D.new()
+	g.position = at
+	world.add_child(g)
+	match "%s_%d" % [subject, c]:
+		"physics_1":
+			var ramp := LP.box(Vector3(1.8, 0.06, 0.3), Color("#b98a52"), Vector3(-0.2, 0.32, 0))
+			ramp.rotation.z = 0.33
+			g.add_child(ramp)
+			g.add_child(LP.box(Vector3(0.12, 0.6, 0.3), Color("#8a6a42"), Vector3(-1.0, 0.3, 0)))
+			g.add_child(LP.sphere(0.09, Color("#c9ced6"), Vector3(-0.95, 0.72, 0), 10))
+			g.add_child(LP.box(Vector3(0.28, 0.06, 0.22), Color("#22262c"), Vector3(0.95, 0.03, 0.25)))
+		"physics_2":
+			g.add_child(LP.cyl(0.03, 0.03, 0.9, 6, Color("#8a9099"), Vector3(-0.3, 0.45, -0.2)))
+			g.add_child(LP.cyl(0.16, 0.16, 0.06, 12, Color("#8a9099"), Vector3(0, 0.55, 0)))
+			var bk := LP.cyl(0.14, 0.12, 0.3, 12, Color("#cfeaf5"), Vector3(0, 0.74, 0))
+			g.add_child(bk)
+			g.add_child(LP.cyl(0.1, 0.12, 0.2, 10, Color("#3a3f47"), Vector3(0, 0.1, 0)))
+			if open:
+				var fl := LP.sphere(0.07, Color.WHITE, Vector3(0, 0.27, 0), 8)
+				fl.material_override = SCN.glow_mat(Color("#4fb3ff"), 3.0)
+				g.add_child(fl)
+		"physics_3":
+			g.add_child(LP.box(Vector3(1.6, 0.04, 0.8), Color("#2e7d4f"), Vector3(0, 0.02, 0)))
+			g.add_child(LP.box(Vector3(0.3, 0.18, 0.16), Color("#2b2f36"), Vector3(-0.5, 0.13, -0.1)))
+			var bulb := LP.sphere(0.09, Color("#fff2b0"), Vector3(0.4, 0.2, -0.1), 10)
+			if open:
+				bulb.material_override = SCN.glow_mat(Color("#ffe58a"), 2.5)
+			g.add_child(bulb)
+			g.add_child(LP.box(Vector3(0.22, 0.18, 0.1), Color("#f2f2f2"), Vector3(0.0, 0.13, 0.25)))
+		"math_1":
+			g.add_child(LP.cyl(0.03, 0.04, 0.5, 6, Color("#c9a24a"), Vector3(0, 0.25, 0)))
+			g.add_child(LP.box(Vector3(1.0, 0.04, 0.04), Color("#c9a24a"), Vector3(0, 0.5, 0)))
+			for sx in [-1, 1]:
+				g.add_child(LP.cyl(0.16, 0.14, 0.03, 12, Color("#c9a24a"), Vector3(0.48 * sx, 0.36, 0)))
+			g.add_child(LP.box(Vector3(0.14, 0.14, 0.14), Color("#7b6cf6"), Vector3(-0.48, 0.45, 0)))
+		"math_2":
+			g.add_child(LP.cyl(0.1, 0.1, 0.4, 10, Color("#f2a93b"), Vector3(-0.5, 0.2, 0)))
+			g.add_child(LP.cyl(0.1, 0.1, 0.4, 10, Color("#4fb6e2"), Vector3(0.5, 0.2, 0)))
+			g.add_child(LP.cyl(0.16, 0.13, 0.36, 12, Color("#e8f4fb"), Vector3(0, 0.18, 0)))
 		_:
-			world.add_child(LP.box(Vector3(0.5, 0.35, 0.35), Color("#2b2f36"), at + Vector3(-0.7, 0.18, 0)))
-			world.add_child(LP.box(Vector3(0.52, 0.1, 0.37), Color("#f2b705"), at + Vector3(-0.7, 0.2, 0)))
-			world.add_child(LP.sphere(0.2, Color("#fff2b0") if open else Color("#cccccc"), at + Vector3(0.7, 0.35, 0), 8))
-			world.add_child(LP.box(Vector3(0.45, 0.4, 0.15), Color("#f4f1e6"), at + Vector3(0, 0.2, -0.2)))
+			var tri := LP.cyl(0.0, 0.45, 0.04, 3, Color("#2f6fde"), Vector3(-0.1, 0.03, 0))
+			g.add_child(tri)
+			g.add_child(LP.box(Vector3(0.9, 0.02, 0.1), Color("#f2c94c"), Vector3(0.2, 0.02, 0.35)))
+	if not open:
+		SCN.gray_out(g)
 
 
 func _next_in_chapter() -> int:

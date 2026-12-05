@@ -107,6 +107,22 @@ func _initialize() -> void:
 		check(lab.objs.size() >= 3 and lab.steps.size() >= 2, "%s %d.1 lab achaalagdlaa" % p)
 	print("-- lab ok")
 
+	# ---------- nalu havtgai: jinhene fizik ----------
+	lab = await open("room", {"subject": "physics", "c": 1, "r": 3})
+	check(lab.get_script().resource_path.ends_with("physics_ramp.gd"), "fizik 1.3 = nalu havtgai (RigidBody)")
+	for a in [10, 30]:
+		lab._slider.value = a
+		await physics_frame
+		lab.start_run()
+		var n := 0
+		while lab.running and n < 600:
+			await physics_frame
+			n += 1
+	check(lab.results.size() == 2 and lab.results[10] > lab.results[30], "untsug ihseh -> hugatsaa bagasna (%.2f > %.2f)" % [lab.results.get(10, 0.0), lab.results.get(30, 0.0)])
+	check(absf(lab.results[30] - sqrt(2.0 * 1.8 / (5.0 / 7.0 * 9.8 * 0.5))) < 0.08, "30°: onoltoi taarna (a = 5/7 g sin)")
+	lab.start_run()
+	check(lab.wrong == 1 and not lab.running, "ijil untsugaar dahin -> aldaa")
+
 	# ---------- quiz ----------
 	gs.complete_room("physics", 1, 1, 3)
 	var qz = await open("room", {"subject": "physics", "c": 1, "r": 2})

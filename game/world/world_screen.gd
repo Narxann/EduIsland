@@ -24,6 +24,11 @@ var follow := false         # kamer durig dagah uu (ugui bol cam_center deer tog
 var cam_center := Vector3.ZERO
 var joystick_mode := false
 var chase_offset := Vector3(0, 7.0, 8.5)   # joystick_mode: kamer duriin ard, deer
+var cam_yaw := 0.0          # huruugaar chirej kamer ergvvlne
+var look_h := 1.0           # kamer duriin hed undur tseg ruu harah
+var outdoor := false        # true: tenger, nar, manan (SCN)
+var _drag := 0.0            # ene darealtad heden px chirsen
+var _moving := 0.0
 
 var joy: VJoystick
 var _act_btn: Button
@@ -53,29 +58,35 @@ func _ready() -> void:
 
 	world = Node3D.new()
 	vp.add_child(world)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#dcefff")
-	env.ambient_light_energy = 0.45
 	var we := WorldEnvironment.new()
-	we.environment = env
 	world.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55, 35, 0)
-	sun.light_color = Color("#fff1dc")
-	sun.light_energy = 0.85
-	sun.shadow_enabled = true
-	world.add_child(sun)
+	if outdoor:
+		vp.transparent_bg = false
+		we.environment = SCN.sky_environment()
+		SCN.sun(world)
+	else:
+		var env := Environment.new()
+		env.background_mode = Environment.BG_CLEAR_COLOR
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color("#dcefff")
+		env.ambient_light_energy = 0.45
+		we.environment = env
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-55, 35, 0)
+		sun.light_color = Color("#fff1dc")
+		sun.light_energy = 0.85
+		sun.shadow_enabled = true
+		world.add_child(sun)
 
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.keep_aspect = Camera3D.KEEP_WIDTH   # utas bosoo: urgunuur ni bagtaana
 	cam.size = cam_size
 	cam.near = 0.1
-	cam.far = 200
+	cam.far = 300
 	world.add_child(cam)
 
+	_env_ready(we.environment)
 	_build_world()
 
 	if joystick_mode:
@@ -91,10 +102,16 @@ func _ready() -> void:
 		world.add_child(player)
 		player.position = _start_pos()
 		_target = player.position
+		_player_ready()
 	_snap_camera()
 
 
 # ---------- udamshuulj bichih ----------
+
+## Orchin (gerel, ungu)-g uurchluh bol end (_build_world-ees umnu duudagdana)
+func _env_ready(_env: Environment) -> void:
+	pass
+
 
 func _build_world() -> void:
 	pass
@@ -107,6 +124,11 @@ func _tick(_delta: float) -> void:
 
 func _start_pos() -> Vector3:
 	return Vector3(0, floor_y, 0)
+
+
+## Dur uussenii daraa (chiglel, kamer tohiruulah)
+func _player_ready() -> void:
+	pass
 
 
 func _on_tap(_hit: Vector3) -> void:
@@ -144,24 +166,30 @@ func _process(delta: float) -> void:
 		var step: float = min(to.length(), speed * delta)
 		player.position += to.normalized() * step
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(to.x, to.z), 0.3)
-		_walk_t += delta * 12.0
-		player.position.y = floor_y + absf(sin(_walk_t)) * 0.12
+		_walk_t += delta * 10.0
+		_moving = 1.0
+		player.position.y = floor_y + absf(sin(_walk_t)) * 0.05
 	else:
 		player.position.y = floor_y
 		if _arrive.is_valid():
 			var cb := _arrive
 			_arrive = Callable()
 			cb.call()
+	_moving = move_toward(_moving, 0.0, delta * 4.0)
+	LP.animate_walk(player, _walk_t, _moving)
 	if follow:
-		var off := chase_offset if joystick_mode else cam_offset
-		cam.position = cam.position.lerp(player.position + off, 0.1)
+		if joystick_mode:
+			cam.position = cam.position.lerp(player.position + chase_offset.rotated(Vector3.UP, cam_yaw), 0.12)
+			cam.look_at(cam.position.lerp(player.position + Vector3(0, look_h, 0), 1.0), Vector3.UP)
+		else:
+			cam.position = cam.position.lerp(player.position + cam_offset, 0.1)
 
 
 func _snap_camera() -> void:
 	var c := player.position if (follow and player) else cam_center
 	if joystick_mode and player:
-		cam.position = c + chase_offset
-		cam.look_at(c + Vector3(0, 1.0, 0), Vector3.UP)
+		cam.position = c + chase_offset.rotated(Vector3.UP, cam_yaw)
+		cam.look_at(c + Vector3(0, look_h, 0), Vector3.UP)
 		return
 	cam.position = c + cam_offset
 	cam.look_at(c, Vector3.UP)
@@ -191,7 +219,8 @@ func _joy_move(delta: float) -> void:
 		v = k.normalized()
 	if v.length() > 0.08:
 		_arrive = Callable()   # joystick ashiglaval avtomat yavalt zogsono
-		var mv := Vector3(v.x, 0, v.y) * speed * delta
+		# kamertai haritsangui: joystick deesh = kamer harj bui zug
+		var mv := Vector3(v.x, 0, v.y).rotated(Vector3.UP, cam_yaw) * speed * delta
 		var p := player.position
 		# hana/ireg murguvul hajuu tiish gulsna
 		if _can_walk(p + mv):
@@ -201,9 +230,10 @@ func _joy_move(delta: float) -> void:
 		elif _can_walk(p + Vector3(0, 0, mv.z)):
 			p.z += mv.z
 		player.position = Vector3(p.x, player.position.y, p.z)
-		player.rotation.y = lerp_angle(player.rotation.y, atan2(v.x, v.y), 0.25)
-		_walk_t += delta * 12.0
-		player.position.y = floor_y + absf(sin(_walk_t)) * 0.12
+		player.rotation.y = lerp_angle(player.rotation.y, atan2(mv.x, mv.z), 0.25)
+		_walk_t += delta * 10.0 * v.length()
+		_moving = minf(1.0, v.length() * 1.2)
+		player.position.y = floor_y + absf(sin(_walk_t)) * 0.05
 		_target = player.position
 	_update_action()
 
@@ -250,26 +280,37 @@ func _build_controls() -> void:
 func set_pin(pos: Vector3) -> void:
 	if _pin == null:
 		_pin = Node3D.new()
-		var cone := LP.cyl(0.0, 0.32, 0.7, 10, Color("#f2b705"))
-		cone.rotation.x = PI
-		_pin.add_child(cone)
-		_pin.add_child(LP.sphere(0.34, Color("#f2b705"), Vector3(0, 0.5, 0), 10))
+		# altan gereltdeg romb (concept zurag shig)
+		var gem := LP.sphere(0.32, Color("#f2b705"), Vector3.ZERO, 4)
+		gem.scale = Vector3(0.8, 1.3, 0.8)
+		gem.material_override = SCN.glow_mat(Color("#f6c445"), 1.6)
+		_pin.add_child(gem)
 		world.add_child(_pin)
 	_pin.position = pos
 	_pin.set_meta("base_y", pos.y)
 
 
 func _on_input(ev: InputEvent) -> void:
-	var pressed := false
-	var pos := Vector2.ZERO
-	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-		pressed = true
-		pos = ev.position
-	elif ev is InputEventScreenTouch and ev.pressed:
-		pressed = true
-		pos = ev.position
-	if not pressed:
+	# chirvel kamer ergene (joystick_mode), chireegui suullgevel = darsan
+	var drag := Vector2.ZERO
+	if ev is InputEventScreenDrag:
+		drag = ev.relative
+	elif ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		drag = ev.relative
+	if drag != Vector2.ZERO:
+		_drag += drag.length()
+		if joystick_mode:
+			cam_yaw -= drag.x * 0.008
 		return
+	var down: bool = (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT) or ev is InputEventScreenTouch
+	if not down:
+		return
+	if ev.pressed:
+		_drag = 0.0
+		return
+	if _drag > 18.0:
+		return
+	var pos: Vector2 = ev.position
 	var o := cam.project_ray_origin(pos)
 	var d := cam.project_ray_normal(pos)
 	if absf(d.y) < 0.0001:
@@ -297,19 +338,19 @@ func build_sheet(k: String, title: String, btn: String, cb: Callable, extra: Arr
 		var row := UI.hbox(12)
 		row.alignment = BoxContainer.ALIGNMENT_END
 		for e in extra:
-			var b := UI.ghost(e[0], 24)
+			var b := UI.glass_button(e[0], 24)
 			b.custom_minimum_size = Vector2(0, 72)
 			b.pressed.connect(e[1])
 			row.add_child(b)
 		v.add_child(row)
-	var c := UI.card()
+	var c := UI.glass(32)
 	v.add_child(c)
 	var h := UI.hbox(20)
 	c.add_child(h)
 	var t := UI.vbox(2)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sheet_k = UI.label(k, 24, UI.QUIET, 800)
-	_sheet_title = UI.label(title, 30, UI.INK, 900)
+	_sheet_k = UI.label(k, 24, UI.ON_GLASS_SUB, 800)
+	_sheet_title = UI.label(title, 30, Color.WHITE, 900)
 	t.add_child(_sheet_k)
 	t.add_child(_sheet_title)
 	h.add_child(t)
@@ -323,24 +364,24 @@ func build_sheet(k: String, title: String, btn: String, cb: Callable, extra: Arr
 
 ## joystick_mode: zorilgiin kart deed tald (dood tal joystick-d)
 func _top_card(k: String, title: String, btn: String, cb: Callable, extra: Array) -> void:
-	var m := UI.margin(24, 0, 24, 0)
+	var m := UI.margin(24, 132, 24, 0)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(m)
 	var v := UI.vbox(10)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(v)
-	var c := UI.card(Color(1, 1, 1, 0.93), 28)
+	var c := UI.glass(28)
 	v.add_child(c)
 	var h := UI.hbox(14)
 	c.add_child(h)
 	var t := UI.vbox(0)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sheet_k = UI.label(k, 22, UI.QUIET, 800)
-	_sheet_title = UI.label(title, 26, UI.INK, 900)
+	_sheet_k = UI.label(k, 22, UI.ON_GLASS_SUB, 800)
+	_sheet_title = UI.label(title, 26, Color.WHITE, 900)
 	t.add_child(_sheet_k)
 	t.add_child(_sheet_title)
 	h.add_child(t)
-	_sheet_btn = UI.ghost("Очих" if cb.is_valid() else btn, 24)
+	_sheet_btn = UI.glass_button("Очих" if cb.is_valid() else btn, 24)
 	_sheet_btn.custom_minimum_size = Vector2(140, 76)
 	_sheet_btn.disabled = not cb.is_valid()
 	if cb.is_valid():
@@ -351,7 +392,7 @@ func _top_card(k: String, title: String, btn: String, cb: Callable, extra: Array
 		row.alignment = BoxContainer.ALIGNMENT_END
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for e in extra:
-			var b := UI.ghost(e[0], 22)
+			var b := UI.glass_button(e[0], 22)
 			b.custom_minimum_size = Vector2(0, 64)
 			b.pressed.connect(e[1])
 			row.add_child(b)

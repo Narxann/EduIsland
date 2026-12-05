@@ -3,8 +3,8 @@ extends WorldScreen
 ## Buleg duusahad daraagiin guur zasagdana. Aral bur deer neg laboratori (barilga).
 ## Dur aral, guureer yavna; barilga deer darval haalga ruu ochood laboratori ruu orno.
 
-const R := 4.2          # jijig araliin radius
-const GAP := 11.0       # aral hoorondiin zai
+const R := 5.2          # jijig araliin radius
+const GAP := 15.0       # aral hoorondiin zai
 
 var subject := ""
 var _centers: Array = []    # buleg buriin araliin tuv
@@ -13,6 +13,11 @@ var _bridges: Array = []    # [{node, a, b}] k ba k+1 hoorond
 var _cur := 0               # dur odoo ali aral deer
 var _path: Array = []       # yavah tseguud
 var _path_cb: Callable
+var _buildings: Array = []
+
+
+func _init() -> void:
+	outdoor = true
 
 
 func _build_world() -> void:
@@ -21,7 +26,8 @@ func _build_world() -> void:
 	var chs := ContentLoader.chapters(subject)
 	follow = true
 	joystick_mode = true
-	chase_offset = Vector3(0, 9.0, 10.5)
+	chase_offset = Vector3(0, 4.6, 8.6)
+	look_h = 2.4
 	speed = 4.5
 	cam_size = 22.0
 	cam.size = cam_size
@@ -40,37 +46,49 @@ func _build_world() -> void:
 
 	for c in range(1, chs.size() + 1):
 		var k := c - 1
-		var p := up * (k * GAP) + right * (3.0 if k % 2 == 0 else -3.0)
+		var p := up * (k * GAP) + right * (3.5 if k % 2 == 0 else -3.5)
 		_centers.append(p)
 		var n := ContentLoader.room_count(subject, c)
 		var unlocked := GameState.chapter_unlocked(subject, c) and n > 0
 		var done := GameState.chapter_done(subject, c)
 		var f: float = float(GameState.chapter_done_rooms(subject, c)) / max(1, n)
-		if unlocked and f == 0.0:
-			f = 0.15   # neegdsen ch ehleegui: bag zereg ungu
-		var node := LP.floating_island(R, 4.5, f, Color("#5ea443"), Color("#9c7759"))
+		if unlocked:
+			f = maxf(f, 0.5)   # neegdsen buleg ungutei, hurhreetei
+		# hurhree: daraagiin aral ruu haraagui tald
+		var node := SCN.island(R, f, 11 + k * 7 + (0 if subject == "physics" else 50), PI / 4 + 2.2 + k * 0.9)
 		node.position = p
 		world.add_child(node)
-		# barilga (laboratori)
-		var b := LP.building(subject, Color("#f3efe6") if unlocked else Color("#c9cdd2"), accent if unlocked else Color("#9ea4aa"))
+		# kampusiin barilga, urd tal ni (1,0,1) zug ruu
+		var b := SCN.campus(subject, c, accent)
 		b.position = p + Vector3(0, 0.5, 0)
 		b.rotation.y = PI / 4
 		world.add_child(b)
-		_doors.append(p + Vector3(1, 0, 1).normalized() * 2.0 + Vector3(0, 0.5, 0))
-		for t in 3:
-			var a := t * TAU / 3.0 + 2.2
-			node.add_child(LP.tree(Vector3(cos(a) * 3.0, 0.5, sin(a) * 3.0), Color("#a3a8ad").lerp(Color("#3f8c34"), 0.3 + 0.7 * f)))
+		_buildings.append(b)
+		var door := p + Vector3(1, 0, 1).normalized() * 2.3 + Vector3(0, 0.5, 0)
+		_doors.append(door)
+		SCN.path(world, door, p + Vector3(1, 0, 1).normalized() * (R - 0.4))
+		SCN.decorate(world, p, R, [[door, 1.6], [p, 3.0], [p + Vector3(1, 0, 1).normalized() * (R - 1.0), 1.4]], 5 + k * 13)
+		# gudamjnii gerel, sandal haalganii hajuud
+		for sd in [-1, 1]:
+			var side: Vector3 = Vector3(1, 0, -1).normalized() * 1.1 * sd
+			world.add_child(KIT.make("city/streetlight", door + side + Vector3(1, 0, 1).normalized() * 0.9, 2.0, 45 + (180 if sd > 0 else 0)))
+		world.add_child(KIT.make("city/bench", door + Vector3(1, 0, -1).normalized() * 2.0 + Vector3(1, 0, 1).normalized() * 0.4, 2.6, 45))
+		if not unlocked:
+			SCN.gray_out(b)
 		var ch := ContentLoader.chapter(subject, c)
 		var st := "✓ сэргэсэн" if done else ("%d / %d өрөө" % [GameState.chapter_done_rooms(subject, c), n] if unlocked else ("удахгүй" if n == 0 else "түгжээтэй"))
-		var lab := LP.label("%s\n%s" % [ch.get("name", "Бүлэг %d" % c), st], 44, Color("#1d2733") if unlocked else Color("#4a525c"))
-		lab.position = p + Vector3(0, 5.0, 0)
+		var lab := LP.label("%s\n%s" % [ch.get("name", "Бүлэг %d" % c), st], 30, Color.WHITE if unlocked else Color("#d5dbe2"))
+		lab.outline_modulate = Color(0.06, 0.1, 0.17, 0.85)
+		lab.outline_size = 14
+		lab.fixed_size = true        # kamer oirhon baisan ch delgets deer ijil hemjeetei
+		lab.pixel_size = 0.0008
+		lab.position = p + Vector3(0, 5.6, 0)
 		world.add_child(lab)
-		if done:
-			world.add_child(LP.cyl(0.04, 0.04, 1.4, 4, Color("#6b4a30"), p + Vector3(-1.2, 1.2, -1.2)))
-			world.add_child(LP.box(Vector3(0.6, 0.35, 0.04), Color("#2c8a4f"), p + Vector3(-0.9, 1.7, -1.2)))
 		# sergeh animation: saya duussan uruunii barilga
 		if restore.get("c", 0) == c:
 			_pop(b)
+
+	SCN.cloud_sea(world, _centers[_centers.size() / 2], 45.0, -12.0, 26, 3 if subject == "physics" else 9)
 
 	# guur: k ba k+1 hoorond. k+1 neegdsen bol zasagdsan
 	for k in range(_centers.size() - 1):
@@ -81,6 +99,7 @@ func _build_world() -> void:
 		var e2 := bb - dir * (R - 0.3) + Vector3(0, 0.5, 0)
 		var ok := GameState.chapter_unlocked(subject, k + 2)
 		var br := LP.bridge(e1, e2, ok)
+		br.scale = Vector3.ONE
 		world.add_child(br)
 		_bridges.append({"node": br, "a": e1, "b": e2})
 		if ok and restore.get("chapter_done", false) and restore.get("c", 0) == k + 1:
@@ -90,14 +109,10 @@ func _build_world() -> void:
 	var nx := GameState.next_room(subject)
 	_cur = int(restore.get("c", nx.get("c", 1))) - 1
 	_cur = clampi(_cur, 0, _centers.size() - 1)
-	if player:
-		player.position = _doors[_cur] + Vector3(0.8, 0, 0.8)
-		player.position.y = floor_y
-		_target = player.position
-		_snap_camera()
+	cam_yaw = PI / 4              # kamer duriin ard (barilga ruu harna)
 
 	if not nx.is_empty():
-		set_pin(_centers[nx["c"] - 1] + Vector3(0, 4.6, 0))
+		set_pin(_doors[nx["c"] - 1] + Vector3(0, 3.0, 0))
 	if nx.is_empty():
 		build_sheet("Бэлэн өрөөнүүд дууслаа", "Шинэ өрөө удахгүй нэмэгдэнэ", "Орох", Callable(), _extra())
 	else:
@@ -106,6 +121,15 @@ func _build_world() -> void:
 			func(): _go_building(nx["c"]), _extra())
 	if restore.get("chapter_done", false):
 		main.toast("%s бүрэн сэргэлээ! Гүүр засагдаж байна." % ContentLoader.chapter(subject, restore["c"]).get("name", ""), 3.2)
+
+
+func _start_pos() -> Vector3:
+	var p: Vector3 = _doors[_cur] + Vector3(1, 0, 1).normalized() * 1.8
+	return Vector3(p.x, floor_y, p.z)
+
+
+func _player_ready() -> void:
+	player.rotation.y = -3.0 * PI / 4.0
 
 
 func _extra() -> Array:
@@ -162,8 +186,8 @@ func _can_walk(p: Vector3) -> bool:
 	for i in _centers.size():
 		var c: Vector3 = _centers[i]
 		var d := Vector2(p.x - c.x, p.z - c.z).length()
-		if d < R - 0.5 and _reachable(i):
-			return d > 1.55   # barilgiin dotor orohgui
+		if d < R - 0.45 and _reachable(i):
+			return d > 2.0   # barilgiin dotor orohgui
 	for k in _bridges.size():
 		if not _reachable(k + 1):
 			continue
@@ -252,7 +276,7 @@ func _on_tap(hit: Vector3) -> void:
 		main.toast("Өмнөх бүлгээ дуусгахад гүүр засагдаж энэ арал нээгдэнэ.")
 		return
 	# barilga deer darsan uu?
-	if Vector2(hit.x - _centers[i].x, hit.z - _centers[i].z).length() < 1.9:
+	if Vector2(hit.x - _centers[i].x, hit.z - _centers[i].z).length() < 2.2:
 		_go_building(i + 1)
 		return
 	_follow_path(_route(i, hit))

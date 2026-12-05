@@ -38,6 +38,7 @@ var tray_box: VBoxContainer   # dood kart (hariult, tovchnuud)
 var _hint_btn: Button
 var _help_btn: Button
 var _col: VBoxContainer
+var dark := false      # v2: baraan laboratori stil (shilen kart, baraan dewsger)
 
 
 func _enter_tree() -> void:
@@ -51,6 +52,9 @@ func _ready() -> void:
 	data = ContentLoader.get_room(subject, c, r)
 	var ch := ContentLoader.chapter(subject, c)
 	main.set_top(ch.get("name", ""), "Өрөө %d · %s" % [r, data.get("title", "")], _back)
+	_setup()
+	if dark:
+		_dark_bg()
 
 	var m := UI.margin(24, 8, 24, 24)
 	add_child(m)
@@ -60,17 +64,17 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_col.add_child(body)
 
-	var tray := UI.card()
+	var tray := UI.glass(32) if dark else UI.card()
 	tray_box = UI.vbox(14)
 	tray.add_child(tray_box)
 	feedback = UI.label("", 28, UI.QUIET, 800)
 	feedback.visible = false
 	tray_box.add_child(feedback)
 	var row := UI.hbox(14)
-	_hint_btn = UI.ghost("Зөвлөмж", 28)
+	_hint_btn = _btn("Зөвлөмж", 28)
 	_hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint_btn.pressed.connect(_on_hint)
-	_help_btn = UI.ghost("Багшаас асуух", 28)
+	_help_btn = _btn("Багшаас асуух", 28)
 	_help_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_help_btn.pressed.connect(_on_help)
 	row.add_child(_hint_btn)
@@ -90,6 +94,11 @@ func _back() -> void:
 
 
 # ---------- udamshuulj bichih ----------
+
+## _build-ees umnu: dark = true gej tohiruulj bolno
+func _setup() -> void:
+	pass
+
 
 ## Togloomoo zurna. Asuult/hariultiin tovchiig tray_box ruu (feedback-iin daraa) nemj bolno.
 func _build(_area: VBoxContainer) -> void:
@@ -124,7 +133,7 @@ func mistake(msg := "") -> void:
 	wrong += 1
 	room_wrong += 1
 	feedback.visible = true
-	feedback.add_theme_color_override("font_color", Color("#8a5a00"))
+	feedback.add_theme_color_override("font_color", Color("#ffd27a") if dark else Color("#8a5a00"))
 	feedback.text = msg if msg != "" else CHEER[(wrong - 1) % CHEER.size()]
 	if wrong == HINT_AFTER:
 		main.toast("Зөвлөмж нээгдлээ. Доорх шар товчийг дар.")
@@ -140,7 +149,7 @@ func step_done(explanation := "") -> Dictionary:
 	room_knowledge += res["knowledge"]
 	steps_done += 1
 	feedback.visible = true
-	feedback.add_theme_color_override("font_color", UI.GREEN)
+	feedback.add_theme_color_override("font_color", Color("#6fe39b") if dark else UI.GREEN)
 	feedback.text = "Зөв! " + explanation
 	return res
 
@@ -148,7 +157,7 @@ func step_done(explanation := "") -> Dictionary:
 ## Turshiltiin daraah shalgah asuult (buh togloomd ijil). Zuv bol step_done() + on_done.
 func ask_question(text: String, options: Array, answer: int, explanation: String, on_done: Callable, wrong_msg := "") -> void:
 	begin_step()
-	var q := UI.label(text, 30, UI.INK, 900)
+	var q := UI.label(text, 30, Color.WHITE if dark else UI.INK, 900)
 	tray_box.add_child(q)
 	tray_box.move_child(q, 1)
 	var grid := GridContainer.new()
@@ -158,14 +167,15 @@ func ask_question(text: String, options: Array, answer: int, explanation: String
 	tray_box.add_child(grid)
 	tray_box.move_child(grid, 2)
 	for i in options.size():
-		var b := UI.ghost(str(options[i]), 28)
+		var b := _btn(str(options[i]), 28)
 		b.add_theme_font_override("font", UI.font(900))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 100
 		b.pressed.connect(func():
 			if i != answer:
-				UI.set_ghost_style(b, Color("#fff8e6"), Color("#f0c36b"))
-				b.add_theme_stylebox_override("disabled", UI.box_style(Color("#fff8e6"), 28, Color("#f0c36b"), 4))
+				var bg := Color(0.45, 0.3, 0.05, 0.6) if dark else Color("#fff8e6")
+				UI.set_ghost_style(b, bg, Color("#f0c36b"))
+				b.add_theme_stylebox_override("disabled", UI.box_style(bg, 28, Color("#f0c36b"), 4))
 				b.disabled = true
 				mistake(wrong_msg)
 				return
@@ -262,6 +272,11 @@ func _update_hint_glow() -> void:
 	if wrong >= HINT_AFTER and hints_used < step_hints().size():
 		UI.set_ghost_style(_hint_btn, UI.GOLD_BG, UI.GOLD)
 		_hint_btn.add_theme_color_override("font_color", Color("#5c4300"))
+	elif dark:
+		var n := UI.box_style(Color(0.06, 0.10, 0.17, 0.62), 26, Color(0.55, 0.75, 1.0, 0.45), 2)
+		for st in ["normal", "hover", "focus", "pressed"]:
+			_hint_btn.add_theme_stylebox_override(st, n)
+		_hint_btn.add_theme_color_override("font_color", Color.WHITE)
 	else:
 		UI.set_ghost_style(_hint_btn, Color.WHITE, UI.LINE)
 		_hint_btn.add_theme_color_override("font_color", UI.INK)
@@ -288,6 +303,28 @@ func _on_help() -> void:
 	help_sent = true
 	SyncManager.log_help_request(subject, c, r, step_qid())
 	main.toast("Багшид чинь мэдэгдэл очно. Интернэт орж ирэхэд илгээгдэнэ.", 3.2)
+
+
+func _btn(text: String, size := 28) -> Button:
+	return UI.glass_button(text, size) if dark else UI.ghost(text, size)
+
+
+## Baraan laboratoriin dewsger (deeresh tsenher, doosh baraan)
+func _dark_bg() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	g.colors = PackedColorArray([Color("#1d2b44"), Color("#0b111b")])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	var tr := TextureRect.new()
+	tr.texture = gt
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tr.offset_top = -128
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tr)
 
 
 func _gain(bg: Color, big: String, small: String, sc: Color) -> Control:

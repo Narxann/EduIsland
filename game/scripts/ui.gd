@@ -17,6 +17,9 @@ const LINE := Color("#dde0e3")
 const GREEN := Color("#2c8a4f")
 const LOCK := Color("#e4e7ea")
 const CARD := Color.WHITE
+const GLASS := Color(0.06, 0.10, 0.17, 0.70)      # v2: hagas tunglag baraan shil
+const GLASS_LINE := Color(1, 1, 1, 0.16)
+const ON_GLASS_SUB := Color("#b8c6d9")
 const MIN_TOUCH := 96   # 48dp (720px delgets deer x2)
 
 static var _fonts := {}
@@ -127,8 +130,8 @@ static func round_button(text: String) -> Button:
 	b.add_theme_font_override("font", font(900))
 	b.add_theme_font_size_override("font_size", 40)
 	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(st, INK)
-	var sb := box_style(CARD, 46, Color.TRANSPARENT, 0, 4)
+		b.add_theme_color_override(st, Color.WHITE)
+	var sb := box_style(GLASS, 46, GLASS_LINE, 2)
 	sb.content_margin_left = 0
 	sb.content_margin_right = 0
 	for st in ["normal", "hover", "focus", "pressed"]:
@@ -142,6 +145,30 @@ static func card(bg := CARD, radius := 40) -> PanelContainer:
 	sb.set_content_margin_all(28)
 	p.add_theme_stylebox_override("panel", sb)
 	return p
+
+
+## v2 HUD: hagas tunglag baraan shilen panel
+static func glass(radius := 28) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := box_style(GLASS, radius, GLASS_LINE, 2)
+	sb.set_content_margin_all(22)
+	p.add_theme_stylebox_override("panel", sb)
+	return p
+
+
+static func glass_button(text: String, size := 26) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, MIN_TOUCH)
+	b.add_theme_font_override("font", font(800))
+	b.add_theme_font_size_override("font_size", size)
+	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(st, Color.WHITE)
+	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.4))
+	var n := box_style(Color(0.06, 0.10, 0.17, 0.62), 26, Color(0.55, 0.75, 1.0, 0.45), 2)
+	for st in ["normal", "hover", "focus", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, n)
+	return b
 
 
 static func pill(bg: Color, radius := 32) -> PanelContainer:

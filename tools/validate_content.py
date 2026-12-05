@@ -19,6 +19,7 @@ GAMES = {
     "info_robot": ["levels"],
     "math_numberline": ["min", "max", "targets"],
     "lab3d": ["objects", "steps"],
+    "physics_ramp": ["length", "question"],
 }
 
 errors = []

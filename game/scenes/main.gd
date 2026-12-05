@@ -13,6 +13,9 @@ const SCREENS := {
 	"lab": preload("res://world/lab_world.gd"),
 	"avatar": preload("res://scenes/avatar_screen.gd"),
 }
+# 3D delgets deed bariin ard hurtel durgene (v2: HUD 3D deer davhtsana)
+const FULL_BLEED := ["world", "island3d", "lab"]
+const TOP_H := 128
 const TEACHER_WEB_URL := "https://eduisland-teacher.vercel.app"   # deploy hiisnii daraa solino
 
 var _content: Control
@@ -32,13 +35,13 @@ func _ready() -> void:
 	theme = UI.make_theme()
 	add_child(_sky())
 
-	var root := UI.vbox(0)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(root)
-	root.add_child(_top_bar())
 	_content = Control.new()
-	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(_content)
+	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_content)
+	var tb := _top_bar()
+	tb.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	tb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tb)
 
 	_build_menu()
 	_build_toast()
@@ -76,13 +79,15 @@ func _top_bar() -> Control:
 	_back.pressed.connect(func(): if _back_cb.is_valid(): _back_cb.call())
 	h.add_child(_back)
 
-	var tp := UI.pill(Color(1, 1, 1, 0.88), 32)
+	var tp := UI.glass(30)
+	(tp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_top = 8
+	(tp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_bottom = 8
 	tp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tv := UI.vbox(0)
-	_t1 = UI.label("", 32, UI.INK, 900, false)
+	_t1 = UI.label("", 32, Color.WHITE, 900, false)
 	_t1.clip_text = true
 	_t1.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_t2 = UI.label("", 24, UI.QUIET, 700, false)
+	_t2 = UI.label("", 24, UI.ON_GLASS_SUB, 700, false)
 	_t2.clip_text = true
 	_t2.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	tv.add_child(_t1)
@@ -90,12 +95,14 @@ func _top_bar() -> Control:
 	tp.add_child(tv)
 	h.add_child(tp)
 
-	var cp := UI.pill(Color.WHITE, 46)
+	var cp := UI.glass(46)
+	(cp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_top = 6
+	(cp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_bottom = 6
 	cp.custom_minimum_size.y = 92
 	var ch := UI.hbox(10)
 	ch.alignment = BoxContainer.ALIGNMENT_CENTER
 	ch.add_child(UI.label("●", 34, UI.GOLD, 900, false))
-	_coins = UI.label("0", 32, UI.INK, 900, false)
+	_coins = UI.label("0", 32, Color.WHITE, 900, false)
 	ch.add_child(_coins)
 	cp.add_child(ch)
 	h.add_child(cp)
@@ -199,6 +206,8 @@ func show_screen(name: String, args := {}) -> void:
 		return
 	var s: Control = scr.new()
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not FULL_BLEED.has(name):
+		s.offset_top = TOP_H
 	s.set("main", self)
 	s.set("args", args)
 	current = name

@@ -65,7 +65,9 @@ static func label(text: String, size := 48, col := Color("#1d2733")) -> Label3D:
 	return l
 
 
-## Huuhdiin dur (AI, robot bish). av = GameState.avatar(): arsni ungu, us, huvtsas, umssun zuils.
+## Suragchiin dur (v2): 13-14 nasnii huuhdiin bodit hariltsaa (tolgoi jijig), hoodie, tsunh.
+## Gar, hul ni pivot deer: WorldScreen alhah uyed savlana (meta "limbs").
+## av = GameState.avatar(): arsni ungu, us, huvtsas, umssun zuils.
 static func kid(av: Dictionary = {}) -> Node3D:
 	var k := Node3D.new()
 	var skin := Color(GameState.SKINS[int(av.get("skin", 2)) % GameState.SKINS.size()])
@@ -73,80 +75,118 @@ static func kid(av: Dictionary = {}) -> Node3D:
 	var shirt := Color(av.get("shirt", "#2f6fde"))
 	var wear: Dictionary = av.get("wear", {})
 	var body_item: String = wear.get("body", "")
-	for x in [-0.14, 0.14]:
-		k.add_child(cyl(0.1, 0.1, 0.6, 6, Color("#2b3a5c"), Vector3(x, 0.3, 0)))
-		k.add_child(box(Vector3(0.18, 0.1, 0.28), Color("#3a2a22"), Vector3(x, 0.05, 0.05)))
+	var top_c := shirt
 	if body_item == "lab_coat":
-		k.add_child(cyl(0.3, 0.42, 0.95, 8, Color("#f7f7f2"), Vector3(0, 0.92, 0)))
-		k.add_child(box(Vector3(0.16, 0.5, 0.02), shirt, Vector3(0, 1.1, 0.29)))
+		top_c = Color("#f4f4ef")
 	elif body_item == "deel":
-		k.add_child(cyl(0.3, 0.44, 1.0, 8, Color("#2f6fde").lerp(shirt, 0.3), Vector3(0, 0.9, 0)))
-		k.add_child(cyl(0.33, 0.33, 0.08, 8, Color("#f2b705"), Vector3(0, 0.95, 0)))   # bus
+		top_c = Color("#2f6fde").lerp(shirt, 0.3)
+	var jeans := Color("#2f3d5c")
+	var limbs: Array = []
+	# hul (pivot = tashaa)
+	for x in [-0.11, 0.11]:
+		var hip := Node3D.new()
+		hip.position = Vector3(x, 0.86, 0)
+		hip.add_child(cyl(0.085, 0.075, 0.78, 8, jeans, Vector3(0, -0.4, 0)))
+		hip.add_child(box(Vector3(0.15, 0.09, 0.28), Color("#f2f2f2"), Vector3(0, -0.82, 0.04)))   # kedi ula
+		hip.add_child(box(Vector3(0.14, 0.07, 0.24), Color("#3a4250"), Vector3(0, -0.76, 0.03)))
+		k.add_child(hip)
+		limbs.append(hip)
+	# bie: hoodie
+	k.add_child(cyl(0.21, 0.23, 0.64, 10, top_c, Vector3(0, 1.18, 0)))
+	k.add_child(box(Vector3(0.3, 0.14, 0.04), top_c.darkened(0.12), Vector3(0, 1.0, 0.21)))   # halaas
+	if body_item == "lab_coat":
+		k.add_child(cyl(0.225, 0.24, 0.5, 10, top_c, Vector3(0, 0.86, 0)))
+		k.add_child(box(Vector3(0.1, 0.5, 0.02), shirt, Vector3(0, 1.25, 0.22)))
+	elif body_item == "deel":
+		k.add_child(cyl(0.24, 0.34, 0.75, 10, top_c, Vector3(0, 0.62, 0)))
+		k.add_child(cyl(0.235, 0.235, 0.07, 10, Color("#f2b705"), Vector3(0, 0.95, 0)))   # bus
 	else:
-		k.add_child(cyl(0.28, 0.36, 0.8, 8, shirt, Vector3(0, 0.98, 0)))
+		k.add_child(sphere(0.16, top_c.darkened(0.06), Vector3(0, 1.47, -0.12), 8))   # hoodie-giin malgai
+	# huzuu, tolgoi
+	k.add_child(cyl(0.06, 0.065, 0.12, 8, skin, Vector3(0, 1.55, 0)))
+	var head := sphere(0.15, skin, Vector3(0, 1.73, 0), 12)
+	head.scale = Vector3(0.95, 1.1, 1.0)
+	k.add_child(head)
+	for ex in [-0.05, 0.05]:
+		k.add_child(sphere(0.016, Color("#1d2733"), Vector3(ex, 1.75, 0.14), 5))
+	# gar (pivot = mur)
 	for sx in [-1, 1]:
-		var arm := cyl(0.08, 0.09, 0.62, 6, Color("#f7f7f2") if body_item == "lab_coat" else shirt, Vector3(0.38 * sx, 1.02, 0.02))
-		arm.rotation.z = 0.18 * sx
-		k.add_child(arm)
-		k.add_child(sphere(0.08, skin, Vector3(0.44 * sx, 0.7, 0.04), 6))
-	k.add_child(sphere(0.3, skin, Vector3(0, 1.62, 0), 10))
-	# nud
-	for ex in [-0.1, 0.1]:
-		k.add_child(sphere(0.035, Color("#1d2733"), Vector3(ex, 1.65, 0.27), 5))
+		var sh := Node3D.new()
+		sh.position = Vector3(0.27 * sx, 1.45, 0)
+		var arm := cyl(0.06, 0.055, 0.58, 8, top_c, Vector3(0.02 * sx, -0.29, 0))
+		sh.add_child(arm)
+		sh.add_child(sphere(0.055, skin, Vector3(0.03 * sx, -0.62, 0.02), 6))
+		k.add_child(sh)
+		limbs.append(sh)
+	k.set_meta("limbs", limbs)
 	# us (4 helber)
 	match int(av.get("hair", 0)) % 4:
-		1:
-			var h1 := sphere(0.33, hair_c, Vector3(0, 1.7, -0.06), 10)
+		1:   # urt
+			var h1 := sphere(0.165, hair_c, Vector3(0, 1.78, -0.03), 10)
 			h1.scale = Vector3(1, 0.75, 1)
 			k.add_child(h1)
-			k.add_child(box(Vector3(0.5, 0.55, 0.14), hair_c, Vector3(0, 1.45, -0.22)))
-		2:
-			var h2 := sphere(0.32, hair_c, Vector3(0, 1.72, -0.04), 10)
+			k.add_child(box(Vector3(0.28, 0.32, 0.08), hair_c, Vector3(0, 1.62, -0.12)))
+		2:   # bogtsoo
+			var h2 := sphere(0.165, hair_c, Vector3(0, 1.79, -0.02), 10)
 			h2.scale = Vector3(1, 0.7, 1)
 			k.add_child(h2)
-			k.add_child(sphere(0.14, hair_c, Vector3(0, 2.0, -0.12), 8))
-		3:
-			for i in 6:
-				var a := i * TAU / 6.0
-				k.add_child(sphere(0.13, hair_c, Vector3(cos(a) * 0.2, 1.86, sin(a) * 0.2 - 0.03), 6))
-			k.add_child(sphere(0.15, hair_c, Vector3(0, 1.92, 0), 6))
+			k.add_child(sphere(0.07, hair_c, Vector3(0, 1.88, -0.15), 8))
+		3:   # buramdag
+			for i in 7:
+				var a := i * TAU / 7.0
+				k.add_child(sphere(0.07, hair_c, Vector3(cos(a) * 0.1, 1.86, sin(a) * 0.1 - 0.02), 6))
 		_:
-			var h0 := sphere(0.32, hair_c, Vector3(0, 1.72, -0.04), 10)
-			h0.scale = Vector3(1, 0.7, 1)
+			var h0 := sphere(0.162, hair_c, Vector3(0, 1.79, -0.02), 10)
+			h0.scale = Vector3(1, 0.68, 1)
 			k.add_child(h0)
 	# malgai
 	match wear.get("hat", ""):
 		"cap":
-			k.add_child(cyl(0.3, 0.32, 0.16, 10, Color("#d94a3a"), Vector3(0, 1.88, 0)))
-			k.add_child(box(Vector3(0.36, 0.03, 0.26), Color("#d94a3a"), Vector3(0, 1.82, 0.3)))
+			k.add_child(cyl(0.155, 0.16, 0.09, 12, Color("#d94a3a"), Vector3(0, 1.87, 0)))
+			k.add_child(box(Vector3(0.2, 0.02, 0.14), Color("#d94a3a"), Vector3(0, 1.84, 0.16)))
 		"mongol_hat":
-			k.add_child(cyl(0.36, 0.38, 0.12, 10, Color("#3a2418"), Vector3(0, 1.84, 0)))
-			k.add_child(cyl(0.05, 0.3, 0.34, 10, Color("#2f6fde"), Vector3(0, 2.05, 0)))
-			k.add_child(sphere(0.06, Color("#d94a3a"), Vector3(0, 2.24, 0), 6))
+			k.add_child(cyl(0.18, 0.19, 0.06, 12, Color("#3a2418"), Vector3(0, 1.86, 0)))
+			k.add_child(cyl(0.03, 0.15, 0.18, 12, Color("#2f6fde"), Vector3(0, 1.98, 0)))
+			k.add_child(sphere(0.03, Color("#d94a3a"), Vector3(0, 2.08, 0), 6))
 		"headphones":
-			var band := cyl(0.32, 0.32, 0.05, 12, Color("#2b2f36"), Vector3(0, 1.75, 0))
+			var band := cyl(0.17, 0.17, 0.03, 14, Color("#2b2f36"), Vector3(0, 1.76, 0))
 			band.rotation.z = PI / 2
 			k.add_child(band)
 			for sx in [-1, 1]:
-				k.add_child(cyl(0.1, 0.1, 0.08, 8, Color("#2f6fde"), Vector3(0.32 * sx, 1.62, 0)))
+				k.add_child(cyl(0.055, 0.055, 0.05, 10, Color("#2f6fde"), Vector3(0.16 * sx, 1.72, 0)))
 	# nuuriin zuils
 	match wear.get("face", ""):
 		"glasses":
-			k.add_child(box(Vector3(0.44, 0.08, 0.04), Color("#1d2733"), Vector3(0, 1.66, 0.29)))
+			k.add_child(box(Vector3(0.24, 0.045, 0.02), Color("#1d2733"), Vector3(0, 1.755, 0.145)))
 		"goggles":
-			k.add_child(box(Vector3(0.5, 0.14, 0.06), Color("#5df2ff"), Vector3(0, 1.66, 0.29)))
-	# tsunh
-	var bag_c := Color("#f2b705") if wear.get("back", "") == "backpack_gold" else Color("#d94a3a")
-	k.add_child(box(Vector3(0.42, 0.45, 0.2), bag_c, Vector3(0, 1.05, -0.36)))
+			k.add_child(box(Vector3(0.27, 0.075, 0.04), Color("#5df2ff"), Vector3(0, 1.755, 0.145)))
+	# tsunh (bugsnii ard)
+	var bag_c := Color("#f2b705") if wear.get("back", "") == "backpack_gold" else Color("#2b3038")
+	k.add_child(box(Vector3(0.34, 0.42, 0.16), bag_c, Vector3(0, 1.2, -0.28)))
+	k.add_child(box(Vector3(0.26, 0.14, 0.05), bag_c.lightened(0.15), Vector3(0, 1.08, -0.37)))
+	for sx in [-1, 1]:
+		k.add_child(box(Vector3(0.05, 0.5, 0.03), Color("#1f232a"), Vector3(0.11 * sx, 1.25, 0.2)))
 	# suuder
-	var sh := cyl(0.4, 0.4, 0.02, 12, Color.BLACK, Vector3(0, 0.01, 0))
+	var shd := cyl(0.3, 0.3, 0.02, 14, Color.BLACK, Vector3(0, 0.01, 0))
 	var sm := StandardMaterial3D.new()
-	sm.albedo_color = Color(0, 0, 0, 0.22)
+	sm.albedo_color = Color(0, 0, 0, 0.25)
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sh.material_override = sm
-	k.add_child(sh)
+	shd.material_override = sm
+	k.add_child(shd)
 	return k
+
+
+## Alhah animation: gar hul savlana (t = alham, amt = 0..1)
+static func animate_walk(k: Node3D, t: float, amt: float) -> void:
+	var limbs: Array = k.get_meta("limbs", [])
+	if limbs.size() < 4:
+		return
+	var s := sin(t) * 0.6 * amt
+	limbs[0].rotation.x = s
+	limbs[1].rotation.x = -s
+	limbs[2].rotation.x = -s * 0.8
+	limbs[3].rotation.x = s * 0.8
 
 
 ## Hicheel buriin barilgiin helber. kind: physics/math/chemistry/informatics
