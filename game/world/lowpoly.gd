@@ -190,7 +190,6 @@ static func player(av: Dictionary = {}) -> Node3D:
 		return kid(av)
 	var root := Node3D.new()
 	var m: Node3D = ps.instantiate()
-	m.rotation.y = PI   # Sketchfab zagvar -Z tiish hardag, manai dur +Z tiish
 	root.add_child(m)
 	# undur: buh mesh-iin AABB-gaas
 	var box := AABB()
