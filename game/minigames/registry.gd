@@ -6,6 +6,7 @@ extends RefCounted
 const REG := {
 	"quiz": preload("res://minigames/quiz.gd"),
 	"physics_circuit": preload("res://minigames/physics_circuit.gd"),
+	"lab3d": preload("res://minigames/lab3d.gd"),
 	"chem_neutralize": preload("res://minigames/chem_neutralize.gd"),
 	"info_robot": preload("res://minigames/info_robot.gd"),
 	"math_numberline": preload("res://minigames/math_numberline.gd"),

@@ -17,6 +17,9 @@ func _build_world() -> void:
 	var isl := ContentLoader.get_island(subject)
 	var ch := ContentLoader.chapter(subject, c)
 	var n := ContentLoader.room_count(subject, c)
+	joystick_mode = true
+	speed = 3.6
+	chase_offset = Vector3(0, 7.5, 8.0)
 	cam_size = 13.5
 	cam.size = cam_size
 	cam_center = Vector3(0, 0, 1.2)
@@ -46,10 +49,10 @@ func _build_world() -> void:
 	world.add_child(LP.tree(Vector3(-W / 2 + 0.8, 0, D / 2 - 0.9), Color("#4f9a3c")))
 
 	# station-uud (uruu)
-	var cols := 2
 	for r in range(1, n + 1):
 		var i := r - 1
-		var p := Vector3(-2.8 + (i % cols) * 5.6, 0, -1.4 + (i / cols) * 4.0)
+		# 3 dasgal = 3 shiree neg egneend
+		var p := Vector3(-3.8 + i * 3.8, 0, -1.6)
 		_spos.append(p)
 		var done: bool = GameState.room_state(subject, c, r)["done"]
 		var open := GameState.room_unlocked(subject, c, r)
@@ -71,6 +74,8 @@ func _build_world() -> void:
 
 	var nx := _next_in_chapter()
 	if nx > 0:
+		set_pin(_spos[nx - 1] + Vector3(0, 3.6, 0))
+	if nx > 0:
 		build_sheet("Дараагийн өрөө", "Өрөө %d · %s" % [nx, ContentLoader.get_room(subject, c, nx).get("title", "")], "Орох",
 			func(): _go_station(nx))
 	else:
@@ -78,8 +83,33 @@ func _build_world() -> void:
 			func(): main.show_screen("island3d", {"subject": subject}))
 
 
+## Joystick: shal deer, shireenii dotor bish
+func _can_walk(p: Vector3) -> bool:
+	if not rect.has_point(Vector2(p.x, p.z)):
+		return false
+	for sp in _spos:
+		if absf(p.x - sp.x) < 1.6 and absf(p.z - sp.z) < 0.95:
+			return false
+	return true
+
+
+func _nearby() -> Dictionary:
+	if player == null:
+		return {}
+	for i in _spos.size():
+		var front: Vector3 = _spos[i] + Vector3(0, 0, 1.3)
+		if player.position.distance_to(front) < 1.2:
+			var r := i + 1
+			if GameState.room_unlocked(subject, c, r):
+				return {"text": "Дасгал эхлэх", "cb": func(): main.show_screen("room", {"subject": subject, "c": c, "r": r, "from": "lab"})}
+			return {"text": "Түгжээтэй", "cb": func(): main.toast("Өмнөх дасгалаа дуусгавал энэ ширээ нээгдэнэ.")}
+	if player.position.distance_to(_start_pos()) < 1.0:
+		return {"text": "Гарах", "cb": func(): main.show_screen("island3d", {"subject": subject})}
+	return {}
+
+
 func _start_pos() -> Vector3:
-	return Vector3(0, 0, D / 2 - 1.0)   # haalganaas orj irne
+	return Vector3(0, 0, D / 2 - 0.9)   # haalganaas orj irne
 
 
 func _equipment(at: Vector3, open: bool) -> void:

@@ -20,6 +20,9 @@ func _build_world() -> void:
 	var isl := ContentLoader.get_island(subject)
 	var chs := ContentLoader.chapters(subject)
 	follow = true
+	joystick_mode = true
+	chase_offset = Vector3(0, 9.0, 10.5)
+	speed = 4.5
 	cam_size = 22.0
 	cam.size = cam_size
 	cam_offset = Vector3(14, 16, 14)
@@ -93,6 +96,8 @@ func _build_world() -> void:
 		_target = player.position
 		_snap_camera()
 
+	if not nx.is_empty():
+		set_pin(_centers[nx["c"] - 1] + Vector3(0, 4.6, 0))
 	if nx.is_empty():
 		build_sheet("Бэлэн өрөөнүүд дууслаа", "Шинэ өрөө удахгүй нэмэгдэнэ", "Орох", Callable(), _extra())
 	else:
@@ -151,6 +156,42 @@ func _repair_anim(br: Node3D) -> void:
 
 
 # ---------- yavah ----------
+
+## Joystick: zuvhun neegdsen araliin deer (barilgiin dotor bish) esvel zasagdsan guur deer
+func _can_walk(p: Vector3) -> bool:
+	for i in _centers.size():
+		var c: Vector3 = _centers[i]
+		var d := Vector2(p.x - c.x, p.z - c.z).length()
+		if d < R - 0.5 and _reachable(i):
+			return d > 1.55   # barilgiin dotor orohgui
+	for k in _bridges.size():
+		if not _reachable(k + 1):
+			continue
+		var a: Vector3 = _bridges[k]["a"]
+		var b: Vector3 = _bridges[k]["b"]
+		var ab := Vector2(b.x - a.x, b.z - a.z)
+		var ap := Vector2(p.x - a.x, p.z - a.z)
+		var t := clampf(ap.dot(ab) / ab.length_squared(), -0.15, 1.15)
+		if (ap - ab * t).length() < 0.6:
+			return true
+	return false
+
+
+func _nearby() -> Dictionary:
+	if player == null:
+		return {}
+	for i in _doors.size():
+		if player.position.distance_to(_doors[i]) < 1.4 and _reachable(i):
+			var c := i + 1
+			return {"text": "Лаб руу орох", "cb": func(): _go_building(c)}
+	return {}
+
+
+func _tick(_delta: float) -> void:
+	if player:
+		var i := _island_at(player.position)
+		if i >= 0:
+			_cur = i
 
 func _island_at(hit: Vector3) -> int:
 	for i in _centers.size():

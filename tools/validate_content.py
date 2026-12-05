@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "game" / "content"
-SUBJECTS = {"math", "physics", "informatics", "chemistry"}
+SUBJECTS = {"math", "physics", "informatics", "chemistry"}   # MVP: math, physics (busad ni content/_next)
 TYPES = {"mcq", "number", "order"}
 # tusgai togloomuud: game_data-d zaaval baih talbaruud (game/minigames/registry.gd-tei taaruulna)
 GAMES = {
@@ -18,6 +18,7 @@ GAMES = {
     "chem_neutralize": ["ph_steps", "target", "question"],
     "info_robot": ["levels"],
     "math_numberline": ["min", "max", "targets"],
+    "lab3d": ["objects", "steps"],
 }
 
 errors = []
@@ -95,12 +96,12 @@ def main():
         if sid not in SUBJECTS:
             err("islands.json", f"tanigdahgui hicheel: {sid}")
         chapters = isl.get("chapters", [])
-        if len(chapters) != 4:
-            warn("islands.json", f"{sid}: buleg {len(chapters)} (dizain: 4 buleg)")
+        if len(chapters) != 3:
+            warn("islands.json", f"{sid}: buleg {len(chapters)} (MVP: 3 buleg)")
         for ci, ch in enumerate(chapters, start=1):
             rooms = ch.get("rooms", [])
-            if len(rooms) > 4:
-                warn("islands.json", f"{sid} {ci}-r buleg: {len(rooms)} uruu (dizain: 4)")
+            if len(rooms) > 3:
+                warn("islands.json", f"{sid} {ci}-r buleg: {len(rooms)} uruu (MVP: 3)")
             for ri, rf in enumerate(rooms, start=1):
                 path = CONTENT / sid / rf
                 where = f"{sid}/{rf}"
@@ -126,6 +127,14 @@ def main():
                 for key in GAMES.get(game, []):
                     if key not in data.get("game_data", {}):
                         err(where, f"game_data.{key} alga ({game}-d zaaval)")
+                if game == "lab3d":
+                    ids = {o.get("id") for o in data.get("game_data", {}).get("objects", [])}
+                    for si_, st in enumerate(data.get("game_data", {}).get("steps", [])):
+                        for t in st.get("targets", [st.get("target")]):
+                            if t not in ids:
+                                err(where, f"alham {si_ + 1}: target '{t}' objects-d alga")
+                        if not st.get("goal"):
+                            warn(where, f"alham {si_ + 1}: goal (zorilgo) buglugduugui")
                 qs = data.get("questions", [])
                 if game != "quiz":
                     continue

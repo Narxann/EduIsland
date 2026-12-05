@@ -40,28 +40,21 @@ func _initialize() -> void:
 	await shot("world", 30)
 	main.show_screen("island3d", {"subject": "physics"})
 	await shot("island3d", 30)
+	main.show_screen("lab", {"subject": "physics", "c": 1})
+	await shot("labroom", 30)
 	main.show_screen("avatar")
 	await shot("avatar", 20)
-	main.show_screen("room", {"subject": "chemistry", "c": 2, "r": 1})
-	var ch = top()
-	for i in 3:
-		ch._drop(1)
-	await shot("chem", 8)
-	main.show_screen("room", {"subject": "informatics", "c": 1, "r": 2})
-	var rb = top()
-	rb.li = 2
-	rb._start_level()
-	for c in ["R", "F", "F", "F", "L"]:
-		rb._add(c)
-	await shot("robot", 8)
-	main.show_screen("room", {"subject": "math", "c": 1, "r": 2})
-	var nl = top()
-	nl.guess = 2.0
-	nl._check()
-	nl.guess = 3.4
-	await shot("numline", 8)
-	nl._check()
-	nl.finish()
-	await shot("done", 22)
+	# 3D lab-uud: 1-2 alham hiisen baidal
+	var plan := [["physics", 1, ["ball", "tape"]], ["physics", 2, ["beaker", "thermo", "burner"]],
+		["physics", 3, ["switch", "ammeter"]], ["math", 1, ["balance", "wL1", "wL2"]],
+		["math", 2, ["juice", "juice", "water"]], ["math", 3, ["ruler"]]]
+	for p in plan:
+		main.show_screen("room", {"subject": p[0], "c": p[1], "r": 1})
+		var lab = top()
+		await shot("tmp", 6)
+		for t in p[2]:
+			lab.tap(t)
+			await shot("tmp", 4)
+		await shot("lab_%s%d" % [p[0], p[1]], 30)
 	sm.reset_all()
 	quit()
