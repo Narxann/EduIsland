@@ -190,6 +190,7 @@ static func player(av: Dictionary = {}) -> Node3D:
 		return kid(av)
 	var root := Node3D.new()
 	var m: Node3D = ps.instantiate()
+	m.rotation.y = PI   # Sketchfab zagvar -Z tiish hardag, manai dur +Z tiish
 	root.add_child(m)
 	# undur: buh mesh-iin AABB-gaas
 	var box := AABB()
@@ -204,10 +205,10 @@ static func player(av: Dictionary = {}) -> Node3D:
 		b = tr * b
 		box = b if first else box.merge(b)
 		first = false
-	if box.size.y > 0.001:
-		var s := 1.75 / box.size.y
-		m.scale *= s
-		m.position.y = -box.position.y * s
+	# Sketchfab (Z-up eksport) tul AABB-iin hamgiin urt tal = undur
+	var hmax := maxf(box.size.x, maxf(box.size.y, box.size.z))
+	if hmax > 0.001:
+		m.scale *= 1.75 / hmax
 	# animation: alhah / zogsoh nereer haina
 	var ap: AnimationPlayer = null
 	var aps := m.find_children("*", "AnimationPlayer", true, false)
