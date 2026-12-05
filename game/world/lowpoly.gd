@@ -177,8 +177,69 @@ static func kid(av: Dictionary = {}) -> Node3D:
 	return k
 
 
+## Sketchfab-aas tatsan dur baival (assets/sketchfab/player/scene.gltf) tuuniig ashiglana.
+## Baihgui bol kodoor hiisen dur (kid). Undriig 1.75 m bolgoj tohiruulna.
+const PLAYER_MODEL := "res://assets/sketchfab/player/scene.gltf"
+
+
+static func player(av: Dictionary = {}) -> Node3D:
+	if not ResourceLoader.exists(PLAYER_MODEL):
+		return kid(av)
+	var ps: PackedScene = load(PLAYER_MODEL)
+	if ps == null:
+		return kid(av)
+	var root := Node3D.new()
+	var m: Node3D = ps.instantiate()
+	root.add_child(m)
+	# undur: buh mesh-iin AABB-gaas
+	var box := AABB()
+	var first := true
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (mi as MeshInstance3D).get_aabb()
+		var tr: Transform3D = (mi as Node3D).transform
+		var p: Node = (mi as Node).get_parent()
+		while p != null and p != root and p is Node3D:
+			tr = (p as Node3D).transform * tr
+			p = p.get_parent()
+		b = tr * b
+		box = b if first else box.merge(b)
+		first = false
+	if box.size.y > 0.001:
+		var s := 1.75 / box.size.y
+		m.scale *= s
+		m.position.y = -box.position.y * s
+	# animation: alhah / zogsoh nereer haina
+	var ap: AnimationPlayer = null
+	var aps := m.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty():
+		ap = aps[0]
+		root.set_meta("anim", ap)
+		var names: PackedStringArray = ap.get_animation_list()
+		root.set_meta("walk", _pick_anim(names, ["walk", "run", "move"]))
+		root.set_meta("idle", _pick_anim(names, ["idle", "stand", "breath"]))
+		print("[player] animation-uud: ", names)
+	return root
+
+
+static func _pick_anim(names: PackedStringArray, keys: Array) -> String:
+	for k in keys:
+		for n in names:
+			if n.to_lower().contains(k):
+				return n
+	return names[0] if names.size() > 0 else ""
+
+
 ## Alhah animation: gar hul savlana (t = alham, amt = 0..1)
 static func animate_walk(k: Node3D, t: float, amt: float) -> void:
+	if k.has_meta("anim"):
+		var ap: AnimationPlayer = k.get_meta("anim")
+		var want: String = k.get_meta("walk") if amt > 0.2 else k.get_meta("idle")
+		if want != "" and ap.current_animation != want:
+			ap.play(want, 0.2)
+			var anim := ap.get_animation(want)
+			if anim:
+				anim.loop_mode = Animation.LOOP_LINEAR
+		return
 	var limbs: Array = k.get_meta("limbs", [])
 	if limbs.size() < 4:
 		return

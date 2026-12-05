@@ -98,7 +98,7 @@ func _ready() -> void:
 		_build_controls()
 
 	if has_player:
-		player = LP.kid(GameState.avatar())
+		player = LP.player(GameState.avatar())
 		world.add_child(player)
 		player.position = _start_pos()
 		_target = player.position
