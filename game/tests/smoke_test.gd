@@ -162,51 +162,6 @@ func _initialize() -> void:
 	check(not lw._can_walk(lw._spos[0]), "shiree dundaj yavahgui")
 	print("-- world ok")
 
-	# ---------- v3: 2D map, gadaa uzegdel, oldvor, temdeglel ----------
-	var mp = await open("map", {"subject": "physics"})
-	check(main.current == "map" and mp._pins.size() == 3, "map: 3 bus-iin pin")
-	check(mp._fogs.has(2) and mp._fogs.has(3) and not mp._fogs.has(1), "tsoojtoi bus manan dotor")
-	mp.open_zone(1)
-	await process_frame
-	await process_frame
-	check(main.current == "outdoor", "Hangain energ -> gadaa uzegdel")
-	var ow = top()
-	check(ow._arts.size() == 2, "gadaa 2 oldvor")
-	check(ow._can_walk(ow.SPOT) and not ow._can_walk(Vector3(-6.2, 0, -0.8)), "turshiltiin gazar yavna, ovoo dundaj ugui")
-	var coins0: int = gs.coins
-	ow.player.position = ow._arts[0]["pos"] + Vector3(1.2, 0, 0)
-	ow._update_action()
-	check(ow._act_text == "Олдвор харах", "oldvoriin hajuud 'Олдвор харах'")
-	ow._act_cb.call()
-	check(gs.has_artifact("physics", "rock_art") and gs.coins == coins0 + 5 and ow._popup != null, "oldvor olloo: kart + 5 coin")
-	check(gs.find_artifact("physics", "rock_art") == 0, "dahin olohod coin ugohgui")
-	ow.player.position = ow.SPOT
-	ow._popup.queue_free()
-	ow._popup = null
-	ow._update_action()
-	check(ow._act_text == "Дахин хийх", "gadaa dasgal duussan -> 'Дахин хийх'")
-	ow._enter_station()
-	await process_frame
-	await process_frame
-	var st = top()
-	check(main.current == "lab" and st._rooms == [2, 3], "stants: gadaa uruug algasaad 2, 3")
-	# temdeglel avtomataar
-	var rm = await open("room", {"subject": "physics", "c": 1, "r": 1, "from": "outdoor"})
-	check(rm.gd.get("scene", "") == "outdoor" and rm.objs.has("ball"), "1.1 gadaa stiltei lab3d")
-	rm.journal_cols = ["Хэмжигдэхүүн", "Утга"]
-	rm.record(["Зам (s)", "1.8 м"])
-	rm.finish()
-	check(gs.records("physics", 1, 1).get("rows", []).size() == 1, "hemjilt temdeglelt hadgalagdlaa")
-	gs.save_records("physics", 1, 3, ["Өнцөг", "Хугацаа (t)"], [["10°", "1.73 с"], ["30°", "1.02 с"]])
-	var jr = await open("journal", {"subject": "physics", "back": "map"})
-	await process_frame
-	check(jr._body.get_child_count() == 2, "temdeglel: 2 turshiltiin husnegt")
-	check(jr._numeric([["10°", "1.73 с"], ["30°", "1.02 с"]]).size() == 2, "grafik: too unshina")
-	jr._show(1)
-	await process_frame
-	check(jr._body.get_child_count() == 7, "oldvor tab: 6 kart + garchig")
-	print("-- v3 ok")
-
 	# ---------- delguur ----------
 	gs.coins = 45
 	check(gs.buy("glasses") and gs.coins == 5, "delguur: coin-oor avna")

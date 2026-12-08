@@ -1,3 +1,4 @@
+
 {
   "version": 3,
   "_tailbar": "MVP: 2 hicheel x 3 buleg x 3 dasgal. rooms-d zuvhun belen bolson failiig nemne. Hicheel, mehdeelel zuin aral ni 'daraagiin shat' (content/_next).",
@@ -19,22 +20,7 @@
             "ch1_r1.json",
             "ch1_r2.json",
             "ch1_r3.json"
-          ],
-          "zone": {
-            "name": "Хангайн энгэр",
-            "pin": [
-              0.47,
-              0.79
-            ],
-            "fog": [
-              0.02,
-              0.54,
-              0.96,
-              0.44
-            ],
-            "outdoor": 1,
-            "artifacts": 2
-          }
+          ]
         },
         {
           "id": 2,
@@ -43,20 +29,7 @@
           "rooms": [
             "ch2_r1.json",
             "ch2_r2.json"
-          ],
-          "zone": {
-            "name": "Өвлийн зуслан",
-            "pin": [
-              0.42,
-              0.43
-            ],
-            "fog": [
-              0.08,
-              0.29,
-              0.86,
-              0.29
-            ]
-          }
+          ]
         },
         {
           "id": 3,
@@ -66,24 +39,9 @@
             "ch3_r1.json",
             "ch3_r2.json",
             "ch3_r3.json"
-          ],
-          "zone": {
-            "name": "Хүрхрээ ба станц",
-            "pin": [
-              0.58,
-              0.24
-            ],
-            "fog": [
-              0.3,
-              0.05,
-              0.68,
-              0.3
-            ]
-          }
+          ]
         }
-      ],
-      "map": "res://assets/maps/physics_map.webp",
-      "_map_tailbar": "2D zurmal map. zone.pin = map deerh tseg (0..1), zone.fog = tsoojtoi uyed manan tavih tegsh untsug [x, y, w, h]. outdoor = gadaa hiih uruunii dugaar (baihgui bol buh uruu laboratorid)."
+      ]
     },
     {
       "id": "math",

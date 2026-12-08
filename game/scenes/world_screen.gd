@@ -78,7 +78,7 @@ func _build_world() -> void:
 	var subj: String = GameState.last_subject
 	var info := ContentLoader.get_island(subj)
 	build_sheet("Үргэлжлүүлэх", "%s · %d / %d өрөө" % [info.get("title", subj), GameState.done_count(subj), ContentLoader.total_rooms(subj)],
-		"Орох", func(): main.open_island(subj), [["Миний дүр", func(): main.show_screen("avatar")]])
+		"Орох", func(): main.show_screen("island3d", {"subject": subj}), [["Миний дүр", func(): main.show_screen("avatar")]])
 
 
 func _tick(delta: float) -> void:
@@ -98,4 +98,4 @@ func _on_tap(hit: Vector3) -> void:
 			bd = d
 			best = i
 	if best >= 0:
-		main.open_island(_isl[best]["subject"])
+		main.show_screen("island3d", {"subject": _isl[best]["subject"]})

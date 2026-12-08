@@ -61,30 +61,6 @@ func get_room(subject: String, c: int, r: int) -> Dictionary:
 	return data
 
 
-## Arlyn oldvoruud (content/<subject>/artifacts.json). chapter > 0 bol tuhain bulgiinh l
-func artifacts(subject: String, chapter_ := 0) -> Array:
-	var key := "art/" + subject
-	if not _cache.has(key):
-		var path := ROOT + subject + "/artifacts.json"
-		var d = _read_json(path) if FileAccess.file_exists(path) else null
-		_cache[key] = d.get("items", []) if d is Dictionary else []
-	if chapter_ == 0:
-		return _cache[key]
-	return _cache[key].filter(func(a): return int(a.get("chapter", 0)) == chapter_)
-
-
-func artifact(subject: String, id: String) -> Dictionary:
-	for a in artifacts(subject):
-		if a["id"] == id:
-			return a
-	return {}
-
-
-## Buleg gadaa uruutei yu (zone.outdoor = uruunii dugaar, 0 = baihgui)
-func outdoor_room(subject: String, c: int) -> int:
-	return int(chapter(subject, c).get("zone", {}).get("outdoor", 0))
-
-
 func _read_json(path: String):
 	if not FileAccess.file_exists(path):
 		push_error("fail alga: " + path)

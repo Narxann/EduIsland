@@ -118,7 +118,6 @@ func _build(_area: VBoxContainer) -> void:
 		_table.add_child(UI.label(c_, 22, UI.ON_GLASS_SUB, 900, false))
 	tray_box.add_child(_table)
 	tray_box.move_child(_table, 1)
-	journal_cols = ["Өнцөг", "Хугацаа (t)", "Хурд (v = s/t)"]
 
 	_on_angle(angle)
 	_update_goal()
@@ -406,10 +405,8 @@ func _after_q1() -> void:
 
 
 func _add_row(a: int, t: float) -> void:
-	var cells := ["%d°" % a, "%.2f с" % t, "%.2f м/с" % (path_len / t)]
-	for c_ in cells:
+	for c_ in ["%d°" % a, "%.2f с" % t, "%.2f м/с" % (path_len / t)]:
 		_table.add_child(UI.label(c_, 26, Color.WHITE, 900, false))
-	record(cells)
 
 
 func _update_goal() -> void:

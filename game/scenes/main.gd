@@ -12,12 +12,9 @@ const SCREENS := {
 	"island3d": preload("res://world/island_world.gd"),
 	"lab": preload("res://world/lab_world.gd"),
 	"avatar": preload("res://scenes/avatar_screen.gd"),
-	"map": preload("res://world/island_map.gd"),
-	"outdoor": preload("res://world/outdoor_world.gd"),
-	"journal": preload("res://scenes/journal_screen.gd"),
 }
 # 3D delgets deed bariin ard hurtel durgene (v2: HUD 3D deer davhtsana)
-const FULL_BLEED := ["world", "island3d", "lab", "map", "outdoor"]
+const FULL_BLEED := ["world", "island3d", "lab"]
 const TOP_H := 128
 const TEACHER_WEB_URL := "https://eduisland-teacher.vercel.app"   # deploy hiisnii daraa solino
 
@@ -193,14 +190,6 @@ func toast(msg: String, sec := 2.6) -> void:
 
 
 # ---------- delgets solih ----------
-
-## Aral ruu: 2D zurmal map-tai bol tuuniig (v3), ugui bol huuchin 3D aral
-func open_island(subject: String) -> void:
-	if str(ContentLoader.get_island(subject).get("map", "")) != "":
-		show_screen("map", {"subject": subject})
-	else:
-		show_screen("island3d", {"subject": subject})
-
 
 func show_screen(name: String, args := {}) -> void:
 	_menu.visible = false
