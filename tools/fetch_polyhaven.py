@@ -21,6 +21,19 @@ MODELS = [
 ]
 # shal, hana, shireenii oroi, mod
 TEXTURES = ["terrazzo_tiles", "white_plaster_02", "granite_tile_02", "wood_table_001"]
+
+# Dulaanii aral (uvliin zuslan) + dulaanii lab: python3 tools/fetch_polyhaven.py dulaan
+SETS = {
+    "dulaan": {
+        "models": [
+            "pine_tree_01", "fir_tree_01", "fir_sapling", "rock_moss_set_01", "boulder_01",
+            "tree_stump_01", "wooden_axe", "wooden_bucket_01", "Barrel_01", "stone_fire_pit",
+            "Lantern_01", "wooden_crate_01", "barrel_stove", "pot_enamel_01",
+            "vintage_electric_kettle", "modified_thermos", "electric_stove", "garden_gloves_01",
+        ],
+        "textures": ["snow_02", "rocky_terrain_02", "forest_ground_04", "wood_cabinet_worn_long"],
+    },
+}
 TEX_MAPS = {"Diffuse": "diff", "nor_gl": "nor_gl", "Rough": "rough"}
 
 
@@ -38,6 +51,11 @@ def download(url, dest: Path):
 
 
 def main():
+    import sys
+    global MODELS, TEXTURES
+    if len(sys.argv) > 1:
+        st = SETS[sys.argv[1]]
+        MODELS, TEXTURES = st["models"], st["textures"]
     total = 0
     for name in MODELS:
         g = get_json(API + name)["gltf"]["1k"]["gltf"]
@@ -54,10 +72,9 @@ def main():
             download(info["url"], ROOT / "textures" / name / f"{name}_{short}_1k.jpg")
             total += info.get("size", 0)
         print("texture OK:", name)
-    (ROOT / "LICENSE.md").write_text(
-        "Eh survalj: Poly Haven (https://polyhaven.com), lits CC0 (https://polyhaven.com/license).\n"
-        "Models: " + ", ".join(MODELS) + "\nTextures: " + ", ".join(TEXTURES) + "\n",
-        encoding="utf-8")
+    with open(ROOT / "LICENSE.md", "a", encoding="utf-8") as f:
+        f.write("Eh survalj: Poly Haven (https://polyhaven.com), lits CC0 (https://polyhaven.com/license).\n"
+                "Models: " + ", ".join(MODELS) + "\nTextures: " + ", ".join(TEXTURES) + "\n")
     print(f"\nDuuslaa. Oiroltsoogoor {total / 1e6:.0f} MB -> {ROOT}")
 
 
