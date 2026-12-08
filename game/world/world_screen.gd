@@ -28,6 +28,9 @@ var cam_yaw := 0.0          # huruugaar chirej kamer ergvvlne
 var look_h := 1.0           # kamer duriin hed undur tseg ruu harah
 var outdoor := false        # true: tenger, nar, manan (SCN)
 var _drag := 0.0            # ene darealtad heden px chirsen
+var zoom := 1.3             # 0.55 (oir) .. 1.8 (hol): 2 huruugaar / hulganii dugui
+var _touches := {}          # pinch: huruu bur-iin bairlal
+var _pinch := 0.0
 var _moving := 0.0
 
 var joy: VJoystick
@@ -179,7 +182,7 @@ func _process(delta: float) -> void:
 	LP.animate_walk(player, _walk_t, _moving)
 	if follow:
 		if joystick_mode:
-			cam.position = cam.position.lerp(player.position + chase_offset.rotated(Vector3.UP, cam_yaw), 0.12)
+			cam.position = cam.position.lerp(player.position + (chase_offset * zoom).rotated(Vector3.UP, cam_yaw), 0.12)
 			cam.look_at(cam.position.lerp(player.position + Vector3(0, look_h, 0), 1.0), Vector3.UP)
 		else:
 			cam.position = cam.position.lerp(player.position + cam_offset, 0.1)
@@ -188,7 +191,7 @@ func _process(delta: float) -> void:
 func _snap_camera() -> void:
 	var c := player.position if (follow and player) else cam_center
 	if joystick_mode and player:
-		cam.position = c + chase_offset.rotated(Vector3.UP, cam_yaw)
+		cam.position = c + (chase_offset * zoom).rotated(Vector3.UP, cam_yaw)
 		cam.look_at(c + Vector3(0, look_h, 0), Vector3.UP)
 		return
 	cam.position = c + cam_offset
@@ -290,7 +293,35 @@ func set_pin(pos: Vector3) -> void:
 	_pin.set_meta("base_y", pos.y)
 
 
+func _set_zoom(z: float) -> void:
+	zoom = clampf(z, 0.55, 1.8)
+
+
 func _on_input(ev: InputEvent) -> void:
+	# zoom: hulganii dugui, touchpad, 2 huruugaar chimh
+	if joystick_mode:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_set_zoom(zoom * (0.9 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1))
+			return
+		if ev is InputEventMagnifyGesture:
+			_set_zoom(zoom / ev.factor)
+			return
+		if ev is InputEventScreenTouch:
+			if ev.pressed:
+				_touches[ev.index] = ev.position
+			else:
+				_touches.erase(ev.index)
+			_pinch = 0.0
+		if ev is InputEventScreenDrag:
+			_touches[ev.index] = ev.position
+			if _touches.size() >= 2:
+				var ps: Array = _touches.values()
+				var dist: float = (ps[0] as Vector2).distance_to(ps[1])
+				if _pinch > 0.0:
+					_set_zoom(zoom * _pinch / maxf(dist, 1.0))
+				_pinch = dist
+				_drag = 99.0   # chimhsen bol darsan gej uzehgui
+				return
 	# chirvel kamer ergene (joystick_mode), chireegui suullgevel = darsan
 	var drag := Vector2.ZERO
 	if ev is InputEventScreenDrag:

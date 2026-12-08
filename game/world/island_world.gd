@@ -3,8 +3,9 @@ extends WorldScreen
 ## Buleg duusahad daraagiin guur zasagdana. Aral bur deer neg laboratori (barilga).
 ## Dur aral, guureer yavna; barilga deer darval haalga ruu ochood laboratori ruu orno.
 
-const R := 5.2          # jijig araliin radius
-const GAP := 15.0       # aral hoorondiin zai
+const R := 6.4          # jijig araliin radius
+const GAP := 18.0       # aral hoorondiin zai
+const BS := 1.7         # barilgiin masshtab: hun (1.75 m)-ees 3-4 dahin undur baih
 
 var subject := ""
 var _centers: Array = []    # buleg buriin araliin tuv
@@ -26,8 +27,8 @@ func _build_world() -> void:
 	var chs := ContentLoader.chapters(subject)
 	follow = true
 	joystick_mode = true
-	chase_offset = Vector3(0, 4.6, 8.6)
-	look_h = 2.4
+	chase_offset = Vector3(0, 6.0, 10.0)
+	look_h = 1.6
 	speed = 4.5
 	cam_size = 22.0
 	cam.size = cam_size
@@ -62,17 +63,18 @@ func _build_world() -> void:
 		var b := SCN.campus(subject, c, accent)
 		b.position = p + Vector3(0, 0.5, 0)
 		b.rotation.y = PI / 4
+		b.scale = Vector3.ONE * BS
 		world.add_child(b)
 		_buildings.append(b)
-		var door := p + Vector3(1, 0, 1).normalized() * 2.3 + Vector3(0, 0.5, 0)
+		var door := p + Vector3(1, 0, 1).normalized() * 3.9 + Vector3(0, 0.5, 0)
 		_doors.append(door)
 		SCN.path(world, door, p + Vector3(1, 0, 1).normalized() * (R - 0.4))
-		SCN.decorate(world, p, R, [[door, 1.6], [p, 3.0], [p + Vector3(1, 0, 1).normalized() * (R - 1.0), 1.4]], 5 + k * 13)
+		SCN.decorate(world, p, R, [[door, 1.8], [p, 4.6], [p + Vector3(1, 0, 1).normalized() * (R - 1.0), 1.4]], 5 + k * 13)
 		# gudamjnii gerel, sandal haalganii hajuud
 		for sd in [-1, 1]:
-			var side: Vector3 = Vector3(1, 0, -1).normalized() * 1.1 * sd
-			world.add_child(KIT.make("city/streetlight", door + side + Vector3(1, 0, 1).normalized() * 0.9, 2.0, 45 + (180 if sd > 0 else 0)))
-		world.add_child(KIT.make("city/bench", door + Vector3(1, 0, -1).normalized() * 2.0 + Vector3(1, 0, 1).normalized() * 0.4, 2.6, 45))
+			var side: Vector3 = Vector3(1, 0, -1).normalized() * 1.0 * sd
+			world.add_child(KIT.make("city/streetlight", door + side + Vector3(1, 0, 1).normalized() * 0.9, 1.25, 45 + (180 if sd > 0 else 0)))
+		world.add_child(KIT.make("city/bench", door + Vector3(1, 0, -1).normalized() * 2.0 + Vector3(1, 0, 1).normalized() * 0.4, 1.4, 45))
 		if not unlocked:
 			SCN.gray_out(b)
 		var ch := ContentLoader.chapter(subject, c)
@@ -80,9 +82,8 @@ func _build_world() -> void:
 		var lab := LP.label("%s\n%s" % [ch.get("name", "Бүлэг %d" % c), st], 30, Color.WHITE if unlocked else Color("#d5dbe2"))
 		lab.outline_modulate = Color(0.06, 0.1, 0.17, 0.85)
 		lab.outline_size = 14
-		lab.fixed_size = true        # kamer oirhon baisan ch delgets deer ijil hemjeetei
-		lab.pixel_size = 0.0008
-		lab.position = p + Vector3(0, 5.6, 0)
+		lab.pixel_size = 0.02        # holiin aral deerh shoshgo jijig, oirhon ni tom
+		lab.position = p + Vector3(0, 9.5, 0)
 		world.add_child(lab)
 		# sergeh animation: saya duussan uruunii barilga
 		if restore.get("c", 0) == c:
@@ -112,7 +113,7 @@ func _build_world() -> void:
 	cam_yaw = PI / 4              # kamer duriin ard (barilga ruu harna)
 
 	if not nx.is_empty():
-		set_pin(_doors[nx["c"] - 1] + Vector3(0, 3.0, 0))
+		set_pin(_doors[nx["c"] - 1] + Vector3(0, 3.4, 0))
 	if nx.is_empty():
 		build_sheet("Бэлэн өрөөнүүд дууслаа", "Шинэ өрөө удахгүй нэмэгдэнэ", "Орох", Callable(), _extra())
 	else:
@@ -133,7 +134,7 @@ func _player_ready() -> void:
 
 
 func _extra() -> Array:
-	return [["Миний дүр", func(): main.show_screen("avatar")], ["Жагсаалтаар", func(): main.show_screen("island", {"subject": subject})]]
+	return []   # deed kart tsever: "Миний дүр" ≡ menu-d bii
 
 
 # ---------- animation ----------
@@ -187,7 +188,7 @@ func _can_walk(p: Vector3) -> bool:
 		var c: Vector3 = _centers[i]
 		var d := Vector2(p.x - c.x, p.z - c.z).length()
 		if d < R - 0.45 and _reachable(i):
-			return d > 2.0   # barilgiin dotor orohgui
+			return d > 3.4   # barilgiin dotor orohgui
 	for k in _bridges.size():
 		if not _reachable(k + 1):
 			continue
@@ -276,7 +277,7 @@ func _on_tap(hit: Vector3) -> void:
 		main.toast("Өмнөх бүлгээ дуусгахад гүүр засагдаж энэ арал нээгдэнэ.")
 		return
 	# barilga deer darsan uu?
-	if Vector2(hit.x - _centers[i].x, hit.z - _centers[i].z).length() < 2.2:
+	if Vector2(hit.x - _centers[i].x, hit.z - _centers[i].z).length() < 3.6:
 		_go_building(i + 1)
 		return
 	_follow_path(_route(i, hit))

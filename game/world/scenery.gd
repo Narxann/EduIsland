@@ -64,14 +64,14 @@ static func sky_environment(evening := false) -> Environment:
 	# tenger-ees tsenher ambient avbal buh yum tsenhertej haragddag tul saaral-dulaan ungu
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#c9c3b8")
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.42
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 1.0
-	env.tonemap_exposure = 0.95
+	env.tonemap_exposure = 0.88
 	env.fog_enabled = true
 	env.fog_light_color = Color("#dbeaf5")
-	env.fog_density = 0.0035
+	env.fog_density = 0.002
 	env.fog_sky_affect = 0.0
 	env.glow_enabled = true
 	env.glow_intensity = 0.5
@@ -79,7 +79,7 @@ static func sky_environment(evening := false) -> Environment:
 	env.glow_hdr_threshold = 1.0
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.2
-	env.adjustment_contrast = 1.08
+	env.adjustment_contrast = 1.15
 	return env
 
 
@@ -125,7 +125,7 @@ static func island(r: float, f: float, seed_ := 1, fall_angle := 0.6) -> Node3D:
 		var b: Array = layers[li + 1]
 		g.add_child(_ring(rim, a[0], a[1], b[0], b[1], b[2], a[3], b[3], rng))
 	# 3) KayKit uul doosh ni urvuulj had-nii dethal (naalt)
-	for i in 5:
+	for i in 0:   # KayKit uul urvuulsan ni saaral hairtsag shig haragdsan tul ashiglahgui
 		var a := rng.randf() * TAU
 		var d := r * rng.randf_range(0.25, 0.6)
 		var m := KIT.make("hex/mountain_%s" % ["A", "B", "C"][i % 3], Vector3(cos(a) * d, -1.2 - rng.randf() * 1.5, sin(a) * d), r * rng.randf_range(0.45, 0.7), rng.randf() * 360.0)
@@ -474,11 +474,11 @@ static func decorate(parent: Node3D, center: Vector3, r: float, keep_out: Array,
 ## Haalganaas iregt hurtel chuluun zam
 static func path(parent: Node3D, a: Vector3, b: Vector3) -> void:
 	var d := b - a
-	var n := int(d.length() / 0.55)
+	var n := int(d.length() / 0.45)
 	for i in n:
 		var t := (i + 0.5) / n
 		var p := a.lerp(b, t) + Vector3(sin(i * 2.3) * 0.12, 0, cos(i * 1.7) * 0.12)
-		var s := LP.cyl(0.32, 0.34, 0.06, 7, Color("#9a9286").darkened(0.08 * (i % 3)), Vector3(p.x, 0.52, p.z))
+		var s := LP.cyl(0.22, 0.24, 0.05, 7, Color("#9a9286").darkened(0.08 * (i % 3)), Vector3(p.x, 0.52, p.z))
 		s.rotation.y = i * 0.9
 		parent.add_child(s)
 

@@ -137,12 +137,12 @@ func _initialize() -> void:
 	check(iw.joystick_mode and iw.joy != null, "joystick bii")
 	var c0: Vector3 = iw._centers[0]
 	check(not iw._can_walk(c0 + Vector3(0.5, 0, 0)), "barilgiin dotor orohgui")
-	check(iw._can_walk(c0 + Vector3(2.6, 0, 0)), "aral deer yavna")
+	check(iw._can_walk(c0 + Vector3(4.6, 0, 0)), "aral deer yavna")
 	check(not iw._can_walk(c0 + Vector3(9, 0, 0)), "tenger luu unahgui")
 	iw.player.position = iw._doors[0]
 	iw._update_action()
 	check(iw._act_text == "Лаб руу орох" and iw._act_btn.visible, "haalganii hajuud 'Лаб руу орох' tovch")
-	iw.player.position = c0 + Vector3(2.6, 0, 0)
+	iw.player.position = c0 + Vector3(4.6, 0, 0)
 	var p0: Vector3 = iw.player.position
 	iw.joy.value = Vector2(0, 1)
 	for i in 10:
