@@ -41,6 +41,12 @@ var last_subject := "physics"
 var progress := {}
 # suuld duussan uruu: aral deer butsaj irehed "sergeh" animation togloh (hadgalahgui)
 var last_restore := {}
+# olson oldvor: artifacts["physics"] = ["rock_art", ...]
+var artifacts := {}
+# sudlaachiin temdeglel (avtomataar bugluugdunu, suragch yu ch bichihgui):
+# journal["physics"]["1.1"] = {"cols": [...], "rows": [[...], ...]}
+var journal := {}
+const COIN_PER_ARTIFACT := 5
 
 
 func has_profile() -> bool:
@@ -235,10 +241,44 @@ func _give_coins(want: int) -> int:
 	return c
 
 
+# ---------- oldvor ba temdeglel ----------
+
+func has_artifact(subject: String, id: String) -> bool:
+	return artifacts.get(subject, []).has(id)
+
+
+## Shine oldvor olbol coin ugnu (gacha bish: hailt hiij oldog). Butsaj ugnu: avsan coin
+func find_artifact(subject: String, id: String) -> int:
+	if has_artifact(subject, id):
+		return 0
+	if not artifacts.has(subject):
+		artifacts[subject] = []
+	artifacts[subject].append(id)
+	var c := _give_coins(COIN_PER_ARTIFACT)
+	SaveManager.save_progress()
+	changed.emit()
+	return c
+
+
+## Uruunii hemjiltiin husnegtiig temdeglelt hadgalna (suuliin oroldlogo)
+func save_records(subject: String, c: int, r: int, cols: Array, rows: Array) -> void:
+	if rows.is_empty():
+		return
+	if not journal.has(subject):
+		journal[subject] = {}
+	journal[subject]["%d.%d" % [c, r]] = {"cols": cols, "rows": rows}
+	SaveManager.save_progress()
+
+
+func records(subject: String, c: int, r: int) -> Dictionary:
+	return journal.get(subject, {}).get("%d.%d" % [c, r], {})
+
+
 func to_dict() -> Dictionary:
 	return {
 		"coins": coins, "knowledge": knowledge, "coins_today": coins_today,
 		"coins_day": coins_day, "progress": progress, "last_subject": last_subject,
+		"artifacts": artifacts, "journal": journal,
 	}
 
 
@@ -249,4 +289,6 @@ func from_dict(d: Dictionary) -> void:
 	coins_day = str(d.get("coins_day", ""))
 	progress = d.get("progress", {})
 	last_subject = str(d.get("last_subject", "physics"))
+	artifacts = d.get("artifacts", {})
+	journal = d.get("journal", {})
 	changed.emit()

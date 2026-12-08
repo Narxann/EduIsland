@@ -65,6 +65,7 @@ func _build(_area: VBoxContainer) -> void:
 			_table.add_child(UI.label(str(c_), 22, UI.ON_GLASS_SUB, 900, false))
 		tray_box.add_child(_table)
 		tray_box.move_child(_table, 1)
+		journal_cols = cols
 	_show_goal()
 
 
@@ -95,6 +96,52 @@ func _build_lab() -> void:
 	_cam.fov = 58
 	w.add_child(_cam)
 	_cam.look_at_from_position(Vector3(0, 8.6, 6.2), Vector3(0, 0.0, 0.4))
+	if str(gd.get("scene", "")) == "outdoor":
+		_outdoor_set(w, env.environment, sun)
+	else:
+		_lab_table(w)
+	_place_objects(w)
+
+
+## Gadaa (v3): uulnii energ, nogoon zuleg, ard ni zurmal Hangai. Bagajuud ijil.
+func _outdoor_set(w: Node3D, env: Environment, sun: DirectionalLight3D) -> void:
+	env.background_color = Color("#4b99e7")
+	env.ambient_light_color = Color("#d8d0bf")
+	env.ambient_light_energy = 0.45
+	env.glow_enabled = false
+	sun.rotation_degrees = Vector3(-50, -35, 0)
+	sun.light_color = Color("#ffe9c7")
+	sun.light_energy = 0.75
+	env.tonemap_exposure = 0.8
+	_cam.look_at_from_position(Vector3(0, 6.4, 7.4), Vector3(0, 0.6, 0.0))
+	# zuleg (shireenii orond), tegsh bish: hoyor ungu
+	w.add_child(LP.box(Vector3(30, 0.3, 20), Color("#4f6529"), Vector3(0, -0.15, -4)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 40:
+		var p := Vector3(rng.randf_range(-9, 9), 0.0, rng.randf_range(-6, 3))
+		w.add_child(LP.box(Vector3(rng.randf_range(0.4, 1.2), 0.02, rng.randf_range(0.4, 1.0)), Color("#465b24") if i % 2 else Color("#5a7030"), p))
+	# ard ni panorama zurag (hol uul)
+	var tex: Texture2D = load("res://assets/maps/khangai_backdrop.webp")
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(34, 19)
+	q.mesh = qm
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	q.material_override = m
+	q.position = Vector3(0, 5.2, -11)
+	w.add_child(q)
+	# jijig chuluud, mod
+	for i in 6:
+		var rp := Vector3(rng.randf_range(-7, 7), 0, rng.randf_range(-6, -2.8))
+		w.add_child(KIT.tint(KIT.make("hex/rock_single_" + "ABCDE"[i % 5], rp, rng.randf_range(0.8, 1.4), rng.randf() * 360), Color(0.85, 0.83, 0.8)))
+	for i in 7:
+		w.add_child(LP.larch(Vector3(-9.0 + i * 3.0 + rng.randf(), 0, -7.0 - rng.randf() * 2.0), rng.randf_range(3.5, 5.0), i))
+
+
+func _lab_table(w: Node3D) -> void:
 	# shiree (laboratoriin tsagaan-tsenher, zurag 3 shig)
 	# baraan chuluun shiree, tsenher LED irmeg (concept zurag 4)
 	w.add_child(LP.box(Vector3(10, 0.3, 4.4), Color("#555d68"), Vector3(0, -0.15, 0)))
@@ -107,6 +154,9 @@ func _build_lab() -> void:
 	var wl := LP.box(Vector3(10, 0.05, 0.05), Color.WHITE, Vector3(0, 0.4, -2.28))
 	wl.material_override = SCN.glow_mat(Color("#3d8bff"), 2.5)
 	w.add_child(wl)
+
+
+func _place_objects(w: Node3D) -> void:
 	for o in gd.get("objects", []):
 		var n := _make(o)
 		var p: Array = o.get("pos", [0, 0])
@@ -174,6 +224,24 @@ func _make(o: Dictionary) -> Node3D:
 			n.add_child(LP.box(Vector3(0.2, 1.15, 0.7), Color("#7a5234"), Vector3(-1.75, 0.58, 0)))
 		"ball":
 			n.add_child(LP.sphere(0.22, Color("#d94a3a"), Vector3(0, 0.22, 0), 12))
+		"rock":
+			var rk := LP.sphere(0.24, Color("#8f8a80"), Vector3(0, 0.2, 0), 6)
+			rk.scale = Vector3(1.1, 0.85, 1.0)
+			n.add_child(rk)
+		"chute":
+			# modon suvag: ramp-tai ijil hemjee (alhamuudiin zam ijil), hajuu havtan + hul
+			var wood := Color("#9a6b3f")
+			var ch := Node3D.new()
+			ch.position = Vector3(0, 0.6, 0)
+			ch.rotation.z = -0.3
+			ch.add_child(LP.box(Vector3(3.6, 0.08, 0.6), wood))
+			for sz in [-1, 1]:
+				ch.add_child(LP.box(Vector3(3.6, 0.22, 0.06), wood.darkened(0.15), Vector3(0, 0.1, 0.3 * sz)))
+			n.add_child(ch)
+			for lx in [-1.6, -0.6]:
+				var hgt: float = 0.6 - lx * 0.3
+				n.add_child(LP.box(Vector3(0.1, hgt, 0.1), wood.darkened(0.3), Vector3(lx, hgt / 2.0, 0.3)))
+				n.add_child(LP.box(Vector3(0.1, hgt, 0.1), wood.darkened(0.3), Vector3(lx, hgt / 2.0, -0.3)))
 		"battery":
 			n.add_child(LP.box(Vector3(0.8, 0.5, 0.45), Color("#2b2f36"), Vector3(0, 0.25, 0)))
 			n.add_child(LP.box(Vector3(0.82, 0.16, 0.47), Color("#f2b705"), Vector3(0, 0.3, 0)))
@@ -426,6 +494,7 @@ func _add_row(cells: Array) -> void:
 	for c_ in cells:
 		_table.add_child(UI.label(str(c_), 26, Color.WHITE, 900, false))
 	rows.append(cells)
+	record(cells)
 
 
 func _bump(n: Node3D) -> void:

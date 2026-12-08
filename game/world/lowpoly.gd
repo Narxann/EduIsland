@@ -278,6 +278,21 @@ static func building(kind: String, wall: Color, roof: Color) -> Node3D:
 	return b
 
 
+## Shinesen mod (Hangai): baraan nogoon shovgor davhrag + hurenn ish. KayKit modnoos hamaagui, ungu tohirno.
+static func larch(pos: Vector3, h := 4.0, seed_ := 0) -> Node3D:
+	var t := Node3D.new()
+	t.position = pos
+	t.rotation.y = seed_ * 1.3
+	var greens := [Color("#2f5530"), Color("#3a6436"), Color("#2a4a2c")]
+	var g: Color = greens[seed_ % 3]
+	t.add_child(cyl(0.07 * h / 4.0, 0.12 * h / 4.0, h * 0.35, 5, Color("#5a3e28"), Vector3(0, h * 0.17, 0)))
+	for k in 3:
+		var r := (0.85 - k * 0.22) * h / 4.0
+		var hh := h * (0.42 - k * 0.06)
+		t.add_child(cyl(0.0, r, hh, 6, g.lightened(k * 0.05), Vector3(0, h * 0.3 + k * h * 0.2 + hh / 2.0, 0)))
+	return t
+
+
 static func tree(pos: Vector3, col := Color("#3f8c34")) -> Node3D:
 	var t := Node3D.new()
 	t.position = pos

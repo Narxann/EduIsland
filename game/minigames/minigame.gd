@@ -39,6 +39,9 @@ var _hint_btn: Button
 var _help_btn: Button
 var _col: VBoxContainer
 var dark := false      # v2: baraan laboratori stil (shilen kart, baraan dewsger)
+# temdeglel: hemjiltiin mor-uudiig end tsugluulna, uruu duusahad GameState-d hadgalna
+var journal_cols: Array = []
+var journal_rows: Array = []
 
 
 func _enter_tree() -> void:
@@ -89,6 +92,8 @@ func _ready() -> void:
 func _back() -> void:
 	if args.get("from", "") == "lab":
 		main.show_screen("lab", {"subject": subject, "c": c})
+	elif args.get("from", "") == "outdoor":
+		main.show_screen("outdoor", {"subject": subject, "c": c, "from": "room"})
 	else:
 		main.show_screen("island", {"subject": subject})
 
@@ -186,6 +191,11 @@ func ask_question(text: String, options: Array, answer: int, explanation: String
 		grid.add_child(b)
 
 
+## Hemjiltiin neg mur -> temdeglel (suragch bichihgui, togloom uuruu bugluunu)
+func record(cells: Array) -> void:
+	journal_rows.append(cells.map(func(x): return str(x)))
+
+
 ## "Uruug duusgah" tovch nemne
 func add_finish_button() -> void:
 	var nxt := UI.primary("Өрөөг дуусгах")
@@ -197,6 +207,7 @@ func add_finish_button() -> void:
 ## Uruu duuslaa: od, coin, medlegiig tusdaa haruulna.
 func finish() -> void:
 	var stars := 3 if room_wrong <= 1 else (2 if room_wrong <= 4 else 1)
+	GameState.save_records(subject, c, r, journal_cols, journal_rows)
 	GameState.complete_room(subject, c, r, stars)
 	for ch in _col.get_children():
 		ch.queue_free()
@@ -226,7 +237,16 @@ func finish() -> void:
 	var rest := UI.label(str(data.get("game_data", {}).get("restore", "Арал дээр нэг хэсэг сэргэлээ")), 28, UI.GREEN, 800)
 	rest.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(rest)
-	var b := UI.primary("Лаборатори руу буцах" if args.get("from", "") == "lab" else "Арал руу буцах")
+	var jf: Dictionary = data.get("journal", {})
+	if not journal_rows.is_empty() or jf.has("formula"):
+		var jl := UI.label("Тэмдэглэлд автоматаар бичигдлээ" + (": " + str(jf["formula"]) if jf.has("formula") else ""), 24, UI.QUIET, 800)
+		jl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(jl)
+	var back_txt := "Арал руу буцах"
+	match args.get("from", ""):
+		"lab": back_txt = "Лаборатори руу буцах"
+		"outdoor": back_txt = "Үргэлжлүүлэх"
+	var b := UI.primary(back_txt)
 	b.pressed.connect(_back)
 	v.add_child(b)
 	_col.add_child(p)

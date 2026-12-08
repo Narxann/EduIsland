@@ -13,7 +13,7 @@ func _ready() -> void:
 	var isl := ContentLoader.get_island(subject)
 	var chs := ContentLoader.chapters(subject)
 	main.set_top(isl.get("title", subject), "%d бүлэг · %d/%d өрөө" % [chs.size(), GameState.done_count(subject), ContentLoader.total_rooms(subject)],
-		func(): main.show_screen("island3d", {"subject": subject}))
+		func(): main.open_island(subject))
 
 	var m := UI.margin(24, 8, 24, 24)
 	add_child(m)

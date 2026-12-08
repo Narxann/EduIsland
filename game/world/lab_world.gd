@@ -6,6 +6,7 @@ extends WorldScreen
 var subject := ""
 var c := 1
 var _spos: Array = []
+var _rooms: Array = []    # stants deer hiih uruunuud (gadaa uruu-g algasna)
 
 const W := 14.0
 const D := 15.0
@@ -45,8 +46,8 @@ func _build_world() -> void:
 	floor_y = 0.0
 	rect = Rect2(-W / 2 + 0.6, -D / 2 + 0.6, W - 1.2, D - 1.2)
 
-	main.set_top(ch.get("name", ""), "Лаборатори · %d / %d" % [GameState.chapter_done_rooms(subject, c), n],
-		func(): main.show_screen("island3d", {"subject": subject}))
+	main.set_top(ch.get("name", ""), "Судалгааны станц · %d / %d" % [GameState.chapter_done_rooms(subject, c), n],
+		_leave)
 
 	var accent := Color(isl.get("color", "#2f6fde"))
 	var led := Color("#3d8bff")
@@ -109,9 +110,13 @@ func _build_world() -> void:
 	world.add_child(KIT.make("city/bush", Vector3(-W / 2 + 0.8, 0, D / 2 - 1.0), 3.0))
 
 	# station-uud (uruu): baraan saaral shiree, tsagaan deed tal, tsenher LED
-	for r in range(1, n + 1):
-		var i := r - 1
-		var p := Vector3(-3.8 + i * 3.8, 0, -3.4)
+	var od := ContentLoader.outdoor_room(subject, c)
+	for rr in range(1, n + 1):
+		if rr != od:
+			_rooms.append(rr)
+	for i in _rooms.size():
+		var r: int = _rooms[i]
+		var p := Vector3((i - (_rooms.size() - 1) / 2.0) * 3.8, 0, -3.4)
 		_spos.append(p)
 		var done: bool = GameState.room_state(subject, c, r)["done"]
 		var open := GameState.room_unlocked(subject, c, r)
@@ -143,14 +148,16 @@ func _build_world() -> void:
 		world.add_child(lab)
 
 	var nx := _next_in_chapter()
-	if nx > 0:
-		set_pin(_spos[nx - 1] + Vector3(-0.8, 1.9, 0.3))
-	if nx > 0:
+	if nx > 0 and nx == od:
+		build_sheet("Эхлээд гадаа", "%s · %s" % [ch.get("zone", {}).get("name", ""), ContentLoader.get_room(subject, c, nx).get("title", "")], "Гарах",
+			_leave)
+	elif nx > 0:
+		set_pin(_spos[_rooms.find(nx)] + Vector3(-0.8, 1.9, 0.3))
 		build_sheet("Дараагийн өрөө", "Өрөө %d · %s" % [nx, ContentLoader.get_room(subject, c, nx).get("title", "")], "Орох",
 			func(): _go_station(nx))
 	else:
-		build_sheet("Энэ бүлэг дууслаа", "Арал руу буцаж дараагийн бүлэг рүү оч", "Арал руу",
-			func(): main.show_screen("island3d", {"subject": subject}))
+		build_sheet("Энэ бүлэг дууслаа", "Арал руу буцаж дараагийн бүс рүү оч", "Арал руу",
+			func(): main.open_island(subject))
 
 
 ## Joystick: shal deer, shireenii dotor bish
@@ -169,12 +176,12 @@ func _nearby() -> Dictionary:
 	for i in _spos.size():
 		var front: Vector3 = _spos[i] + Vector3(0, 0, 1.3)
 		if player.position.distance_to(front) < 1.2:
-			var r := i + 1
+			var r: int = _rooms[i]
 			if GameState.room_unlocked(subject, c, r):
 				return {"text": "Дасгал эхлэх", "cb": func(): main.show_screen("room", {"subject": subject, "c": c, "r": r, "from": "lab"})}
 			return {"text": "Түгжээтэй", "cb": func(): main.toast("Өмнөх дасгалаа дуусгавал энэ ширээ нээгдэнэ.")}
 	if player.position.distance_to(_start_pos()) < 1.0:
-		return {"text": "Гарах", "cb": func(): main.show_screen("island3d", {"subject": subject})}
+		return {"text": "Гарах", "cb": _leave}
 	return {}
 
 
@@ -257,13 +264,21 @@ func _on_tap(hit: Vector3) -> void:
 	for i in _spos.size():
 		var p: Vector3 = _spos[i]
 		if absf(hit.x - p.x) < 1.6 and absf(hit.z - p.z) < 1.4:
-			_go_station(i + 1)
+			_go_station(_rooms[i])
 			return
 	walk_to(hit)
 
 
+## Stantsaas garah: gadaa uzegdeltei buleg bol tiishee, ugui bol map
+func _leave() -> void:
+	if ContentLoader.outdoor_room(subject, c) > 0:
+		main.show_screen("outdoor", {"subject": subject, "c": c, "from": "lab"})
+	else:
+		main.open_island(subject)
+
+
 func _go_station(r: int) -> void:
-	var p: Vector3 = _spos[r - 1]
+	var p: Vector3 = _spos[_rooms.find(r)]
 	if not GameState.room_unlocked(subject, c, r):
 		main.toast("Өмнөх өрөөгөө дуусгавал энэ ширээ нээгдэнэ.")
 		walk_to(p + Vector3(0, 0, 1.3))
