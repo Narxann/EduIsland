@@ -183,6 +183,9 @@ const PLAYER_MODEL := "res://assets/sketchfab/player/scene.gltf"
 
 
 static func player(av: Dictionary = {}) -> Node3D:
+	# MakeHuman bodit dur bel bol tuuniig (huvtsas, us solidog)
+	if HUMAN.available():
+		return HUMAN.build(av)
 	if not ResourceLoader.exists(PLAYER_MODEL):
 		return kid(av)
 	var ps: PackedScene = load(PLAYER_MODEL)

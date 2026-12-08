@@ -81,12 +81,38 @@ func _process(delta: float) -> void:
 func _refresh() -> void:
 	for ch in _kid_root.get_children():
 		ch.queue_free()
-	_kid_root.add_child(LP.kid(GameState.avatar()))
+	_kid_root.add_child(LP.player(GameState.avatar()) if HUMAN.available() else LP.kid(GameState.avatar()))
 	for b in _tabs.get_children():
 		UI.set_ghost_style(b, UI.KNOW_BG if b.name == _tab else Color.WHITE, UI.BLUE if b.name == _tab else UI.LINE)
 	for ch in _list.get_children():
 		ch.queue_free()
 	var av := GameState.avatar()
+	# MakeHuman dur: us, huvtsas, gutliig mesh-eer solino (PUBG shig)
+	if HUMAN.available() and (_tab == "hair" or _tab == "shirt"):
+		var groups := ["hair"] if _tab == "hair" else ["top", "bottom", "shoes"]
+		var mh: Dictionary = av.get("mh", {}).duplicate()
+		for g in groups:
+			_list.add_child(UI.label(HUMAN.NAMES[g], 26, UI.QUIET, 800))
+			var grid := GridContainer.new()
+			grid.columns = 2
+			grid.add_theme_constant_override("h_separation", 10)
+			grid.add_theme_constant_override("v_separation", 10)
+			var list := HUMAN.items(g)
+			for it in list:
+				var b := UI.ghost(HUMAN.pretty(it), 24)
+				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				b.custom_minimum_size.y = 72
+				var cur: String = mh.get(g, list[0] if not list.is_empty() else "")
+				if cur == it:
+					UI.set_ghost_style(b, UI.KNOW_BG, UI.BLUE)
+				b.pressed.connect(func():
+					var m2: Dictionary = GameState.avatar().get("mh", {}).duplicate()
+					m2[g] = it
+					GameState.set_avatar("mh", m2)
+					_refresh())
+				grid.add_child(b)
+			_list.add_child(grid)
+		return
 	match _tab:
 		"skin":
 			_list.add_child(_swatches(GameState.SKINS, int(av["skin"]), func(i): GameState.set_avatar("skin", i); _refresh()))
