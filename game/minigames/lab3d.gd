@@ -25,6 +25,11 @@ var _cont: SubViewportContainer
 var _goal: Label
 var _table: GridContainer
 var _rings := {}
+var _hand_r: Node3D       # baruun gar (kamert holbootoi, Roblox shig haragdana)
+var _hand_l: Node3D
+var _hand_rest := Vector3.ZERO
+var _steps_lbl: Label
+var _busy := false
 
 
 func _setup() -> void:
@@ -34,12 +39,15 @@ func _setup() -> void:
 func _build(_area: VBoxContainer) -> void:
 	gd = data.get("game_data", {})
 	steps = gd.get("steps", [])
+	# zaavar: deer ni alhamiin tseguud, dund ni odoo yu hiih (tom), door ni yerunhii daalgavar (jijig)
 	var task := UI.glass(28)
 	var tv := UI.vbox(6)
 	task.add_child(tv)
-	tv.add_child(UI.label(str(gd.get("task", "")), 26, Color.WHITE, 800))
-	_goal = UI.label("", 26, Color("#7fb8ff"), 900)
+	_steps_lbl = UI.label("", 22, Color("#ffd75a"), 900)
+	tv.add_child(_steps_lbl)
+	_goal = UI.label("", 30, Color.WHITE, 900)
 	tv.add_child(_goal)
+	tv.add_child(UI.label(str(gd.get("task", "")), 21, UI.ON_GLASS_SUB, 700))
 	body.add_child(task)
 
 	_cont = SubViewportContainer.new()
@@ -73,40 +81,7 @@ func _build(_area: VBoxContainer) -> void:
 func _build_lab() -> void:
 	var w := Node3D.new()
 	_vp.add_child(w)
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color("#141c29")
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("#c3d0e3")
-	env.environment.ambient_light_energy = 0.45
-	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.environment.glow_enabled = true
-	env.environment.glow_hdr_threshold = 1.0
-	w.add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-60, 25, 0)
-	sun.light_energy = 0.8
-	sun.shadow_enabled = true
-	w.add_child(sun)
-	_cam = Camera3D.new()
-	# utas bosoo tul shireeg orgonoor ni bagtaana (KEEP_WIDTH), deereesh harna
-	_cam.keep_aspect = Camera3D.KEEP_WIDTH
-	_cam.fov = 58
-	w.add_child(_cam)
-	_cam.look_at_from_position(Vector3(0, 8.6, 6.2), Vector3(0, 0.0, 0.4))
-	# shiree (laboratoriin tsagaan-tsenher, zurag 3 shig)
-	# baraan chuluun shiree, tsenher LED irmeg (concept zurag 4)
-	w.add_child(LP.box(Vector3(10, 0.3, 4.4), Color("#555d68"), Vector3(0, -0.15, 0)))
-	var edge := LP.box(Vector3(10, 0.06, 0.08), Color.WHITE, Vector3(0, -0.05, 2.22))
-	edge.material_override = SCN.glow_mat(Color("#3d8bff"), 3.0)
-	w.add_child(edge)
-	w.add_child(LP.box(Vector3(10, 0.25, 0.25), Color("#2b313a"), Vector3(0, -0.2, 2.2)))
-	w.add_child(LP.box(Vector3(22, 8.0, 0.2), Color("#222b38"), Vector3(0, 1.6, -2.4)))
-	w.add_child(LP.box(Vector3(22, 0.2, 14), Color("#2a323e"), Vector3(0, -1.2, 2.0)))   # laboratoriin shal (shireenii doord)
-	var wl := LP.box(Vector3(10, 0.05, 0.05), Color.WHITE, Vector3(0, 0.4, -2.28))
-	wl.material_override = SCN.glow_mat(Color("#3d8bff"), 2.5)
-	w.add_child(wl)
+	_bench_env(w)
 	for o in gd.get("objects", []):
 		var n := _make(o)
 		var p: Array = o.get("pos", [0, 0])
@@ -132,6 +107,153 @@ func _build_lab() -> void:
 		n.add_child(ring)
 		_rings[o["id"]] = ring
 	_update_balance()
+	_build_hands()
+
+
+## Lab-iin bodit orchin: lab_world-iin stil-tei ijil (Hodolgoon = surguuliin lab, Dulaan = modon urlan,
+## Tsahilgaan = tsahilgaanii zasvar). Kamer = suragchiin nud (shireenii urd zogsoj bui)
+func _bench_env(w: Node3D) -> void:
+	var style: String = {"physics_1": "school", "physics_2": "cabin", "physics_3": "workshop"}.get("%s_%d" % [subject, c], "school")
+	if str(gd.get("scene", "")) == "outdoor":
+		style = "school"
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	var e := env.environment
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color("#d7dde2") if style != "cabin" else Color("#3a2a20")
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color("#e8e6e0") if style != "cabin" else Color("#ffd9b0")
+	e.ambient_light_energy = 0.45
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_exposure = 0.95
+	e.glow_enabled = true
+	e.glow_hdr_threshold = 1.2
+	w.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, 30, 0)
+	sun.light_color = Color("#fff4e2") if style != "cabin" else Color("#ffc890")
+	sun.light_energy = 0.75
+	sun.shadow_enabled = true
+	w.add_child(sun)
+	_cam = Camera3D.new()
+	# utas bosoo: shireeg orgonoor ni bagtaana. Suragch shireenii urd zogsoj harj bui ondur
+	_cam.keep_aspect = Camera3D.KEEP_WIDTH
+	_cam.fov = 70
+	w.add_child(_cam)
+	_cam.look_at_from_position(Vector3(0, 4.2, 5.6), Vector3(0, 0.2, -0.1))
+	# shiree + ard hana (stil-ees hamaarna)
+	match style:
+		"cabin":
+			w.add_child(PH.box(Vector3(10, 0.3, 4.6), "wood_table_001", Vector3(0, -0.15, 0), 1.6, Color(1.25, 1.1, 0.95)))
+			w.add_child(PH.box(Vector3(24, 10, 0.3), "wood_cabinet_worn_long", Vector3(0, 3.0, -2.6), 2.2, Color(0.9, 0.82, 0.72)))
+			w.add_child(PH.box(Vector3(24, 0.2, 16), "wood_cabinet_worn_long", Vector3(0, -1.6, 2.0), 2.5, Color(0.6, 0.52, 0.46)))
+		"workshop":
+			w.add_child(_solid3(Vector3(10, 0.3, 4.6), Color("#2d4b3c"), Vector3(0, -0.15, 0), 0.9))
+			w.add_child(_solid3(Vector3(10, 0.06, 0.1), Color("#f2b705"), Vector3(0, -0.02, 2.28), 0.6))
+			w.add_child(PH.box(Vector3(24, 10, 0.3), "white_plaster_02", Vector3(0, 3.0, -2.6), 3.0, Color(0.75, 0.76, 0.78)))
+			w.add_child(_solid3(Vector3(24, 0.2, 16), Color("#4f555a"), Vector3(0, -1.6, 2.0), 0.7))
+		_:
+			w.add_child(_solid3(Vector3(10, 0.3, 4.6), Color("#1c1e21"), Vector3(0, -0.15, 0), 0.3))
+			w.add_child(PH.box(Vector3(24, 10, 0.3), "white_plaster_02", Vector3(0, 3.0, -2.6), 3.0, Color(0.95, 0.94, 0.9)))
+			w.add_child(_solid3(Vector3(24, 2.2, 0.05), Color("#7d8f86"), Vector3(0, -0.1, -2.42), 0.6))
+			w.add_child(_solid3(Vector3(24, 0.2, 16), Color("#9aa1a6"), Vector3(0, -1.6, 2.0), 0.6))
+	# shireenii doorh shuugee (urd tal)
+	w.add_child(_solid3(Vector3(10, 1.4, 0.1), Color("#d9dcdf") if style == "school" else (Color("#5d666f") if style == "workshop" else Color("#6b4a32")), Vector3(0, -0.95, 2.3), 0.7))
+
+
+func _solid3(size: Vector3, col: Color, pos: Vector3, rough := 0.6, metal := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	m.metallic = metal
+	mi.material_override = m
+	return mi
+
+
+func _glass() -> StandardMaterial3D:
+	var g := StandardMaterial3D.new()
+	g.albedo_color = Color(0.86, 0.94, 1.0, 0.28)
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.roughness = 0.04
+	g.metallic_specular = 1.0
+	g.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return g
+
+
+func _metal(col: Color, rough := 0.3) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.metallic = 0.9
+	m.roughness = rough
+	return m
+
+
+# ---------- gar (Roblox shig: kamer deer, delgetsiin doodoh bulangd) ----------
+
+## Hun-ii gar: hantaaz (shamshaa) + alga + huruu. Avatar-iin arisnii ungu
+func _make_hand(right: bool) -> Node3D:
+	var h := Node3D.new()
+	var sx := 1.0 if right else -1.0
+	var av: Dictionary = GameState.avatar()
+	var skin := Color(GameState.SKINS[int(av.get("skin", 2)) % GameState.SKINS.size()])
+	var sleeve := Color(str(av.get("shirt", "#2f5fae")))
+	var arm := LP.cyl(0.11, 0.13, 0.9, 10, sleeve, Vector3(0, 0, 0.45))
+	arm.rotation.x = PI / 2
+	h.add_child(arm)
+	h.add_child(LP.cyl(0.13, 0.13, 0.08, 10, sleeve.darkened(0.25), Vector3(0, 0, 0.02)))
+	var palm := LP.box(Vector3(0.2, 0.07, 0.22), skin, Vector3(0, 0, -0.12))
+	h.add_child(palm)
+	for k in 4:
+		var f := LP.box(Vector3(0.04, 0.045, 0.13), skin, Vector3(-0.075 + k * 0.05, -0.005, -0.28))
+		f.rotation.x = -0.25
+		h.add_child(f)
+	var th := LP.box(Vector3(0.045, 0.045, 0.12), skin, Vector3(-0.12 * sx, 0.0, -0.1))
+	th.rotation.y = 0.6 * sx
+	h.add_child(th)
+	for m in h.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return h
+
+
+func _build_hands() -> void:
+	_hand_r = _make_hand(true)
+	_hand_l = _make_hand(false)
+	_cam.add_child(_hand_r)
+	_cam.add_child(_hand_l)
+	_hand_rest = Vector3(0.5, -0.42, -1.05)
+	_hand_r.position = _hand_rest
+	_hand_r.rotation = Vector3(-0.35, 0.25, 0.1)
+	_hand_l.position = Vector3(-0.55, -0.46, -1.1)
+	_hand_l.rotation = Vector3(-0.35, -0.25, -0.1)
+	# amisgal: aajmaar deesh doosh
+	var tw := create_tween().set_loops()
+	tw.tween_property(_hand_l, "position:y", -0.43, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_hand_l, "position:y", -0.46, 1.4).set_trans(Tween.TRANS_SINE)
+
+
+## Gar bagaj ruu sunagdaad butsna (zuv bol bagajiig "barina", buruu bol tolgoi segsrene)
+func _reach(id: String, ok: bool) -> void:
+	if _hand_r == null or not objs.has(id) or _busy:
+		return
+	_busy = true
+	var target: Vector3 = objs[id].global_position + Vector3(0.25, 0.55, 0.35)
+	var local := _cam.to_local(target)
+	var tw := create_tween()
+	tw.tween_property(_hand_r, "position", local, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if ok:
+		tw.tween_property(_hand_r, "rotation:x", -0.9, 0.08)
+		tw.tween_property(_hand_r, "rotation:x", -0.35, 0.1)
+	else:
+		tw.tween_property(_hand_r, "rotation:z", 0.5, 0.06)
+		tw.tween_property(_hand_r, "rotation:z", -0.3, 0.06)
+		tw.tween_property(_hand_r, "rotation:z", 0.1, 0.06)
+	tw.tween_property(_hand_r, "position", _hand_rest, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func(): _busy = false)
 
 
 ## Bagajiin san. Shine turul nemeh bol end neg "match" mor nemne.
@@ -140,14 +262,33 @@ func _make(o: Dictionary) -> Node3D:
 	var kind: String = o.get("kind", "box")
 	match kind:
 		"beaker":
-			n.add_child(LP.cyl(0.42, 0.38, 1.0, 14, Color(0.8, 0.92, 1.0), Vector3(0, 0.5, 0)))
-			var water := LP.cyl(0.38, 0.35, 0.6, 14, Color("#4fb6e2"), Vector3(0, 0.32, 0))
+			# shil kolb: tunglag hana, us, hemjiltiin zuraas
+			var gl := LP.cyl(0.42, 0.38, 1.0, 24, Color.WHITE, Vector3(0, 0.5, 0))
+			gl.material_override = _glass()
+			n.add_child(gl)
+			var rim := LP.cyl(0.44, 0.44, 0.04, 24, Color.WHITE, Vector3(0, 1.0, 0))
+			rim.material_override = _glass()
+			n.add_child(rim)
+			var water := LP.cyl(0.37, 0.35, 0.6, 24, Color("#6fb6e6"), Vector3(0, 0.32, 0))
+			var wm := StandardMaterial3D.new()
+			wm.albedo_color = Color(0.45, 0.72, 0.92, 0.75)
+			wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			wm.roughness = 0.05
+			water.material_override = wm
 			water.name = "liquid"
 			n.add_child(water)
+			for k in 4:
+				n.add_child(LP.box(Vector3(0.12, 0.012, 0.01), Color("#ffffff"), Vector3(0.0, 0.25 + k * 0.18, 0.4)))
 		"burner":
-			n.add_child(LP.cyl(0.35, 0.45, 0.3, 10, Color("#2b2f36"), Vector3(0, 0.15, 0)))
-			n.add_child(LP.cyl(0.12, 0.12, 0.6, 8, Color("#9aa0a6"), Vector3(0, 0.6, 0)))
-			var fl := LP.cyl(0.0, 0.18, 0.5, 8, Color("#ff8a2a"), Vector3(0, 1.15, 0))
+			# bodit spirtiin den (Poly Haven), baihgui bol engiin hairtsag
+			var bm := PH.make("bunsen_burner", Vector3.ZERO, 5.0)
+			if bm.get_child_count() > 0:
+				n.add_child(bm)
+			else:
+				n.add_child(LP.cyl(0.35, 0.45, 0.3, 10, Color("#2b2f36"), Vector3(0, 0.15, 0)))
+				n.add_child(LP.cyl(0.12, 0.12, 0.6, 8, Color("#9aa0a6"), Vector3(0, 0.6, 0)))
+			var fl := LP.cyl(0.0, 0.14, 0.45, 10, Color("#5aa8ff"), Vector3(0, 1.08, 0))
+			fl.material_override = SCN.glow_mat(Color("#4f9bff"), 3.0)
 			fl.name = "glow"
 			fl.visible = false
 			n.add_child(fl)
@@ -156,24 +297,49 @@ func _make(o: Dictionary) -> Node3D:
 			n.add_child(LP.cyl(0.05, 0.05, 2.4, 6, Color("#9aa0a6"), Vector3(-0.45, 1.2, -0.25)))
 			n.add_child(LP.cyl(0.5, 0.5, 0.05, 14, Color("#9aa0a6"), Vector3(0, 1.45, 0)))
 		"thermometer":
-			var t := LP.cyl(0.06, 0.06, 1.4, 8, Color("#f4f1ea"), Vector3(0, 0.7, 0))
+			# shil thermometr: tunglag hooloi, dotor ni ulaan spirt, huvaari
+			var t := LP.cyl(0.07, 0.07, 1.4, 12, Color.WHITE, Vector3(0, 0.75, 0))
+			t.material_override = _glass()
 			n.add_child(t)
-			n.add_child(LP.sphere(0.11, Color("#d8352a"), Vector3(0, 0.06, 0), 8))
+			n.add_child(LP.cyl(0.025, 0.025, 0.7, 8, Color("#d8352a"), Vector3(0, 0.45, 0)))
+			n.add_child(LP.sphere(0.11, Color("#d8352a"), Vector3(0, 0.1, 0), 10))
+			for k in 7:
+				n.add_child(LP.box(Vector3(0.06, 0.01, 0.01), Color("#2b2f36"), Vector3(0.07, 0.3 + k * 0.15, 0.05)))
 		"stopwatch":
-			n.add_child(LP.cyl(0.35, 0.35, 0.15, 16, Color("#2b2f36"), Vector3(0, 0.08, 0)))
-			n.add_child(LP.cyl(0.28, 0.28, 0.02, 16, Color("#f4f1e6"), Vector3(0, 0.17, 0)))
-			n.add_child(LP.box(Vector3(0.1, 0.12, 0.1), Color("#d94a3a"), Vector3(0, 0.12, -0.4)))
+			# tumur ireg, tsagaan nuur, zuu, tovch
+			var body_ := LP.cyl(0.36, 0.36, 0.14, 28, Color.WHITE, Vector3(0, 0.08, 0))
+			body_.material_override = _metal(Color("#c9ccd1"), 0.25)
+			n.add_child(body_)
+			n.add_child(LP.cyl(0.3, 0.3, 0.02, 28, Color("#f7f5ee"), Vector3(0, 0.16, 0)))
+			for k in 12:
+				var a := k * TAU / 12
+				n.add_child(LP.box(Vector3(0.02, 0.01, 0.05), Color("#2b2f36"), Vector3(sin(a) * 0.25, 0.175, cos(a) * 0.25)))
+			var hand_ := LP.box(Vector3(0.015, 0.012, 0.22), Color("#d94a3a"), Vector3(0, 0.18, -0.08))
+			n.add_child(hand_)
+			var btn := LP.cyl(0.05, 0.05, 0.12, 10, Color.WHITE, Vector3(0, 0.08, -0.42))
+			btn.rotation.x = PI / 2
+			btn.material_override = _metal(Color("#9aa0a6"), 0.3)
+			n.add_child(btn)
 		"ruler", "tape":
 			n.add_child(LP.box(Vector3(1.8, 0.04, 0.3), Color("#f2c94c") if kind == "ruler" else Color("#e0644a"), Vector3(0, 0.02, 0)))
 			for i in 10:
 				n.add_child(LP.box(Vector3(0.02, 0.05, 0.12), Color("#1d2733"), Vector3(-0.8 + i * 0.178, 0.04, -0.08)))
 		"ramp":
-			var r := LP.box(Vector3(3.6, 0.12, 0.7), Color("#b07d4f"), Vector3(0, 0.6, 0))
+			var r := PH.box(Vector3(3.6, 0.12, 0.7), "wood_table_001", Vector3(0, 0.6, 0), 1.2, Color(1.2, 1.1, 1.0))
 			r.rotation.z = -0.3
 			n.add_child(r)
-			n.add_child(LP.box(Vector3(0.2, 1.15, 0.7), Color("#7a5234"), Vector3(-1.75, 0.58, 0)))
+			n.add_child(PH.box(Vector3(0.2, 1.15, 0.7), "wood_table_001", Vector3(-1.75, 0.58, 0), 1.0))
+			# hajuugiin tumur zam
+			for sz in [-0.33, 0.33]:
+				var rl := LP.box(Vector3(3.6, 0.06, 0.04), Color.WHITE, Vector3(0, 0.7, sz))
+				rl.rotation.z = -0.3
+				rl.material_override = _metal(Color("#b8bcc1"))
+				n.add_child(rl)
 		"ball":
-			n.add_child(LP.sphere(0.22, Color("#d94a3a"), Vector3(0, 0.22, 0), 12))
+			# tumur bumbug (gyalalzana)
+			var bl := LP.sphere(0.22, Color.WHITE, Vector3(0, 0.22, 0), 20)
+			bl.material_override = _metal(Color("#d6d9de"), 0.15)
+			n.add_child(bl)
 		"battery":
 			n.add_child(LP.box(Vector3(0.8, 0.5, 0.45), Color("#2b2f36"), Vector3(0, 0.25, 0)))
 			n.add_child(LP.box(Vector3(0.82, 0.16, 0.47), Color("#f2b705"), Vector3(0, 0.3, 0)))
@@ -291,8 +457,10 @@ func tap(id: String) -> void:
 	var st: Dictionary = steps[si]
 	var ok_ids: Array = st.get("targets", [st.get("target", "")])
 	if ok_ids.has(id) and not used.has(id):
+		_reach(id, true)
 		_apply(st, id)
 	else:
+		_reach(id, false)
 		var wr: Dictionary = st.get("wrong", {})
 		mistake(str(wr.get(id, st.get("wrong_default", gd.get("wrong_default", "Энэ алхамд өөр багаж хэрэгтэй. Зорилгоо дахин уншаад бод.")))))
 		_bump(objs[id])
@@ -387,7 +555,14 @@ func _apply(st: Dictionary, id: String) -> void:
 
 func _show_goal() -> void:
 	if si < steps.size():
-		_goal.text = "Алхам %d/%d: %s" % [si + 1, steps.size(), steps[si].get("goal", "")]
+		var dots := ""
+		for k in steps.size():
+			dots += ("●" if k < si else ("◉" if k == si else "○")) + " "
+		_steps_lbl.text = "%s  Алхам %d / %d" % [dots, si + 1, steps.size()]
+		_goal.text = str(steps[si].get("goal", ""))
+	else:
+		_steps_lbl.text = "Туршилт дууслаа ✓"
+		_goal.text = "Хэмжилтээ ашиглаад асуултад хариул"
 
 
 func step_hints() -> Array:
