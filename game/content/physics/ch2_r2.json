@@ -1,0 +1,110 @@
+
+{
+  "subject": "physics",
+  "chapter": 2,
+  "room": 2,
+  "title": "Ус хөрөх",
+  "textbook_section": "Физик VIII (2019), 4.4. Дулааны энерги, х.143",
+  "game": "lab3d",
+  "game_data": {
+    "task": "Бүлээн усны температур хугацааны явцад хэрхэн буурахыг виртуал орчинд судал.",
+    "table": {
+      "cols": [
+        "Хугацаа",
+        "Температур"
+      ]
+    },
+    "objects": [
+      {
+        "id": "stand",
+        "kind": "stand",
+        "pos": [0, -0.3],
+        "label": "Тавиур",
+        "label_y": 2.6
+      },
+      {
+        "id": "beaker",
+        "kind": "beaker",
+        "pos": [-2.8, 0.9],
+        "label": "Устай сав",
+        "label_y": 1.3
+      },
+      {
+        "id": "thermo",
+        "kind": "thermometer",
+        "pos": [2.3, 1.0],
+        "label": "Термометр",
+        "label_y": 1.7
+      },
+      {
+        "id": "stopwatch",
+        "kind": "stopwatch",
+        "pos": [3.6, -0.4],
+        "label": "Секундомер",
+        "label_y": 0.9
+      }
+    ],
+    "steps": [
+      {
+        "goal": "Устай савыг тавиур дээр байрлуул",
+        "target": "beaker",
+        "action": "move",
+        "to_obj": "stand",
+        "y": 1.48,
+        "say": "Сав байрандаа."
+      },
+      {
+        "goal": "Усны эхний температурыг хэмж",
+        "target": "thermo",
+        "action": "move",
+        "to_obj": "beaker",
+        "offset": [0.15, 0],
+        "y": 1.6,
+        "readout": "40 °C",
+        "record": ["0 мин", "40 °C"],
+        "say": "Эхний температур 40 °C."
+      },
+      {
+        "goal": "2 минут хүлээ",
+        "target": "stopwatch",
+        "action": "measure",
+        "readout": "2:00",
+        "say": "2 минут өнгөрлөө."
+      },
+      {
+        "goal": "Усны температурыг дахин хэмж",
+        "target": "thermo",
+        "action": "measure",
+        "readout": "34 °C",
+        "record": ["2 мин", "34 °C"],
+        "say": "Усны температур буурлаа."
+      },
+      {
+        "goal": "Дахин 2 минут хүлээ",
+        "target": "stopwatch",
+        "action": "measure",
+        "readout": "4:00",
+        "say": "Нийт 4 минут өнгөрлөө."
+      },
+      {
+        "goal": "Эцсийн температурыг хэмж",
+        "target": "thermo",
+        "action": "measure",
+        "readout": "30 °C",
+        "record": ["4 мин", "30 °C"],
+        "say": "Ус орчиндоо дулаан алдсан байна."
+      }
+    ],
+    "question": {
+      "text": "Усны температур нийт хэдэн градусаар буурсан бэ?",
+      "options": [
+        "6 °C",
+        "10 °C",
+        "30 °C"
+      ],
+      "answer": 1,
+      "explanation": "40 - 30 = 10 °C. Ус орчиндоо дулаан дамжуулснаар температур буурсан."
+    },
+    "restore": "Арал дээр сэргэх: дулааны лабораторийн цонх"
+  }
+}
