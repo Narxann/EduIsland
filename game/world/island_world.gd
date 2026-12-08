@@ -62,23 +62,36 @@ func _build_world() -> void:
 		var node := SCN.island(R, f, 11 + k * 7 + (0 if subject == "physics" else 50), PI / 4 + 2.2 + k * 0.9)
 		node.position = p
 		world.add_child(node)
+		# Dulaanii aral = bodit uvliin zuslan (WINTER). Busad ni hevee
+		var winter := subject == "physics" and c == 2
+		if winter:
+			WINTER.reskin(node)
 		# kampusiin barilga, urd tal ni (1,0,1) zug ruu
-		var b := SCN.campus(subject, c, accent)
-		b.position = p + Vector3(0, 0.5, 0)
-		b.rotation.y = PI / 4
-		b.scale = Vector3.ONE * BS
+		var b: Node3D
+		if winter:
+			b = WINTER.cabin()
+			b.position = p + Vector3(0, 0.5, 0)
+		else:
+			b = SCN.campus(subject, c, accent)
+			b.position = p + Vector3(0, 0.5, 0)
+			b.rotation.y = PI / 4
+			b.scale = Vector3.ONE * BS
 		world.add_child(b)
 		_buildings.append(b)
 		var door := p + Vector3(1, 0, 1).normalized() * 3.9 + Vector3(0, 0.5, 0)
 		_doors.append(door)
 		_door_nodes.append(_make_door(door, unlocked))
 		SCN.path(world, door, p + Vector3(1, 0, 1).normalized() * (R - 0.4))
-		SCN.decorate(world, p, R, [[door, 1.8], [p, 4.6], [p + Vector3(1, 0, 1).normalized() * (R - 1.0), 1.4]], 5 + k * 13)
-		# gudamjnii gerel, sandal haalganii hajuud
-		for sd in [-1, 1]:
-			var side: Vector3 = Vector3(1, 0, -1).normalized() * 1.0 * sd
-			world.add_child(KIT.make("city/streetlight", door + side + Vector3(1, 0, 1).normalized() * 0.9, 1.25, 45 + (180 if sd > 0 else 0)))
-		world.add_child(KIT.make("city/bench", door + Vector3(1, 0, -1).normalized() * 2.0 + Vector3(1, 0, 1).normalized() * 0.4, 1.4, 45))
+		if winter:
+			WINTER.decorate(world, p, R, [[door, 2.6], [p, 4.4], [p + Vector3(1, 0, 1).normalized() * (R - 1.0), 1.6]], 7 + k * 13)
+			WINTER.yard(world, door)
+		else:
+			SCN.decorate(world, p, R, [[door, 1.8], [p, 4.6], [p + Vector3(1, 0, 1).normalized() * (R - 1.0), 1.4]], 5 + k * 13)
+			# gudamjnii gerel, sandal haalganii hajuud
+			for sd in [-1, 1]:
+				var side: Vector3 = Vector3(1, 0, -1).normalized() * 1.0 * sd
+				world.add_child(KIT.make("city/streetlight", door + side + Vector3(1, 0, 1).normalized() * 0.9, 1.25, 45 + (180 if sd > 0 else 0)))
+			world.add_child(KIT.make("city/bench", door + Vector3(1, 0, -1).normalized() * 2.0 + Vector3(1, 0, 1).normalized() * 0.4, 1.4, 45))
 		if not unlocked:
 			SCN.gray_out(b)
 		var ch := ContentLoader.chapter(subject, c)
