@@ -32,3 +32,9 @@ ml/data/
 !backend/genai_eval/*.csv
 
 .DS_Store
+
+# Poly Haven-ii hetsuu tom mod (900MB+) - utsand tohirohgui, commit hiihgui
+game/assets/polyhaven/models/pine_tree_01/
+game/assets/polyhaven/models/fir_tree_01/
+game/assets/polyhaven/models/fir_sapling/
+.stage/

@@ -139,9 +139,7 @@ func _initialize() -> void:
 	check(not iw._can_walk(c0 + Vector3(0.5, 0, 0)), "barilgiin dotor orohgui")
 	check(iw._can_walk(c0 + Vector3(4.6, 0, 0)), "aral deer yavna")
 	check(not iw._can_walk(c0 + Vector3(9, 0, 0)), "tenger luu unahgui")
-	iw.player.position = iw._doors[0]
-	iw._update_action()
-	check(iw._act_text == "Лаб руу орох" and iw._act_btn.visible, "haalganii hajuud 'Лаб руу орох' tovch")
+	check(iw._door_nodes.size() == 3, "barilga bur haalgatai")
 	iw.player.position = c0 + Vector3(4.6, 0, 0)
 	var p0: Vector3 = iw.player.position
 	iw.joy.value = Vector2(0, 1)
@@ -149,12 +147,13 @@ func _initialize() -> void:
 		iw._joy_move(0.05)
 	iw.joy.value = Vector2.ZERO
 	check(iw.player.position.distance_to(p0) > 0.2, "joystick-oor yavna")
+	# haalga ruu ochvol tovchgui, haalga neegdeed shuud orno
 	iw.player.position = iw._doors[0]
-	iw._update_action()
-	iw._act_cb.call()
+	iw._target = iw.player.position
+	await create_timer(1.5).timeout
 	await process_frame
 	await process_frame
-	check(main.current == "lab", "'Лаб руу орох' -> laboratori")
+	check(main.current == "lab", "haalga ruu ochvol avtomataar lab ruu orno")
 	var lw = top()
 	lw.player.position = lw._spos[0] + Vector3(0, 0, 1.3)
 	lw._update_action()

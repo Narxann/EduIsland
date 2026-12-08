@@ -15,6 +15,9 @@ var _cur := 0               # dur odoo ali aral deer
 var _path: Array = []       # yavah tseguud
 var _path_cb: Callable
 var _buildings: Array = []
+var _door_nodes: Array = []  # haalganii nugas (Node3D), ergej neegdene
+var _entering := false
+var _lock_t := 0.0           # tsoojtoi haalganii toast-iig dahin dahin haruulahgui
 
 
 func _init() -> void:
@@ -68,6 +71,7 @@ func _build_world() -> void:
 		_buildings.append(b)
 		var door := p + Vector3(1, 0, 1).normalized() * 3.9 + Vector3(0, 0.5, 0)
 		_doors.append(door)
+		_door_nodes.append(_make_door(door, unlocked))
 		SCN.path(world, door, p + Vector3(1, 0, 1).normalized() * (R - 0.4))
 		SCN.decorate(world, p, R, [[door, 1.8], [p, 4.6], [p + Vector3(1, 0, 1).normalized() * (R - 1.0), 1.4]], 5 + k * 13)
 		# gudamjnii gerel, sandal haalganii hajuud
@@ -202,21 +206,81 @@ func _can_walk(p: Vector3) -> bool:
 	return false
 
 
+## Haalga oirhon baihad tovch gargahgui: haalga uuruu neegdeed shuud orno (_tick)
 func _nearby() -> Dictionary:
-	if player == null:
-		return {}
-	for i in _doors.size():
-		if player.position.distance_to(_doors[i]) < 1.4 and _reachable(i):
-			var c := i + 1
-			return {"text": "Лаб руу орох", "cb": func(): _go_building(c)}
 	return {}
 
 
-func _tick(_delta: float) -> void:
+func _tick(delta: float) -> void:
+	_lock_t = maxf(0.0, _lock_t - delta)
 	if player:
 		var i := _island_at(player.position)
 		if i >= 0:
 			_cur = i
+		# haalga ruu ochvol avtomataar neegdeed orno
+		if not _entering:
+			for d in _doors.size():
+				if player.position.distance_to(_doors[d]) < 1.0:
+					if _reachable(d) and ContentLoader.room_count(subject, d + 1) > 0:
+						_enter(d)
+					elif _lock_t <= 0.0:
+						_lock_t = 3.0
+						main.toast("Түгжээтэй. Өмнөх бүлгээ дуусгахад нээгдэнэ.")
+					break
+
+
+## Haalga: barilgiin urd talin modon haalga + deer ni gerel. Nugas ni zuun talaa
+func _make_door(at: Vector3, open: bool) -> Node3D:
+	var fwd := Vector3(1, 0, 1).normalized()
+	var side := Vector3(1, 0, -1).normalized()
+	var base := at - fwd * 0.1 + Vector3(0, -0.5, 0) + Vector3(0, floor_y, 0)
+	var frame := Node3D.new()
+	frame.position = base
+	frame.rotation.y = PI / 4
+	world.add_child(frame)
+	var fc := Color("#3b3f45")
+	frame.add_child(LP.box(Vector3(0.12, 2.35, 0.16), fc, Vector3(-0.66, 1.17, 0)))
+	frame.add_child(LP.box(Vector3(0.12, 2.35, 0.16), fc, Vector3(0.66, 1.17, 0)))
+	frame.add_child(LP.box(Vector3(1.44, 0.14, 0.16), fc, Vector3(0, 2.36, 0)))
+	var lamp := LP.box(Vector3(0.5, 0.06, 0.1), Color.WHITE, Vector3(0, 2.52, 0.06))
+	lamp.material_override = SCN.glow_mat(Color("#ffd27a") if open else Color("#8a929c"), 2.0 if open else 0.3)
+	frame.add_child(lamp)
+	# nugas: zuun bagana deer, haalganii hawtan baruun tiish sungana
+	var hinge := Node3D.new()
+	hinge.position = Vector3(-0.6, 0, 0)
+	frame.add_child(hinge)
+	hinge.add_child(LP.box(Vector3(1.2, 2.25, 0.07), Color("#6b4a2e") if open else Color("#5a5e64"), Vector3(0.6, 1.13, 0)))
+	var glass := LP.box(Vector3(0.7, 0.9, 0.075), Color.WHITE, Vector3(0.6, 1.55, 0))
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.75, 0.88, 1.0, 0.55)
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.roughness = 0.1
+	glass.material_override = gm
+	hinge.add_child(glass)
+	hinge.add_child(LP.box(Vector3(0.05, 0.22, 0.12), Color("#c9ccd1"), Vector3(1.05, 1.05, 0.06)))
+	var _unused := side
+	return hinge
+
+
+## Haalga neegdeh -> dur dotogsh alhana -> delgets bvdgerch lab ruu
+func _enter(i: int) -> void:
+	_entering = true
+	var hinge: Node3D = _door_nodes[i]
+	var fwd := Vector3(1, 0, 1).normalized()
+	var inside: Vector3 = _doors[i] - fwd * 1.4
+	_target = Vector3(inside.x, floor_y, inside.z)
+	_arrive = Callable()
+	var tw := create_tween()
+	tw.tween_property(hinge, "rotation:y", -1.75, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var fade := ColorRect.new()
+	fade.color = Color(0.03, 0.05, 0.08, 0.0)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(fade)
+	var tw2 := create_tween()
+	tw2.tween_interval(0.3)
+	tw2.tween_property(fade, "color:a", 1.0, 0.4)
+	tw2.tween_callback(func(): main.show_screen("lab", {"subject": subject, "c": i + 1}))
 
 func _island_at(hit: Vector3) -> int:
 	for i in _centers.size():
@@ -291,4 +355,4 @@ func _go_building(c: int) -> void:
 	if not _reachable(i):
 		main.toast("Өмнөх бүлгээ дуусгахад гүүр засагдаж энэ лаборатори нээгдэнэ.")
 		return
-	_follow_path(_route(i, _doors[i]), func(): main.show_screen("lab", {"subject": subject, "c": c}))
+	_follow_path(_route(i, _doors[i]), func(): if not _entering: _enter(i))
