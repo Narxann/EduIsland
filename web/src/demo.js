@@ -37,7 +37,7 @@ export function demoSummary() {
     }
   })
   return {
-    class: { class_code: '8А-DEMO', school: 'Туршилтын сургууль', grade: 8, name: '8А', student_count: 24 },
+    class: { class_code: '8А-DEMO', grade: 8, name: '8А', student_count: 24 },
     students,
     weak_topics: [
       { skill_id: '6.4 Тойрог ба шулууны харилцан байршил', first_try_acc: 0.44, attempts: 68 },

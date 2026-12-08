@@ -38,7 +38,7 @@ class LocalStore:
         with self.lock:
             self.db.execute(
                 "insert into classes values (?,?,?,?,?,?,?)",
-                (row["class_code"], row["school"], row["grade"], row["name"],
+                (row["class_code"], "", row["grade"], row["name"],   # school bagana: huuchin db-d uldsen, hooson
                  row["student_count"], row["token_hash"], time.time()))
             self.db.commit()
 

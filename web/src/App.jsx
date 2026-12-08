@@ -39,7 +39,7 @@ function Login({ onLogin, onDemo }) {
   const [tab, setTab] = useState('login')
   const [code, setCode] = useState('')
   const [token, setToken] = useState('')
-  const [form, setForm] = useState({ school: '', name: '8А', student_count: 30 })
+  const [form, setForm] = useState({ name: '8А', student_count: 30 })
   const [created, setCreated] = useState(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -91,7 +91,6 @@ function Login({ onLogin, onDemo }) {
 
         {tab === 'new' && !created && (
           <form onSubmit={create}>
-            <label>Сургууль<input value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} placeholder="Сумын ЕБС" required /></label>
             <div className="row">
               <label>Анги<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
               <label>Сурагчийн тоо<input type="number" min="1" max="60" value={form.student_count} onChange={(e) => setForm({ ...form, student_count: e.target.value })} /></label>
@@ -163,7 +162,7 @@ function Dashboard({ auth, demo, onLogout }) {
     <div className="dash">
       <header className="top">
         <div className="ttl">
-          <b>{data.class.name} анги · {data.class.school}</b>
+          <b>{data.class.name} анги · {data.class.class_code}</b>
           <span>Ангийн код: {data.class.class_code}{data.demo ? ' · туршилтын өгөгдөл' : ''}</span>
         </div>
         <div className="pills">

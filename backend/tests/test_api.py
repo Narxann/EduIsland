@@ -41,7 +41,7 @@ def test_predict():
 
 
 def test_full_flow():
-    c = client.post("/teacher/classes", json={"school": "Туршилтын сургууль", "name": "8А"}).json()
+    c = client.post("/teacher/classes", json={"name": "8А"}).json()
     code, token = c["class_code"], c["teacher_token"]
 
     t = time.time() - 7200

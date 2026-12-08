@@ -63,7 +63,7 @@ class SyncIn(BaseModel):
 
 
 class ClassIn(BaseModel):
-    school: str
+    # CP1 shuumj: suragchiin surguuliig ilerhiileh medeelel (surguuliin ner) hadgalahgui
     grade: int = 8
     name: str = Field(description="ж: 8А")
     student_count: int = 30
@@ -175,7 +175,7 @@ def create_class(body: ClassIn):
     """Bagsh angi uusgene. Token-iig NEG L UDAA haruulna, bagsh hadgalna."""
     code = f"{body.grade}{body.name[-1:].upper()}-{secrets.randbelow(9000) + 1000}"
     token = secrets.token_urlsafe(16)
-    store.create_class({"class_code": code, "school": body.school, "grade": body.grade, "name": body.name,
+    store.create_class({"class_code": code, "grade": body.grade, "name": body.name,
                         "student_count": body.student_count, "token_hash": _hash(token)})
     return {"class_code": code, "teacher_token": token}
 
@@ -244,7 +244,7 @@ def class_summary(cls: dict = Depends(teacher_class)):
     weak = [t for t in topics if t["first_try_acc"] < 0.6]
     strong = [t for t in topics if t["first_try_acc"] >= 0.6][::-1]
     return {
-        "class": {k: cls[k] for k in ("class_code", "school", "grade", "name", "student_count")},
+        "class": {k: cls[k] for k in ("class_code", "grade", "name", "student_count")},
         "students": out,
         "weak_topics": weak[:3],
         "strong_topics": strong[:3],
