@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/science/experiment_station.gd" id="1_4dua0"]
+[ext_resource type="Material" path="res://assets/materials/glow_cyan.tres" id="2_e2y7w"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_yi8yg"]
+height = 3.0
+radius = 2.2
+
+[sub_resource type="TorusMesh" id="TorusMesh_4rn3l"]
+inner_radius = 1.02
+outer_radius = 1.1
+rings = 48
+ring_segments = 6
+
+[node name="ExperimentStation" type="Area3D"]
+script = ExtResource("1_4dua0")
+station_id = "station"
+station_title = "Туршилт"
+task_text = ""
+
+[node name="Trigger" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_yi8yg")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = ExtResource("2_e2y7w")
+mesh = SubResource("TorusMesh_4rn3l")
+
+[node name="Prompt" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+pixel_size = 0.006
+billboard = 2
+outline_modulate = Color(0.1, 0.25, 0.45, 1)
+text = "[E]"
+font_size = 48
+outline_size = 10
+
+[node name="Info" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+pixel_size = 0.006
+billboard = 2
+modulate = Color(0.9, 0.97, 1, 1)
+outline_modulate = Color(0.1, 0.25, 0.45, 1)
+font_size = 30
+outline_size = 10
+autowrap_mode = 3
+width = 700.0

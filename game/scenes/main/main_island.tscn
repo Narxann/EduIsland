@@ -1,0 +1,1740 @@
+[gd_scene load_steps=111 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/islands/kaykit_hexagon_tiles/base/hex_grass.gltf" id="1_s5oai"]
+[ext_resource type="PackedScene" path="res://assets/islands/kaykit_hexagon_tiles/roads/hex_road_A.gltf" id="2_jjt4a"]
+[ext_resource type="PackedScene" path="res://assets/islands/kaykit_hexagon_tiles/rivers/hex_river_A.gltf" id="3_ciblt"]
+[ext_resource type="PackedScene" path="res://assets/islands/kaykit_hexagon_tiles/rivers/hex_river_crossing_A.gltf" id="4_p6fx3"]
+[ext_resource type="Material" path="res://assets/materials/island_rock.tres" id="5_ly5xl"]
+[ext_resource type="ArrayMesh" path="res://resources/island_underside_mesh.res" id="6_edof3"]
+[ext_resource type="PackedScene" path="res://assets/buildings/kaykit_hexagon/blue/building_castle_blue.gltf" id="7_f73rp"]
+[ext_resource type="PackedScene" path="res://assets/buildings/kaykit_hexagon/blue/building_tower_B_blue.gltf" id="8_gewih"]
+[ext_resource type="PackedScene" path="res://assets/buildings/kaykit_hexagon/blue/building_tower_A_blue.gltf" id="9_rq4fr"]
+[ext_resource type="PackedScene" path="res://assets/buildings/kaykit_hexagon/blue/building_church_blue.gltf" id="10_tda68"]
+[ext_resource type="PackedScene" path="res://assets/buildings/kaykit_hexagon/neutral/wall_straight.gltf" id="11_m0hwc"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/props/flag_blue.gltf" id="12_wk87g"]
+[ext_resource type="PackedScene" path="res://assets/buildings/kaykit_hexagon/blue/building_windmill_blue.gltf" id="13_32ejj"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/mountain_C_grass_trees.gltf" id="14_dssx1"]
+[ext_resource type="PackedScene" path="res://assets/buildings/kaykit_hexagon/neutral/building_bridge_A.gltf" id="15_3d625"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/waterlily_A.gltf" id="16_y0ve8"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/waterlily_B.gltf" id="17_86jcp"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/waterplant_A.gltf" id="18_ov2mp"]
+[ext_resource type="Material" path="res://assets/materials/waterfall.tres" id="19_7xf4r"]
+[ext_resource type="ArrayMesh" path="res://resources/waterfall_mesh.res" id="20_rgsw7"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/cloud_big.gltf" id="21_bmeuu"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/rock_single_C.gltf" id="22_6u2ci"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/rock_single_E.gltf" id="23_retig"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/trees_A_large.gltf" id="24_knrjf"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/trees_B_medium.gltf" id="25_hlemp"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/trees_B_large.gltf" id="26_emyjf"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/trees_A_medium.gltf" id="27_7n6t0"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/tree_single_B.gltf" id="28_rrk38"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/tree_single_A.gltf" id="29_mnt77"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/rock_single_A.gltf" id="30_dpw6a"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/rock_single_B.gltf" id="31_dff0b"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/rock_single_D.gltf" id="32_1g1mw"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/mountain_B_grass.gltf" id="33_l8c87"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/hills_C.gltf" id="34_o0f1h"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/hills_A_trees.gltf" id="35_3h3ml"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/props/barrel.gltf" id="36_0q2o5"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/props/crate_A_small.gltf" id="37_lu5xr"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/props/sack.gltf" id="38_mdb8d"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/props/bucket_water.gltf" id="39_u16tw"]
+[ext_resource type="Material" path="res://assets/materials/crystal_purple.tres" id="40_7baej"]
+[ext_resource type="ArrayMesh" path="res://resources/crystal_mesh.res" id="41_gsy5t"]
+[ext_resource type="Material" path="res://assets/materials/crystal_cyan.tres" id="42_mt1ah"]
+[ext_resource type="Material" path="res://assets/materials/crystal_gem.tres" id="43_8a5x3"]
+[ext_resource type="ArrayMesh" path="res://resources/floating_gem_mesh.res" id="44_xjtod"]
+[ext_resource type="Script" path="res://scripts/floating_crystal.gd" id="45_j2p0a"]
+[ext_resource type="Material" path="res://assets/materials/flora.tres" id="46_gx0kh"]
+[ext_resource type="ArrayMesh" path="res://resources/flower_mesh.res" id="47_v3857"]
+[ext_resource type="ArrayMesh" path="res://resources/grass_tuft_mesh.res" id="48_7eleo"]
+[ext_resource type="Shape3D" path="res://resources/island_collision.res" id="49_4cwln"]
+[ext_resource type="ArrayMesh" path="res://resources/islet_underside_mesh.res" id="50_gjwdw"]
+[ext_resource type="Script" path="res://scripts/cloud_drift.gd" id="51_87wbk"]
+[ext_resource type="PackedScene" path="res://assets/nature/kaykit_hexagon/nature/cloud_small.gltf" id="52_o1kh3"]
+[ext_resource type="PackedScene" path="res://scenes/science_district/ScienceDistrict.tscn" id="53_tugqf"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="54_bby5x"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="55_fomea"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_eq581"]
+sky_top_color = Color(0.3, 0.52, 0.88, 1)
+sky_horizon_color = Color(0.78, 0.86, 0.97, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.62, 0.74, 0.92, 1)
+ground_horizon_color = Color(0.8, 0.87, 0.97, 1)
+ground_curve = 0.05
+sun_angle_max = 25.0
+
+[sub_resource type="Sky" id="Sky_87of6"]
+sky_material = SubResource("ProceduralSkyMaterial_eq581")
+
+[sub_resource type="Environment" id="Environment_x16a0"]
+background_mode = 2
+sky = SubResource("Sky_87of6")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+tonemap_mode = 2
+tonemap_exposure = 0.92
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.4
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.8, 0.87, 0.97, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.05
+
+[sub_resource type="Curve" id="Curve_y8y5q"]
+_data = [Vector2(0, 0.2), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_wmd1b"]
+curve = SubResource("Curve_y8y5q")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_70grj"]
+emission_shape = 1
+emission_sphere_radius = 3.0
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.5
+gravity = Vector3(0, 0.3, 0)
+scale_min = 2.0
+scale_max = 4.0
+alpha_curve = SubResource("CurveTexture_wmd1b")
+
+[sub_resource type="Gradient" id="Gradient_2efuy"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_eirab"]
+gradient = SubResource("Gradient_2efuy")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iqq88"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 0.55)
+albedo_texture = SubResource("GradientTexture2D_eirab")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_dlula"]
+material = SubResource("StandardMaterial3D_iqq88")
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="MultiMesh" id="MultiMesh_3knj2"]
+transform_format = 1
+use_colors = true
+instance_count = 469
+mesh = ExtResource("47_v3857")
+
+[sub_resource type="MultiMesh" id="MultiMesh_646pv"]
+transform_format = 1
+use_colors = true
+instance_count = 1413
+mesh = ExtResource("48_7eleo")
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_gka5m"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_55b17"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_plu5w"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xxb08"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_f4db8"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_b1ocn"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_7v1xv"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_h02xq"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_i6txh"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pm0ru"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_2cxvi"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_amogq"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ixdaw"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tgli6"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_7l05r"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_npymp"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3spq7"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_brqem"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jai3p"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_se48l"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_nhbs0"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ak1jm"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ttenn"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mwxc7"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ixbni"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_0rq0t"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_as6l0"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3btma"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_kwp56"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6qfhd"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_0l7po"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_r1o37"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_dvqm6"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_u82hq"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6nswc"]
+height = 10.5
+radius = 2.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ykwow"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_plnt6"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_lvrnb"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_r616l"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_2ww5v"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_k7sut"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_4y8bc"]
+height = 9.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ifdtn"]
+height = 9.0
+radius = 0.75
+
+[node name="MainIsland" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_x16a0")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.788011, 0.411958, -0.457526, 0, 0.743145, 0.669131, 0.615662, -0.527282, 0.585606, 0, 0, 0)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.2
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 140.0
+
+[node name="MagicAcademyIsle" type="Node3D" parent="."]
+
+[node name="Ground" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="hex_grass" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -36, 0, 0)
+
+[node name="hex_grass2" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -33, 0, 5.19615)
+
+[node name="hex_grass3" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -18, 0, 31.1769)
+
+[node name="hex_grass4" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -30, 0, 0)
+
+[node name="hex_grass5" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -27, 0, 5.19615)
+
+[node name="hex_grass6" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -24, 0, 10.3923)
+
+[node name="hex_grass7" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -21, 0, 15.5885)
+
+[node name="hex_grass8" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -18, 0, 20.7846)
+
+[node name="hex_grass9" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -15, 0, 25.9808)
+
+[node name="hex_grass10" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -30, 0, -10.3923)
+
+[node name="hex_grass11" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -27, 0, -5.19615)
+
+[node name="hex_grass12" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -24, 0, 0)
+
+[node name="hex_grass13" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -21, 0, 5.19615)
+
+[node name="hex_grass14" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -18, 0, 10.3923)
+
+[node name="hex_grass15" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -15, 0, 15.5885)
+
+[node name="hex_grass16" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -12, 0, 20.7846)
+
+[node name="hex_grass17" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -9, 0, 25.9808)
+
+[node name="hex_grass18" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -6, 0, 31.1769)
+
+[node name="hex_grass19" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -27, 0, -15.5885)
+
+[node name="hex_grass20" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -24, 0, -10.3923)
+
+[node name="hex_grass21" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -21, 0, -5.19615)
+
+[node name="hex_grass22" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -18, 0, 0)
+
+[node name="hex_grass23" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -15, 0, 5.19615)
+
+[node name="hex_grass24" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -12, 0, 10.3923)
+
+[node name="hex_grass25" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -9, 0, 15.5885)
+
+[node name="hex_grass26" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -6, 0, 20.7846)
+
+[node name="hex_grass27" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -3, 0, 25.9808)
+
+[node name="hex_grass28" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 31.1769)
+
+[node name="hex_grass29" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -24, 0, -20.7846)
+
+[node name="hex_grass30" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -21, 0, -15.5885)
+
+[node name="hex_grass31" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -18, 0, -10.3923)
+
+[node name="hex_grass32" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -15, 0, -5.19615)
+
+[node name="hex_grass33" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -12, 0, 0)
+
+[node name="hex_grass34" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -9, 0, 5.19615)
+
+[node name="hex_grass35" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -6, 0, 10.3923)
+
+[node name="hex_grass36" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -3, 0, 15.5885)
+
+[node name="hex_grass37" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 20.7846)
+
+[node name="hex_grass38" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3, 0, 25.9808)
+
+[node name="hex_grass39" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 6, 0, 31.1769)
+
+[node name="hex_grass40" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -21, 0, -25.9808)
+
+[node name="hex_grass41" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -18, 0, -20.7846)
+
+[node name="hex_grass42" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -15, 0, -15.5885)
+
+[node name="hex_grass43" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -12, 0, -10.3923)
+
+[node name="hex_grass44" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -9, 0, -5.19615)
+
+[node name="hex_grass45" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -6, 0, 0)
+
+[node name="hex_grass46" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -3, 0, 5.19615)
+
+[node name="hex_grass47" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 10.3923)
+
+[node name="hex_grass48" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3, 0, 15.5885)
+
+[node name="hex_grass49" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 6, 0, 20.7846)
+
+[node name="hex_grass50" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 9, 0, 25.9808)
+
+[node name="hex_grass51" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -18, 0, -31.1769)
+
+[node name="hex_grass52" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -15, 0, -25.9808)
+
+[node name="hex_grass53" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -12, 0, -20.7846)
+
+[node name="hex_grass54" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -9, 0, -15.5885)
+
+[node name="hex_grass55" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -6, 0, -10.3923)
+
+[node name="hex_grass56" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -3, 0, -5.19615)
+
+[node name="hex_road_A" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="hex_grass57" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3, 0, 5.19615)
+
+[node name="hex_river_A" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("3_ciblt")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 6, 0, 10.3923)
+
+[node name="hex_grass58" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 9, 0, 15.5885)
+
+[node name="hex_grass59" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12, 0, 20.7846)
+
+[node name="hex_grass60" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 15, 0, 25.9808)
+
+[node name="hex_grass61" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 18, 0, 31.1769)
+
+[node name="hex_road_A2" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(-1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, -1.5, -12, 0, -31.1769)
+
+[node name="hex_road_A3" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(-1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, -1.5, -9, 0, -25.9808)
+
+[node name="hex_road_A4" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(-1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, -1.5, -6, 0, -20.7846)
+
+[node name="hex_road_A5" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(-1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, -1.5, -3, 0, -15.5885)
+
+[node name="hex_road_A6" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(-1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, -1.5, 0, 0, -10.3923)
+
+[node name="hex_road_A7" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(-1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, -1.5, 3, 0, -5.19615)
+
+[node name="hex_road_A8" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 6, 0, 0)
+
+[node name="hex_river_A2" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("3_ciblt")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 9, 0, 5.19615)
+
+[node name="hex_grass62" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12, 0, 10.3923)
+
+[node name="hex_grass63" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 15, 0, 15.5885)
+
+[node name="hex_grass64" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 18, 0, 20.7846)
+
+[node name="hex_grass65" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -6, 0, -31.1769)
+
+[node name="hex_grass66" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -3, 0, -25.9808)
+
+[node name="hex_grass67" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, -20.7846)
+
+[node name="hex_grass68" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3, 0, -15.5885)
+
+[node name="hex_grass69" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 6, 0, -10.3923)
+
+[node name="hex_grass70" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 9, 0, -5.19615)
+
+[node name="hex_river_crossing_A" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("4_p6fx3")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 12, 0, 0)
+
+[node name="hex_grass71" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 15, 0, 5.19615)
+
+[node name="hex_grass72" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 18, 0, 10.3923)
+
+[node name="hex_grass73" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 21, 0, 15.5885)
+
+[node name="hex_grass74" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 24, 0, 20.7846)
+
+[node name="hex_grass75" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, -31.1769)
+
+[node name="hex_grass76" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3, 0, -25.9808)
+
+[node name="hex_grass77" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 6, 0, -20.7846)
+
+[node name="hex_grass78" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 9, 0, -15.5885)
+
+[node name="hex_grass79" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12, 0, -10.3923)
+
+[node name="hex_river_A3" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("3_ciblt")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 15, 0, -5.19615)
+
+[node name="hex_road_A9" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 18, 0, 0)
+
+[node name="hex_grass80" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 21, 0, 5.19615)
+
+[node name="hex_grass81" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 24, 0, 10.3923)
+
+[node name="hex_grass82" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 6, 0, -31.1769)
+
+[node name="hex_grass83" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 9, 0, -25.9808)
+
+[node name="hex_grass84" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12, 0, -20.7846)
+
+[node name="hex_grass85" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 15, 0, -15.5885)
+
+[node name="hex_river_A4" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("3_ciblt")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 18, 0, -10.3923)
+
+[node name="hex_grass86" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 21, 0, -5.19615)
+
+[node name="hex_road_A10" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 24, 0, 0)
+
+[node name="hex_grass87" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 27, 0, 5.19615)
+
+[node name="hex_grass88" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12, 0, -31.1769)
+
+[node name="hex_grass89" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 15, 0, -25.9808)
+
+[node name="hex_grass90" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 18, 0, -20.7846)
+
+[node name="hex_river_A5" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("3_ciblt")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 21, 0, -15.5885)
+
+[node name="hex_grass91" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 24, 0, -10.3923)
+
+[node name="hex_grass92" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 27, 0, -5.19615)
+
+[node name="hex_road_A11" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 30, 0, 0)
+
+[node name="hex_grass93" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 33, 0, 5.19615)
+
+[node name="hex_grass94" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 18, 0, -31.1769)
+
+[node name="hex_grass95" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 21, 0, -25.9808)
+
+[node name="hex_river_A6" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("3_ciblt")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 24, 0, -20.7846)
+
+[node name="hex_grass96" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 27, 0, -15.5885)
+
+[node name="hex_grass97" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 30, 0, -10.3923)
+
+[node name="hex_grass98" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 33, 0, -5.19615)
+
+[node name="hex_road_A12" type="Node3D" parent="MagicAcademyIsle/Ground" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 36, 0, 0)
+
+[node name="IslandUnderside" type="MeshInstance3D" parent="MagicAcademyIsle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.95, 0)
+material_override = ExtResource("5_ly5xl")
+mesh = ExtResource("6_edof3")
+
+[node name="MagicAcademy" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="AcademyCastle" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("7_f73rp")]
+transform = Transform3D(-2.49155e-07, 0, 5.7, 0, 5.7, 0, -5.7, 0, -2.49155e-07, -12, 0, 0)
+
+[node name="ObservatoryTower_E" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("8_gewih")]
+transform = Transform3D(-2.09815e-07, 0, 4.8, 0, 4.8, 0, -4.8, 0, -2.09815e-07, -6, 0, -10.3923)
+
+[node name="ObservatoryTower_W" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("8_gewih")]
+transform = Transform3D(-2.09815e-07, 0, 4.8, 0, 4.8, 0, -4.8, 0, -2.09815e-07, -6, 0, 10.3923)
+
+[node name="MageTower_N" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("9_rq4fr")]
+transform = Transform3D(-2.22928e-07, 0, 5.1, 0, 5.1, 0, -5.1, 0, -2.22928e-07, -18, 0, -10.3923)
+
+[node name="MageTower_S" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("9_rq4fr")]
+transform = Transform3D(-2.22928e-07, 0, 5.1, 0, 5.1, 0, -5.1, 0, -2.22928e-07, -18, 0, 10.3923)
+
+[node name="Library" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("10_tda68")]
+transform = Transform3D(-4.15692, 0, 2.4, 0, 4.8, 0, -2.4, 0, -4.15692, -18, 0, -20.7846)
+
+[node name="Walls" type="Node3D" parent="MagicAcademyIsle/MagicAcademy"]
+
+[node name="wall_straight" type="Node3D" parent="MagicAcademyIsle/MagicAcademy/Walls" instance=ExtResource("11_m0hwc")]
+transform = Transform3D(-1.57361e-07, 0, 3.6, 0, 3.6, 0, -3.6, 0, -1.57361e-07, -9, 0, -6.39615)
+
+[node name="wall_straight2" type="Node3D" parent="MagicAcademyIsle/MagicAcademy/Walls" instance=ExtResource("11_m0hwc")]
+transform = Transform3D(-1.57361e-07, 0, 3.6, 0, 3.6, 0, -3.6, 0, -1.57361e-07, -9, 0, 6.39615)
+
+[node name="flag_blue" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("12_wk87g")]
+transform = Transform3D(-1.83588e-07, 0, 4.2, 0, 4.2, 0, -4.2, 0, -1.83588e-07, 6, 0, -4.2)
+
+[node name="flag_blue2" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("12_wk87g")]
+transform = Transform3D(-1.83588e-07, 0, 4.2, 0, 4.2, 0, -4.2, 0, -1.83588e-07, 6, 0, 4.2)
+
+[node name="flag_blue3" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("12_wk87g")]
+transform = Transform3D(-1.83588e-07, 0, 4.2, 0, 4.2, 0, -4.2, 0, -1.83588e-07, 18, 0, -4.2)
+
+[node name="flag_blue4" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("12_wk87g")]
+transform = Transform3D(-1.83588e-07, 0, 4.2, 0, 4.2, 0, -4.2, 0, -1.83588e-07, 18, 0, 4.2)
+
+[node name="WindClockTower" type="Node3D" parent="MagicAcademyIsle/MagicAcademy" instance=ExtResource("13_32ejj")]
+transform = Transform3D(-1.95, 0, 3.3775, 0, 3.9, 0, -3.3775, 0, -1.95, -27, 0, -5.19615)
+
+[node name="Water" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="SpringMountain" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("14_dssx1")]
+transform = Transform3D(3.9, 0, 0, 0, 3.9, 0, 0, 0, 3.9, 3, 0, 15.5885)
+
+[node name="RiverBridge" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("15_3d625")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 12, 0, 0)
+
+[node name="waterlily_A" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("16_y0ve8")]
+transform = Transform3D(2.81908, 0, 1.02606, 0, 3, 0, -1.02606, 0, 2.81908, 16.2, 0, -4.29615)
+
+[node name="waterlily_B" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("17_86jcp")]
+transform = Transform3D(0.520945, 0, 2.95442, 0, 3, 0, -2.95442, 0, 0.520945, 20.1, 0, -14.9885)
+
+[node name="waterplant_A" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("18_ov2mp")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 19.5, 0, -10.9923)
+
+[node name="Waterfall" type="MeshInstance3D" parent="MagicAcademyIsle/Water"]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, 25.299, -0.36, -23.0346)
+material_override = ExtResource("19_7xf4r")
+cast_shadow = 0
+mesh = ExtResource("20_rgsw7")
+
+[node name="WaterfallMistCloud" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(8.31384, 0, 4.8, 0, 9.6, 0, -4.8, 0, 8.31384, 28.799, -50.36, -29.0968)
+
+[node name="WaterfallMist" type="GPUParticles3D" parent="MagicAcademyIsle/Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.049, -40.36, -27.7977)
+amount = 24
+lifetime = 3.0
+process_material = SubResource("ParticleProcessMaterial_70grj")
+draw_pass_1 = SubResource("QuadMesh_dlula")
+
+[node name="rock_single_C" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("22_6u2ci")]
+transform = Transform3D(4.59627, 0, 3.85673, 0, 6, 0, -3.85673, 0, 4.59627, 22.35, 0, -22.4346)
+
+[node name="rock_single_E" type="Node3D" parent="MagicAcademyIsle/Water" instance=ExtResource("23_retig")]
+transform = Transform3D(6.49973, 0, 1.14608, 0, 6.6, 0, -1.14608, 0, 6.49973, 26.25, 0, -19.8846)
+
+[node name="Forest" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="trees_A_large" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(3.51696, 0, 2.00835, 0, 4.05, 0, -2.00835, 0, 3.51696, -18, 0, 31.1769)
+
+[node name="trees_B_medium" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(0.739472, 0, 3.98192, 0, 4.05, 0, -3.98192, 0, 0.739472, -24, 0, 10.3923)
+
+[node name="trees_A_large2" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(-3.03548, 0, -2.68111, 0, 4.05, 0, 2.68111, 0, -3.03548, -21, 0, 15.5885)
+
+[node name="trees_A_large3" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(-3.27427, 0, -2.38362, 0, 4.05, 0, 2.38362, 0, -3.27427, -18, 0, 20.7846)
+
+[node name="trees_A_large4" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(-3.9574, 0, -0.86109, 0, 4.05, 0, 0.86109, 0, -3.9574, -15, 0, 25.9808)
+
+[node name="trees_B_medium2" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(-0.842829, 0, -3.96133, 0, 4.05, 0, 3.96133, 0, -0.842829, -30, 0, -10.3923)
+
+[node name="trees_B_large" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("26_emyjf")]
+transform = Transform3D(-3.84229, 0, -1.28035, 0, 4.05, 0, 1.28035, 0, -3.84229, -15, 0, 15.5885)
+
+[node name="trees_A_medium" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("27_7n6t0")]
+transform = Transform3D(-1.83117, 0, 3.61239, 0, 4.05, 0, -3.61239, 0, -1.83117, -12, 0, 20.7846)
+
+[node name="trees_A_medium2" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("27_7n6t0")]
+transform = Transform3D(-1.96086, 0, 3.54366, 0, 4.05, 0, -3.54366, 0, -1.96086, -9, 0, 25.9808)
+
+[node name="trees_B_medium3" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(-3.07272, 0, 2.63835, 0, 4.05, 0, -2.63835, 0, -3.07272, -6, 0, 31.1769)
+
+[node name="trees_B_medium4" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(3.92189, 0, 1.01058, 0, 4.05, 0, -1.01058, 0, 3.92189, -27, 0, -15.5885)
+
+[node name="trees_A_large5" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(2.05354, 0, -3.49077, 0, 4.05, 0, 3.49077, 0, 2.05354, -24, 0, -10.3923)
+
+[node name="trees_A_large6" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(-1.427, 0, -3.79027, 0, 4.05, 0, 3.79027, 0, -1.427, -9, 0, 15.5885)
+
+[node name="trees_B_medium5" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(1.75808, 0, -3.64852, 0, 4.05, 0, 3.64852, 0, 1.75808, -6, 0, 20.7846)
+
+[node name="trees_B_large2" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("26_emyjf")]
+transform = Transform3D(1.97431, 0, 3.53619, 0, 4.05, 0, -3.53619, 0, 1.97431, -3, 0, 25.9808)
+
+[node name="trees_B_large3" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("26_emyjf")]
+transform = Transform3D(-1.56514, 0, 3.73535, 0, 4.05, 0, -3.73535, 0, -1.56514, 0, 0, 31.1769)
+
+[node name="tree_single_B" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("28_rrk38")]
+transform = Transform3D(3.58436, 0, -2.98873, 0, 4.66692, 0, 2.98873, 0, 3.58436, -21.7883, 0, -15.5719)
+
+[node name="trees_A_medium3" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("27_7n6t0")]
+transform = Transform3D(3.63003, 0, -1.79594, 0, 4.05, 0, 1.79594, 0, 3.63003, -3, 0, 15.5885)
+
+[node name="trees_B_large4" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("26_emyjf")]
+transform = Transform3D(0.398473, 0, 4.03035, 0, 4.05, 0, -4.03035, 0, 0.398473, 0, 0, 20.7846)
+
+[node name="trees_A_medium4" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("27_7n6t0")]
+transform = Transform3D(3.80392, 0, 1.3902, 0, 4.05, 0, -1.3902, 0, 3.80392, 3, 0, 25.9808)
+
+[node name="trees_B_large5" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("26_emyjf")]
+transform = Transform3D(-1.1455, 0, 3.88463, 0, 4.05, 0, -3.88463, 0, -1.1455, 6, 0, 31.1769)
+
+[node name="tree_single_A" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(4.11213, 0, -1.39207, 0, 4.34137, 0, 1.39207, 0, 4.11213, -13.8009, 0, -14.2667)
+
+[node name="trees_B_medium6" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(-3.26117, 0, -2.40152, 0, 4.05, 0, 2.40152, 0, -3.26117, 0, 0, 10.3923)
+
+[node name="trees_A_large7" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(1.67477, 0, -3.6875, 0, 4.05, 0, 3.6875, 0, 1.67477, 6, 0, 20.7846)
+
+[node name="trees_B_large6" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("26_emyjf")]
+transform = Transform3D(3.99934, 0, -0.6386, 0, 4.05, 0, 0.6386, 0, 3.99934, 9, 0, 25.9808)
+
+[node name="tree_single_A2" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(-1.65268, 0, 3.60919, 0, 3.96958, 0, -3.60919, 0, -1.65268, -19.1662, 0, -30.24)
+
+[node name="tree_single_A3" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(1.98019, 0, -4.23448, 0, 4.67461, 0, 4.23448, 0, 1.98019, -15.7614, 0, -25.9215)
+
+[node name="tree_single_A4" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(1.39281, 0, 4.50631, 0, 4.71665, 0, -4.50631, 0, 1.39281, -11.9489, 0, -21.0739)
+
+[node name="trees_B_large7" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("26_emyjf")]
+transform = Transform3D(3.23802, 0, -2.43264, 0, 4.05, 0, 2.43264, 0, 3.23802, 9, 0, 15.5885)
+
+[node name="trees_B_medium7" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(0.513322, 0, -4.01734, 0, 4.05, 0, 4.01734, 0, 0.513322, 12, 0, 20.7846)
+
+[node name="trees_A_large8" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(-0.0254065, 0, -4.04992, 0, 4.05, 0, 4.04992, 0, -0.0254065, 15, 0, 25.9808)
+
+[node name="trees_A_large9" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(3.4947, 0, -2.04684, 0, 4.05, 0, 2.04684, 0, 3.4947, 18, 0, 31.1769)
+
+[node name="trees_B_medium8" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("25_hlemp")]
+transform = Transform3D(2.54448, 0, -3.1509, 0, 4.05, 0, 3.1509, 0, 2.54448, 12, 0, 10.3923)
+
+[node name="trees_A_large10" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("24_knrjf")]
+transform = Transform3D(2.95362, 0, 2.77104, 0, 4.05, 0, -2.77104, 0, 2.95362, 15, 0, 15.5885)
+
+[node name="trees_A_medium5" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("27_7n6t0")]
+transform = Transform3D(-4.03925, 0, -0.294872, 0, 4.05, 0, 0.294872, 0, -4.03925, 18, 0, 20.7846)
+
+[node name="tree_single_A5" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(-0.973121, 0, 4.42045, 0, 4.5263, 0, -4.42045, 0, -0.973121, -5.43146, 0, -30.9539)
+
+[node name="tree_single_A6" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(-4.84325, 0, -0.126204, 0, 4.8449, 0, 0.126204, 0, -4.84325, 22.7053, 0, 19.843)
+
+[node name="tree_single_A7" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(1.96841, 0, 3.37723, 0, 3.909, 0, -3.37723, 0, 1.96841, 12.8595, 0, -32.397)
+
+[node name="tree_single_B2" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("28_rrk38")]
+transform = Transform3D(-0.0152757, 0, 5.05142, 0, 5.05145, 0, -5.05142, 0, -0.0152757, 15.0463, 0, -25.9243)
+
+[node name="tree_single_B3" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("28_rrk38")]
+transform = Transform3D(4.60262, 0, -0.0278679, 0, 4.60271, 0, 0.0278679, 0, 4.60262, 19.1786, 0, -19.3025)
+
+[node name="tree_single_A8" type="Node3D" parent="MagicAcademyIsle/Forest" instance=ExtResource("29_mnt77")]
+transform = Transform3D(-4.22405, 0, 1.92691, 0, 4.6428, 0, -1.92691, 0, -4.22405, 18.4272, 0, -30.4957)
+
+[node name="Rocks" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="rock_single_E" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("23_retig")]
+transform = Transform3D(-6.80325, 0, 1.92527, 0, 7.07043, 0, -1.92527, 0, -6.80325, -25.4798, 0, 4.71819)
+
+[node name="rock_single_A" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("30_dpw6a")]
+transform = Transform3D(1.6671, 0, -4.75571, 0, 5.03944, 0, 4.75571, 0, 1.6671, -23.2902, 0, -19.0902)
+
+[node name="rock_single_B" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("31_dff0b")]
+transform = Transform3D(5.6546, 0, 1.68622, 0, 5.90067, 0, -1.68622, 0, 5.6546, -15.129, 0, -25.2873)
+
+[node name="rock_single_A2" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("30_dpw6a")]
+transform = Transform3D(-5.82446, 0, -2.9747, 0, 6.54012, 0, 2.9747, 0, -5.82446, -6.25375, 0, -32.8932)
+
+[node name="rock_single_C" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("22_6u2ci")]
+transform = Transform3D(5.69607, 0, -3.78937, 0, 6.84139, 0, 3.78937, 0, 5.69607, 6.17107, 0, -10.0403)
+
+[node name="rock_single_B2" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("31_dff0b")]
+transform = Transform3D(6.59043, 0, -0.772897, 0, 6.6356, 0, 0.772897, 0, 6.59043, 18.0147, 0, 8.73266)
+
+[node name="rock_single_C2" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("22_6u2ci")]
+transform = Transform3D(2.26627, 0, 6.40933, 0, 6.7982, 0, -6.40933, 0, 2.26627, 1.55609, 0, -29.6306)
+
+[node name="rock_single_A3" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("30_dpw6a")]
+transform = Transform3D(3.67564, 0, -3.09813, 0, 4.80715, 0, 3.09813, 0, 3.67564, 1.99947, 0, -25.9442)
+
+[node name="rock_single_E2" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("23_retig")]
+transform = Transform3D(1.75536, 0, -6.61712, 0, 6.84599, 0, 6.61712, 0, 1.75536, 5.81715, 0, -22.4963)
+
+[node name="rock_single_C3" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("22_6u2ci")]
+transform = Transform3D(4.75957, 0, -5.14084, 0, 7.00583, 0, 5.14084, 0, 4.75957, 10.3497, 0, -10.8298)
+
+[node name="rock_single_A4" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("30_dpw6a")]
+transform = Transform3D(3.64523, 0, 4.1084, 0, 5.49242, 0, -4.1084, 0, 3.64523, 19.6346, 0, 5.36502)
+
+[node name="rock_single_E3" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("23_retig")]
+transform = Transform3D(-1.45751, 0, -4.60584, 0, 4.83096, 0, 4.60584, 0, -1.45751, 24.9175, 0, 10.251)
+
+[node name="rock_single_E4" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("23_retig")]
+transform = Transform3D(3.44684, 0, -3.05872, 0, 4.6083, 0, 3.05872, 0, 3.44684, 14.3445, 0, -14.4866)
+
+[node name="rock_single_A5" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("30_dpw6a")]
+transform = Transform3D(-0.652786, 0, -5.5583, 0, 5.5965, 0, 5.5583, 0, -0.652786, 14.4618, 0, -26.4924)
+
+[node name="rock_single_C4" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("22_6u2ci")]
+transform = Transform3D(3.7944, 0, 4.83718, 0, 6.14782, 0, -4.83718, 0, 3.7944, 25.7874, 0, -11.1824)
+
+[node name="rock_single_D" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("32_1g1mw")]
+transform = Transform3D(-6.4911, 0, -0.370916, 0, 6.50169, 0, 0.370916, 0, -6.4911, 19.7654, 0, -26.7816)
+
+[node name="rock_single_B3" type="Node3D" parent="MagicAcademyIsle/Rocks" instance=ExtResource("31_dff0b")]
+transform = Transform3D(5.1677, 0, 4.5924, 0, 6.91341, 0, -4.5924, 0, 5.1677, 30.8809, 0, -8.62104)
+
+[node name="Hills" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="mountain_B_grass" type="Node3D" parent="MagicAcademyIsle/Hills" instance=ExtResource("33_l8c87")]
+transform = Transform3D(3.0481, 0, -1.26456, 0, 3.3, 0, 1.26456, 0, 3.0481, -36, 0, 0)
+
+[node name="hills_C" type="Node3D" parent="MagicAcademyIsle/Hills" instance=ExtResource("34_o0f1h")]
+transform = Transform3D(1.26606, 0, 3.04747, 0, 3.3, 0, -3.04747, 0, 1.26606, -33, 0, 5.19615)
+
+[node name="hills_A_trees" type="Node3D" parent="MagicAcademyIsle/Hills" instance=ExtResource("35_3h3ml")]
+transform = Transform3D(2.40634, 0, -2.25821, 0, 3.3, 0, 2.25821, 0, 2.40634, 21, 0, 15.5885)
+
+[node name="Props" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="barrel" type="Node3D" parent="MagicAcademyIsle/Props" instance=ExtResource("36_0q2o5")]
+transform = Transform3D(3.6, 0, 0, 0, 3.6, 0, 0, 0, 3.6, 13.5, 0, 4.29615)
+
+[node name="crate_A_small" type="Node3D" parent="MagicAcademyIsle/Props" instance=ExtResource("37_lu5xr")]
+transform = Transform3D(3.26271, 0, 1.52143, 0, 3.6, 0, -1.52143, 0, 3.26271, 14.4, 0, 3.69615)
+
+[node name="sack" type="Node3D" parent="MagicAcademyIsle/Props" instance=ExtResource("38_mdb8d")]
+transform = Transform3D(1.8, 0, 3.11769, 0, 3.6, 0, -3.11769, 0, 1.8, 12.9, 0, -9.1923)
+
+[node name="bucket_water" type="Node3D" parent="MagicAcademyIsle/Props" instance=ExtResource("39_u16tw")]
+transform = Transform3D(3.6, 0, 0, 0, 3.6, 0, 0, 0, 3.6, 13.8, 0, -9.7923)
+
+[node name="Crystals" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="CrystalCluster" type="Node3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -3.69615)
+
+[node name="@MeshInstance3D@151" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/CrystalCluster"]
+transform = Transform3D(-1.8488, 0, 1.26473, 0, 2.24, 0, -1.26473, 0, -1.8488, 0, -0.1, 0)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@152" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/CrystalCluster"]
+transform = Transform3D(-1.00816, -0.42569, -0.771512, -0.344362, 1.26946, -0.250447, 0.811085, 0.00984949, -1.06531, 0.145613, -0.1, 0.867869)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@153" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/CrystalCluster"]
+transform = Transform3D(1.04175, 0.238128, -0.437764, -0.285958, 1.11645, -0.073188, 0.408131, 0.174423, 1.06611, -0.794754, -0.1, 0.377843)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@154" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/CrystalCluster"]
+transform = Transform3D(0.494812, -0.385655, 1.3183, 0.197375, 1.40665, 0.337419, -1.35929, 0.0638651, 0.528883, -0.568137, -0.1, -0.672027)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@155" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/CrystalCluster"]
+transform = Transform3D(-0.252412, -0.0102892, -1.01831, -0.124298, 1.04159, 0.0202859, 1.01075, 0.125522, -0.251806, 0.56808, -0.1, -0.672075)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@Node3D@156" type="Node3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 4.59615)
+
+[node name="@MeshInstance3D@157" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@156"]
+transform = Transform3D(-0.276352, 0, -2.22289, 0, 2.24, 0, 2.22289, 0, -0.276352, 0, -0.1, 0)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@158" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@156"]
+transform = Transform3D(-0.705686, 0.0272984, 0.94262, -0.0108471, 1.17702, -0.0422072, -0.942953, -0.0339692, -0.704951, 0.172642, -0.1, 0.862899)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@159" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@156"]
+transform = Transform3D(0.47872, -0.193845, 0.8468, 0.246569, 0.957423, 0.0797765, -0.832976, 0.172001, 0.510279, -0.726181, -0.1, 0.497052)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@160" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@156"]
+transform = Transform3D(-1.17274, 0.35519, 0.706557, 0.114867, 1.32686, -0.476368, -0.782424, -0.337581, -1.12896, -0.652591, -0.1, -0.590361)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@161" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@156"]
+transform = Transform3D(-0.99053, -0.210304, -0.24029, -0.199874, 1.01909, -0.0679895, 0.249032, -0.018562, -1.01032, 0.597225, -0.1, -0.646314)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@Node3D@162" type="Node3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4, 0, 5.19615)
+
+[node name="@MeshInstance3D@163" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@162"]
+transform = Transform3D(1.1881, 0, -0.979805, 0, 1.54, 0, 0.979805, 0, 1.1881, 0, -0.1, 0)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@162"]
+transform = Transform3D(0.0668622, 0.21126, 0.802594, 0.105132, 0.796552, -0.218428, -0.823246, 0.118881, 0.0372907, -0.251209, -0.1, 0.550381)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@165" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@162"]
+transform = Transform3D(-0.786161, 0.183824, -0.279058, 0.259478, 0.785317, -0.213686, 0.210561, -0.281423, -0.778575, -0.599276, -0.1, -0.0830285)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@162"]
+transform = Transform3D(-0.604693, -0.322428, 0.444219, -0.257026, 0.75031, 0.194723, -0.485003, 0.00437378, -0.657036, 0.0397468, -0.1, -0.603693)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@Node3D@167" type="Node3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -20.7846)
+
+[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@167"]
+transform = Transform3D(1.29886, 0, 1.06553, 0, 1.68, 0, -1.06553, 0, 1.29886, 0, -0.1, 0)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@169" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@167"]
+transform = Transform3D(-0.792877, 0.159936, -0.282476, 0.174691, 0.838612, -0.0155196, 0.273597, -0.0719589, -0.808699, -0.132022, -0.1, 0.646661)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@170" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@167"]
+transform = Transform3D(0.319665, -0.180381, 0.549806, 0.0349781, 0.633001, 0.187339, -0.577582, -0.0614982, 0.315637, -0.639617, -0.1, -0.162757)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@171" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@167"]
+transform = Transform3D(0.41695, 0.376291, -0.956268, -0.21411, 1.04114, 0.316334, 1.00509, 0.0656902, 0.464086, 0.19135, -0.1, -0.631653)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@Node3D@172" type="Node3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 21.3846)
+
+[node name="@MeshInstance3D@173" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@172"]
+transform = Transform3D(0.417231, 0, 1.33638, 0, 1.4, 0, -1.33638, 0, 0.417231, 0, -0.1, 0)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@174" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@172"]
+transform = Transform3D(-0.40943, -0.315153, -0.670776, -0.280836, 0.775154, -0.192776, 0.685853, 0.129267, -0.479366, -0.417436, -0.1, 0.358116)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@175" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@172"]
+transform = Transform3D(0.653327, 0.131765, -0.403529, -0.103497, 0.767732, 0.0831226, 0.411686, -0.0160977, 0.661278, -0.23037, -0.1, -0.499429)
+material_override = ExtResource("40_7baej")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@Node3D@176" type="Node3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, 5.19615)
+
+[node name="@MeshInstance3D@177" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@176"]
+transform = Transform3D(0.399389, 0, -1.34182, 0, 1.4, 0, 1.34182, 0, 0.399389, 0, -0.1, 0)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@178" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@176"]
+transform = Transform3D(-0.358932, -0.0827223, -0.4177, -0.0880078, 0.548916, -0.033083, 0.416618, 0.0446864, -0.366852, -0.163509, -0.1, 0.525133)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@179" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@176"]
+transform = Transform3D(-0.68516, -0.0650082, -0.542734, -0.20266, 0.838455, 0.155414, 0.507656, 0.246979, -0.670461, -0.485211, -0.1, -0.25898)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@180" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals/@Node3D@176"]
+transform = Transform3D(0.00828889, 0.088644, -0.740931, 0.225297, 0.706101, 0.0869973, 0.711392, -0.224654, -0.0189189, 0.138637, -0.1, -0.53224)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="AcademyFloatingCrystal" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -12, 33, 0)
+material_override = ExtResource("43_8a5x3")
+mesh = ExtResource("44_xjtod")
+script = ExtResource("45_j2p0a")
+spin_speed = 0.4
+bob_height = 0.6
+bob_speed = 1.2
+
+[node name="CrystalGlow" type="OmniLight3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 30, 0)
+light_color = Color(0.7, 0.55, 1, 1)
+light_energy = 2.0
+omni_range = 22.0
+
+[node name="OrbitCrystal0" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.894854, 18, 5.45186)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("44_xjtod")
+script = ExtResource("45_j2p0a")
+spin_speed = 0.4
+bob_height = 0.6
+bob_speed = 1.2
+
+[node name="OrbitCrystal1" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -23.1689, 20.5, 8.44134)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("44_xjtod")
+script = ExtResource("45_j2p0a")
+spin_speed = 0.4
+bob_height = 0.6
+bob_speed = 1.2
+
+[node name="OrbitCrystal2" type="MeshInstance3D" parent="MagicAcademyIsle/Crystals"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -13.726, 23, -13.8932)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("44_xjtod")
+script = ExtResource("45_j2p0a")
+spin_speed = 0.4
+bob_height = 0.6
+bob_speed = 1.2
+
+[node name="Flora" type="Node3D" parent="MagicAcademyIsle"]
+
+[node name="Flowers" type="MultiMeshInstance3D" parent="MagicAcademyIsle/Flora"]
+material_override = ExtResource("46_gx0kh")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_3knj2")
+
+[node name="GrassTufts" type="MultiMeshInstance3D" parent="MagicAcademyIsle/Flora"]
+material_override = ExtResource("46_gx0kh")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_646pv")
+
+[node name="IslandCollision" type="StaticBody3D" parent="MagicAcademyIsle"]
+
+[node name="Terrain" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+shape = ExtResource("49_4cwln")
+
+[node name="Tree0" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 5.25, 31.1769)
+shape = SubResource("CylinderShape3D_gka5m")
+
+[node name="Tree1" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 5.25, 10.3923)
+shape = SubResource("CylinderShape3D_55b17")
+
+[node name="Tree2" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 5.25, 15.5885)
+shape = SubResource("CylinderShape3D_plu5w")
+
+[node name="Tree3" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 5.25, 20.7846)
+shape = SubResource("CylinderShape3D_xxb08")
+
+[node name="Tree4" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.25, 25.9808)
+shape = SubResource("CylinderShape3D_f4db8")
+
+[node name="Tree5" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 5.25, -10.3923)
+shape = SubResource("CylinderShape3D_b1ocn")
+
+[node name="Tree6" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.25, 15.5885)
+shape = SubResource("CylinderShape3D_7v1xv")
+
+[node name="Tree7" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5.25, 20.7846)
+shape = SubResource("CylinderShape3D_h02xq")
+
+[node name="Tree8" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5.25, 25.9808)
+shape = SubResource("CylinderShape3D_i6txh")
+
+[node name="Tree9" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.25, 31.1769)
+shape = SubResource("CylinderShape3D_pm0ru")
+
+[node name="Tree10" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 5.25, -15.5885)
+shape = SubResource("CylinderShape3D_2cxvi")
+
+[node name="Tree11" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 5.25, -10.3923)
+shape = SubResource("CylinderShape3D_amogq")
+
+[node name="Tree12" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5.25, 15.5885)
+shape = SubResource("CylinderShape3D_ixdaw")
+
+[node name="Tree13" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.25, 20.7846)
+shape = SubResource("CylinderShape3D_tgli6")
+
+[node name="Tree14" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.25, 25.9808)
+shape = SubResource("CylinderShape3D_7l05r")
+
+[node name="Tree15" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.25, 31.1769)
+shape = SubResource("CylinderShape3D_npymp")
+
+[node name="Tree16" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.7883, 4.5, -15.5719)
+shape = SubResource("CylinderShape3D_3spq7")
+
+[node name="Tree17" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.25, 15.5885)
+shape = SubResource("CylinderShape3D_brqem")
+
+[node name="Tree18" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.25, 20.7846)
+shape = SubResource("CylinderShape3D_jai3p")
+
+[node name="Tree19" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.25, 25.9808)
+shape = SubResource("CylinderShape3D_se48l")
+
+[node name="Tree20" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.25, 31.1769)
+shape = SubResource("CylinderShape3D_nhbs0")
+
+[node name="Tree21" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8009, 4.5, -14.2667)
+shape = SubResource("CylinderShape3D_ak1jm")
+
+[node name="Tree22" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.25, 10.3923)
+shape = SubResource("CylinderShape3D_ttenn")
+
+[node name="Tree23" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.25, 20.7846)
+shape = SubResource("CylinderShape3D_mwxc7")
+
+[node name="Tree24" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.25, 25.9808)
+shape = SubResource("CylinderShape3D_ixbni")
+
+[node name="Tree25" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.1662, 4.5, -30.24)
+shape = SubResource("CylinderShape3D_0rq0t")
+
+[node name="Tree26" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.7614, 4.5, -25.9215)
+shape = SubResource("CylinderShape3D_as6l0")
+
+[node name="Tree27" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9489, 4.5, -21.0739)
+shape = SubResource("CylinderShape3D_3btma")
+
+[node name="Tree28" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.25, 15.5885)
+shape = SubResource("CylinderShape3D_kwp56")
+
+[node name="Tree29" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.25, 20.7846)
+shape = SubResource("CylinderShape3D_6qfhd")
+
+[node name="Tree30" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5.25, 25.9808)
+shape = SubResource("CylinderShape3D_0l7po")
+
+[node name="Tree31" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 5.25, 31.1769)
+shape = SubResource("CylinderShape3D_r1o37")
+
+[node name="Tree32" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.25, 10.3923)
+shape = SubResource("CylinderShape3D_dvqm6")
+
+[node name="Tree33" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5.25, 15.5885)
+shape = SubResource("CylinderShape3D_u82hq")
+
+[node name="Tree34" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 5.25, 20.7846)
+shape = SubResource("CylinderShape3D_6nswc")
+
+[node name="Tree35" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.43146, 4.5, -30.9539)
+shape = SubResource("CylinderShape3D_ykwow")
+
+[node name="Tree36" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.7053, 4.5, 19.843)
+shape = SubResource("CylinderShape3D_plnt6")
+
+[node name="Tree37" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8595, 4.5, -32.397)
+shape = SubResource("CylinderShape3D_lvrnb")
+
+[node name="Tree38" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0463, 4.5, -25.9243)
+shape = SubResource("CylinderShape3D_r616l")
+
+[node name="Tree39" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.1786, 4.5, -19.3025)
+shape = SubResource("CylinderShape3D_2ww5v")
+
+[node name="Tree40" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4272, 4.5, -30.4957)
+shape = SubResource("CylinderShape3D_k7sut")
+
+[node name="Tree41" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4.5, 0)
+shape = SubResource("CylinderShape3D_4y8bc")
+
+[node name="Tree42" type="CollisionShape3D" parent="MagicAcademyIsle/IslandCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.9, 4.5, 5.19615)
+shape = SubResource("CylinderShape3D_ifdtn")
+
+[node name="SpawnIslet" type="Node3D" parent="."]
+
+[node name="hex_road_A" type="Node3D" parent="SpawnIslet" instance=ExtResource("2_jjt4a")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 54, 0, 0)
+
+[node name="hex_grass" type="Node3D" parent="SpawnIslet" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 57, 0, 5.19615)
+
+[node name="hex_grass2" type="Node3D" parent="SpawnIslet" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 57, 0, -5.19615)
+
+[node name="hex_grass3" type="Node3D" parent="SpawnIslet" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 60, 0, 0)
+
+[node name="hex_grass4" type="Node3D" parent="SpawnIslet" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 63, 0, 5.19615)
+
+[node name="hex_grass5" type="Node3D" parent="SpawnIslet" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 63, 0, -5.19615)
+
+[node name="hex_grass6" type="Node3D" parent="SpawnIslet" instance=ExtResource("1_s5oai")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 66, 0, 0)
+
+[node name="IsletUnderside" type="MeshInstance3D" parent="SpawnIslet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -2.95, 0)
+material_override = ExtResource("5_ly5xl")
+mesh = ExtResource("50_gjwdw")
+
+[node name="CrystalCluster" type="Node3D" parent="SpawnIslet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.6, 0, -5.19615)
+
+[node name="@MeshInstance3D@185" type="MeshInstance3D" parent="SpawnIslet/CrystalCluster"]
+transform = Transform3D(-0.495577, 0, -1.30935, 0, 1.4, 0, 1.30935, 0, -0.495577, 0, -0.1, 0)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@186" type="MeshInstance3D" parent="SpawnIslet/CrystalCluster"]
+transform = Transform3D(-0.433808, 0.115507, 0.813319, 0.0360518, 0.92155, -0.111648, -0.820689, -0.0205732, -0.434817, -0.035232, -0.1, 0.54887)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@187" type="MeshInstance3D" parent="SpawnIslet/CrystalCluster"]
+transform = Transform3D(0.639985, 0.204652, -0.10373, -0.222849, 0.627587, -0.136732, 0.0545946, 0.162711, 0.657851, -0.492028, -0.1, -0.245782)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="@MeshInstance3D@188" type="MeshInstance3D" parent="SpawnIslet/CrystalCluster"]
+transform = Transform3D(-0.937846, -0.00562387, 0.0593499, -0.0217353, 0.903408, -0.257855, -0.0555123, -0.258709, -0.901719, 0.152098, -0.1, -0.528551)
+material_override = ExtResource("42_mt1ah")
+mesh = ExtResource("41_gsy5t")
+
+[node name="tree_single_B" type="Node3D" parent="SpawnIslet" instance=ExtResource("28_rrk38")]
+transform = Transform3D(4.15692, 0, 2.4, 0, 4.8, 0, -2.4, 0, 4.15692, 66, 0, 0)
+
+[node name="tree_single_A" type="Node3D" parent="SpawnIslet" instance=ExtResource("29_mnt77")]
+transform = Transform3D(0.729322, 0, 4.13619, 0, 4.2, 0, -4.13619, 0, 0.729322, 63.9, 0, 5.19615)
+
+[node name="flag_blue" type="Node3D" parent="SpawnIslet" instance=ExtResource("12_wk87g")]
+transform = Transform3D(-1.83588e-07, 0, 4.2, 0, 4.2, 0, -4.2, 0, -1.83588e-07, 54.6, 0, -3.6)
+
+[node name="SkyBridge" type="Node3D" parent="SpawnIslet"]
+
+[node name="building_bridge_A" type="Node3D" parent="SpawnIslet/SkyBridge" instance=ExtResource("15_3d625")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 42, 0, 0)
+
+[node name="building_bridge_A2" type="Node3D" parent="SpawnIslet/SkyBridge" instance=ExtResource("15_3d625")]
+transform = Transform3D(1.5, 0, 2.59808, 0, 3, 0, -2.59808, 0, 1.5, 48, 0, 0)
+
+[node name="Clouds" type="Node3D" parent="."]
+
+[node name="cloud_big" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-9.44441, 0, 5.33903, 0, 10.8491, 0, -5.33903, 0, -9.44441, 234.949, -9.62716, -29.0184)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(1.9252, 0, -12.9477, 0, 13.09, 0, 12.9477, 0, 1.9252, 198.214, -22.7419, 117.974)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small2" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(-8.16704, 0, 1.41377, 0, 8.2885, 0, -1.41377, 0, -8.16704, 157.115, 16.1807, 199.186)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small3" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(1.45602, 0, 8.02583, 0, 8.15684, 0, -8.02583, 0, 1.45602, 62.4222, -16.4295, 245.444)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small4" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(9.39368, 0, 4.92714, 0, 10.6074, 0, -4.92714, 0, 9.39368, -34.1424, -17.9303, 213.414)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small5" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(-0.816013, 0, 11.8419, 0, 11.87, 0, -11.8419, 0, -0.816013, -156.438, 14.4662, 165.817)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small6" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(8.99664, 0, 7.77067, 0, 11.8879, 0, -7.77067, 0, 8.99664, -193.775, 11.1412, 61.4342)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small7" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(-5.16758, 0, 5.51755, 0, 7.55958, 0, -5.51755, 0, -5.16758, -259.246, -25.0172, 18.1601)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big2" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-9.42299, 0, -2.0057, 0, 9.63408, 0, 2.0057, 0, -9.42299, -216.888, -14.9665, -85.9645)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small8" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(-5.25123, 0, 9.26615, 0, 10.6507, 0, -9.26615, 0, -5.25123, -144.929, 22.9391, -179.861)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big3" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-3.69631, 0, -12.1643, 0, 12.7135, 0, 12.1643, 0, -3.69631, -41.9055, 21.8815, -233.092)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big4" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-0.863096, 0, -11.7152, 0, 11.747, 0, 11.7152, 0, -0.863096, 59.8249, -27.7444, -206.625)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big5" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-8.63908, 0, 0.856642, 0, 8.68145, 0, -0.856642, 0, -8.63908, 134.88, -15.5057, -212.611)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_small9" type="Node3D" parent="Clouds" instance=ExtResource("52_o1kh3")]
+transform = Transform3D(-10.3586, 0, -1.68082, 0, 10.4941, 0, 1.68082, 0, -10.3586, 216.121, -21.6198, -69.1118)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big6" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(3.21995, 0, -16.9448, 0, 17.248, 0, 16.9448, 0, 3.21995, 148.72, -68.9578, -17.1002)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big7" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-15.0278, 0, -8.51816, 0, 17.274, 0, 8.51816, 0, -15.0278, -149.34, -69.8648, -69.7306)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big8" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-12.0442, 0, -19.2939, 0, 22.7446, 0, 19.2939, 0, -12.0442, 41.643, -75.7878, -138.641)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big9" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(10.3782, 0, -16.7332, 0, 19.6903, 0, 16.7332, 0, 10.3782, 78.6482, -68.5147, -25.2845)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big10" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-1.20315, 0, -16.024, 0, 16.0691, 0, 16.024, 0, -1.20315, -134.528, -69.7511, 11.0994)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big11" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(20.5154, 0, 6.16896, 0, 21.4228, 0, -6.16896, 0, 20.5154, -7.04102, -75.0486, -55.7385)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big12" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-14.6043, 0, -12.0788, 0, 18.9521, 0, 12.0788, 0, -14.6043, 44.186, -71.1775, 17.979)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big13" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-4.41349, 0, -19.9234, 0, 20.4064, 0, 19.9234, 0, -4.41349, 42.6063, -68.2017, -19.9456)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big14" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(10.6204, 0, 15.8489, 0, 19.0783, 0, -15.8489, 0, 10.6204, 8.56223, -71.8073, -6.45644)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big15" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-19.551, 0, -10.1982, 0, 22.0509, 0, 10.1982, 0, -19.551, 51.3475, -64.6167, -4.70513)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big16" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-4.12362, 0, 16.7226, 0, 17.2235, 0, -16.7226, 0, -4.12362, 138.83, -72.5007, -30.4808)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big17" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(5.35266, 0, -15.8158, 0, 16.697, 0, 15.8158, 0, 5.35266, 133.138, -75.2803, -83.7608)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big18" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(10.7768, 0, -13.9113, 0, 17.5972, 0, 13.9113, 0, 10.7768, -12.7108, -73.1963, -52.7343)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big19" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(21.4977, 0, -4.82804, 0, 22.0332, 0, 4.82804, 0, 21.4977, -7.9667, -67.9585, 72.2308)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big20" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-13.991, 0, 6.14178, 0, 15.2797, 0, -6.14178, 0, -13.991, -60.2689, -70.7934, 21.2057)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big21" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(7.4082, 0, 16.2268, 0, 17.8379, 0, -16.2268, 0, 7.4082, 5.60061, -66.6416, 34.8127)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big22" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-14.8268, 0, -17.6035, 0, 23.0156, 0, 17.6035, 0, -14.8268, 76.6332, -70.5286, 110.109)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big23" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-8.67671, 0, -17.2914, 0, 19.3463, 0, 17.2914, 0, -8.67671, -10.7945, -74.0388, -119.401)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big24" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-10.4781, 0, -20.4966, 0, 23.0196, 0, 20.4966, 0, -10.4781, -14.1085, -68.3515, -7.81569)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big25" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-15.4164, 0, -4.6836, 0, 16.1122, 0, 4.6836, 0, -15.4164, -118.447, -73.4748, 102.354)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big26" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(16.1767, 0, -2.52583, 0, 16.3727, 0, 2.52583, 0, 16.1767, -22.9436, -68.9867, 50.6568)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big27" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-19.7334, 0, -12.2779, 0, 23.2412, 0, 12.2779, 0, -19.7334, 57.3751, -68.9047, -26.9254)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big28" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(11.6658, 0, 12.4342, 0, 17.0499, 0, -12.4342, 0, 11.6658, 34.5069, -76.0952, 57.9882)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big29" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(-20.5519, 0, -3.14981, 0, 20.7919, 0, 3.14981, 0, -20.5519, -96.506, -70.0503, 3.53392)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big30" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(18.829, 0, 1.57615, 0, 18.8949, 0, -1.57615, 0, 18.829, 17.3483, -76.2629, -59.6655)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="cloud_big31" type="Node3D" parent="Clouds" instance=ExtResource("21_bmeuu")]
+transform = Transform3D(1.24485, 0, -19.8278, 0, 19.8668, 0, 19.8278, 0, 1.24485, -20.7583, -75.4748, 32.2858)
+script = ExtResource("51_87wbk")
+center = Vector3(0, 0, 0)
+orbit_speed = 0.01
+bob_height = 0.8
+
+[node name="ScienceDistrict" type="Node3D" parent="." instance=ExtResource("53_tugqf")]
+
+[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("54_bby5x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.5, 0.2, 0)
+script = ExtResource("55_fomea")
+walk_speed = 5.0
+run_speed = 9.0
+jump_velocity = 7.0
+mouse_sensitivity = 0.003
+turn_speed = 10.0
+fall_limit = -60.0
+step_height = 0.4
+start_yaw_deg = 90.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 24.0
+offset_bottom = 18.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.2, 0.45, 1)
+theme_override_constants/outline_size = 8
+text = "EduIsland · Ид шидийн академийн арал"
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 60.0
+offset_right = 24.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.18, 0.2, 0.45, 1)
+theme_override_constants/outline_size = 6
+text = "WASD - явах   Shift - гүйх   Space - үсрэх   Хулгана - камер   Esc - хулгана чөлөөлөх"

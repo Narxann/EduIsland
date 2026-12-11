@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_cxuu7"]
+[ext_resource type="PackedScene" path="res://assets/characters/kaykit_adventurers/Mage.glb" id="2_ni5g8"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ie65k"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_dtspe"]
+radius = 0.3
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_cxuu7")
+walk_speed = 5.0
+run_speed = 9.0
+jump_velocity = 7.0
+mouse_sensitivity = 0.003
+turn_speed = 10.0
+fall_limit = -60.0
+step_height = 0.4
+start_yaw_deg = 0.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_ie65k")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_ni5g8")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
+
+[node name="CamPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CamPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, 0, 0, 0)
+shape = SubResource("SphereShape3D_dtspe")
+spring_length = 7.0
+margin = 0.3
+
+[node name="Camera3D" type="Camera3D" parent="CamPivot/SpringArm3D"]
+current = true
+fov = 65.0
+far = 900.0
