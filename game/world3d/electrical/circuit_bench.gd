@@ -6,7 +6,8 @@ extends Node3D
 ##   ed angi: tejeel (togtmol 4.5 V), untraalga, rezistor, chiideng, huvantsar savaa, ampermetr, voltmetr
 ## Simulyatsi (Omiin huul): I = U / R_niit. Buruu holbolt TANIGDANA:
 ##   huvantsar tsuvaa -> helhee zadgai;  voltmetr tsuvaa -> I ~ 0;  ampermetr zereldee -> bogino holbolt
-## Ed angiin 3D zagvar (Mint/Vinish) irehed res://assets/lab/models/<kind>.glb gej tavihad avtomatar solino.
+## Ed angiin 3D zagvar: res://assets/lab/models/<kind>.scn (tools/build_lab_models.gd-eer Mint/Vinish-ees beltgesen).
+## Zagvargvi ed angi (rezistor, hemjvvr, plastic) tembdegt tile hevеэрээ.
 ## Odoogoor: "tembegtei havtan" (Snap Circuits shig) - doroo tembeg, ner, ongo.
 
 const U := 4.5
@@ -92,9 +93,17 @@ func _build_board() -> void:
 	var board := _box(self, Vector3(1.75, 0.03, 0.78), Vector3(0.18, 0.765, -0.2), Color("#eef3f8"))
 	board.name = "Board"
 	# tejeel (zuun tal, togtmol)
-	var bat := _box(self, Vector3(0.14, 0.1, 0.3), Vector3(-0.62, 0.83, -0.2), Color("#2b2f36"))
-	_box(bat, Vector3(0.145, 0.04, 0.12), Vector3(0, 0, 0), Color("#f2b705"))
-	_label(self, "Тэжээл\n%.1f В" % U, Vector3(-0.62, 1.0, -0.2), 30)
+	if ResourceLoader.exists(MODEL_DIR + "battery.scn"):
+		# 3 shirheg 1.5 V AA batarei = 4.5 V (huuhed toolj harj bolno)
+		for k in 3:
+			var b := _model("battery", 0.2)
+			b.rotation_degrees.x = 90
+			b.position = Vector3(-0.68 + k * 0.06, 0.81, -0.1)
+			add_child(b)
+	else:
+		var bat := _box(self, Vector3(0.14, 0.1, 0.3), Vector3(-0.62, 0.83, -0.2), Color("#2b2f36"))
+		_box(bat, Vector3(0.145, 0.04, 0.12), Vector3(0, 0, 0), Color("#f2b705"))
+	_label(self, "Тэжээл 3 × 1.5 В\n= %.1f В" % U, Vector3(-0.62, 1.0, -0.2), 30)
 	# utas: dorvoljin huree + V-iin zereldee salaa
 	var path := [
 		[Vector3(-0.62, 0.79, -0.48), Vector3(0.62, 0.79, -0.48)],
@@ -144,9 +153,20 @@ func _make_tile(kind: String) -> Node3D:
 	var t := Node3D.new()
 	t.name = "Part_" + kind
 	t.set_meta("kind", kind)
-	var model_path := MODEL_DIR + kind + ".glb"
-	if ResourceLoader.exists(model_path):
-		t.add_child(load(model_path).instantiate())
+	if kind in ["bulb", "switch"] and ResourceLoader.exists(MODEL_DIR + kind + ".scn"):
+		_box(t, Vector3(0.2, 0.02, 0.13), Vector3(0, 0.01, 0), info["col"])
+		var m := _model(kind, 0.13)
+		m.name = "Model"
+		m.position.y = 0.02
+		if kind == "switch":
+			m.rotation_degrees.x = -70   # hanan untraalgiig shireen deer naluulna
+			m.position.z = 0.02
+			# asaah/untraah baidliig haruulah jijig hel (Lever)
+			var lever := _box(t, Vector3(0.07, 0.012, 0.02), Vector3(0, 0.03, 0.055), Color("#f2b705"))
+			lever.name = "Lever"
+			lever.rotation_degrees.z = 25
+		t.add_child(m)
+		_label(t, _symbol(kind), Vector3(0, 0.19, 0), 26)
 	else:
 		_box(t, Vector3(0.2, 0.035, 0.13), Vector3(0, 0.017, 0), info["col"])
 		match kind:
@@ -256,6 +276,9 @@ func _update_visuals() -> void:
 	for t in _tiles:
 		var kind: String = t.get_meta("kind")
 		if kind == "bulb":
+			var mdl: Node = t.find_child("Model", false, false)
+			if mdl:
+				_set_emission(mdl, clampf(I / 0.45, 0.0, 1.0) * 2.5)
 			var g := t.find_child("Glow", true, false) as MeshInstance3D
 			if g:
 				g.material_override = _glow_mat(Color("#ffd75a"), clampf(I / 0.45, 0.0, 1.0) * 3.0)
@@ -444,6 +467,37 @@ func _process(_d: float) -> void:
 
 
 # ---------- tuslah ----------
+
+## Lab model-iig achaalj hamgiin urt taliig `size` metr bolgono, suuri ni y=0, dund ni x/z=0
+func _model(kind: String, size: float) -> Node3D:
+	var n: Node3D = load(MODEL_DIR + kind + ".scn").instantiate()
+	var ab := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var a: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+		ab = a if first else ab.merge(a)
+		first = false
+	var holder := Node3D.new()
+	var k: float = size / maxf(ab.size.x, maxf(ab.size.y, ab.size.z))
+	n.scale = Vector3.ONE * k
+	n.position = -Vector3(ab.get_center().x, ab.position.y, ab.get_center().z) * k
+	holder.add_child(n)
+	return holder
+
+
+## Chiidengiin material-d gerel nemne (instance bvrt tusdaa material)
+func _set_emission(root: Node, e: float) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			var m := (mi as MeshInstance3D).get_surface_override_material(s) as StandardMaterial3D
+			if m == null:
+				m = (mesh.surface_get_material(s) as StandardMaterial3D).duplicate()
+				(mi as MeshInstance3D).set_surface_override_material(s, m)
+			m.emission_enabled = e > 0.0
+			m.emission = Color("#ffd75a")
+			m.emission_energy_multiplier = e
+
 
 func _box(parent: Node, size: Vector3, pos: Vector3, col: Color) -> MeshInstance3D:
 	var m := BoxMesh.new()
