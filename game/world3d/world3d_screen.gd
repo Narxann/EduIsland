@@ -1,21 +1,31 @@
 extends Control
-## 3D yertonts (B prototype-iin Akademiin aral + Science District) - HEVTEE delgetstei.
-## main.show_screen("world3d", {"spawn": "science"})
-## Ene delgets:
-##   - delgetsiig hevtee bolgono (utas: orientation, komp'yuter: tsonhnii hemjee), garahad butsaana
-##   - SubViewport dotor scenes/main/main_island.tscn-iig achaalna (B-g oorchlohgui)
-##   - joystick, usreh, kamer, uildliin tovch (A-iin UI stil)
-##   - InteractionManager: hamgiin oir Interactable -> neg prompt tovch, E / tovch -> interact()
-##   - Station / tuurshiltiin karta (baruun tal)
+## HUB: 3D yertonts (B-iin Akademiin aral + Science District) - aplikatsiin gol delgets.
+## main.show_screen("world3d", {"spawn": "science"} | {"goto": "motion_speed"} | {"panel": "lessons"})
+##   - SubViewport dotor scenes/main/main_island.tscn (B-g oorchlohgui)
+##   - Zuun deed: Gazriin zurag / Hicheeluud / Minii dur  (navigatsi)
+##   - Deed dund: "Daraagiin zorilgo" + chiglel zaasan sum, gazar deer altan gereliin bagana
+##   - InteractionManager: kameriin harj baigaa (1st/mor) esvel hamgiin oir Interactable
+##   - Busad delgets ruu yavaad butsaj irehed omnoh bairlal deeree garna
 
 const WORLD_SCENE := "res://scenes/main/main_island.tscn"
-const LANDSCAPE := Vector2i(1280, 720)
-const PORTRAIT := Vector2i(720, 1280)
 const SPAWNS := {
 	"academy": Vector3(12, 0.3, 0),
 	"science": Vector3(-21, 0.3, -40),
 	"motion": Vector3(-19, 0.3, -50),
 }
+## Gazriin zurag deerh gazruud: [ner, bairlal, radius]
+const PLACES := [
+	["Академи", Vector3(-12, 0, 0), 28.0],
+	["Эхлэх арал", Vector3(60, 0, 0), 10.0],
+	["Шинжлэх ухааны талбай", Vector3(-21, 0, -46.8), 11.0],
+	["Хөдөлгөөн & Хурд", Vector3(0, 0, -62.4), 17.0],
+	["Дулааны төв", Vector3(-48, 0, -52), 13.0],
+	["Цахилгааны лаб", Vector3(-36, 0, -83.1), 13.0],
+	["Геометрийн хэмжээс", Vector3(-93, 0, -98.7), 20.0],
+]
+
+static var last_pos := Vector3.ZERO
+static var last_yaw := 0.0
 
 var main: Node
 var args := {}
@@ -30,17 +40,21 @@ var card: PanelContainer
 var card_box: VBoxContainer
 var current: Interactable = null
 var motion: MotionExperiment
+var circuits: Array = []
+var map: WorldMap
+var objective: Dictionary = {}     # {"id", "title", "pos"}
+var _obj_label: Label
+var _obj_arrow: Control
+var _beacon: Node3D
+var _cross: Control
+var _nav_col: Control
+var _chip: Control
+var _zone := ""
 var _drag_idx := -1
-var _old_win := Vector2i.ZERO
-var _old_scale := Vector2i.ZERO
 
 
 func _ready() -> void:
 	add_to_group("world3d_screen")
-	_set_landscape(true)
-	if main:
-		main.set_top("Академийн арал", "3D · Science District", _back)
-
 	var cont := SubViewportContainer.new()
 	cont.stretch = true
 	cont.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -49,40 +63,56 @@ func _ready() -> void:
 	add_child(cont)
 	vp = SubViewport.new()
 	vp.own_world_3d = true
-	vp.physics_object_picking = false
 	cont.add_child(vp)
 
 	scene = load(WORLD_SCENE).instantiate()
 	vp.add_child(scene)
 	var hud := scene.get_node_or_null("HUD")
 	if hud:
-		hud.visible = false   # B-iin HUD-iin orond A-iin top bar ashiglana
+		hud.visible = false   # B-iin HUD-iin orond A-iin top bar
 	player = scene.get_node("Player")
-	var sp: String = args.get("spawn", "")
-	if SPAWNS.has(sp):
-		player.global_position = SPAWNS[sp]
-		player.spawn_point = SPAWNS[sp]
-		player.cam_pivot.rotation.y = deg_to_rad(20.0)
+	_place_player()
 
 	for st in scene.find_children("Station_*", "", true, false):
 		if st.has_signal("station_used"):
 			st.station_used.connect(open_station)
 	_build_controls()
+	_build_nav()
 	_build_card()
 	_remove_fake_readings()
 	motion = MotionExperiment.attach(scene, self)
-	# optimizer-iig hamgiin svvld: tuurshiltiin ongo, node-uud batch-d orohgui baih
+	circuits = CircuitBench.attach_all(scene, self)
+	_beacon = _make_beacon()
+	scene.add_child(_beacon)
+	update_objective()
+	if args.get("panel", "") == "lessons":
+		open_lessons()
+	elif args.has("goto_title"):
+		toast("Зорилго: " + str(args["goto_title"]), 3.0)
+	# optimizer-iig hamgiin suuld: tuurshiltiin ongo, node-uud batch-d orohgui baih
 	await get_tree().process_frame
 	WorldOptimizer.apply(scene)
 
 
+func _place_player() -> void:
+	var sp: String = args.get("spawn", "")
+	var target := Vector3.ZERO
+	var yaw := 20.0
+	if SPAWNS.has(sp):
+		target = SPAWNS[sp]
+	elif args.has("goto"):
+		for st in scene.find_children("Station_" + str(args["goto"]), "", true, false):
+			target = st.global_position + Vector3(2.5, 0.3, 2.5)
+	elif last_pos != Vector3.ZERO:
+		target = last_pos
+		yaw = last_yaw
+	if target != Vector3.ZERO:
+		player.global_position = target
+		player.cam_pivot.rotation.y = deg_to_rad(yaw)
+
+
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_set_landscape(false)
-
-
-func _back() -> void:
-	main.show_screen("world")
 
 
 ## B-iin labuudiin delgets deerh TOGTMOL (huuramch) utguudiig arilgana - tuurshilt hiigdeegvi bol "—"
@@ -93,29 +123,7 @@ func _remove_fake_readings() -> void:
 			l.text = fixes[l.text]
 
 
-# ---------- hevtee delgets ----------
-
-func _set_landscape(on: bool) -> void:
-	var root := get_tree().root
-	if OS.has_feature("mobile"):
-		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE if on else DisplayServer.SCREEN_PORTRAIT)
-	elif DisplayServer.get_name() != "headless":
-		if on:
-			_old_win = DisplayServer.window_get_size()
-			DisplayServer.window_set_size(LANDSCAPE)
-		elif _old_win != Vector2i.ZERO:
-			DisplayServer.window_set_size(_old_win)
-	# UI-iin hemjee bosoo uyiinhtai ijil haragdah
-	if on:
-		_old_scale = root.content_scale_size
-		root.content_scale_size = LANDSCAPE
-	else:
-		root.content_scale_size = _old_scale if _old_scale != Vector2i.ZERO else PORTRAIT
-	if main and main.has_method("relayout"):
-		main.call_deferred("relayout")
-
-
-# ---------- udirdlaga (A-iin UI stil) ----------
+# ---------- udirdlaga ----------
 
 func _build_controls() -> void:
 	joy = VJoystick.new()
@@ -146,6 +154,7 @@ func _build_controls() -> void:
 	right.add_child(act_btn)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_END
 	right.add_child(row)
 	cam_btn = UI.glass_button("Камер: 3-р", 24)
 	cam_btn.custom_minimum_size = Vector2(150, 96)
@@ -155,17 +164,64 @@ func _build_controls() -> void:
 	jump.custom_minimum_size = Vector2(108, 96)
 	jump.button_down.connect(func(): player.ext_jump = true)
 	row.add_child(jump)
-	player.camera_mode_changed.connect(func(m): cam_btn.text = ["Камер: 3-р", "Камер: мөр", "Камер: 1-р"][m])
+	player.camera_mode_changed.connect(_on_cam_mode)
 
-	var hint := UI.label("WASD · Shift гүйх · Space үсрэх · E үйлдэл · C камер · баруун товч/чирэх = харах", 20, Color(1, 1, 1, 0.9), 700, false)
-	hint.add_theme_color_override("font_outline_color", Color(0.1, 0.15, 0.3))
-	hint.add_theme_constant_override("outline_size", 6)
-	hint.anchor_top = 1.0
-	hint.anchor_bottom = 1.0
-	hint.offset_left = 300
-	hint.offset_top = -44
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hint)
+	# 1st person / mor: tov tseg (yu ruu harj baigaag haruulna)
+	_cross = Control.new()
+	_cross.set_anchors_preset(Control.PRESET_CENTER)
+	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cross.visible = false
+	_cross.draw.connect(func():
+		_cross.draw_circle(Vector2.ZERO, 7, Color(1, 1, 1, 0.9))
+		_cross.draw_arc(Vector2.ZERO, 7, 0, TAU, 20, Color(0.1, 0.2, 0.4), 2.0))
+	add_child(_cross)
+
+
+func _on_cam_mode(m: int) -> void:
+	cam_btn.text = ["Камер: 3-р", "Камер: мөр", "Камер: 1-р"][m]
+	_cross.visible = m != 0
+	# 1st person = tuurshiltiin horim: HUD-iig tsooruulj delgetsiig cholooloh
+	_nav_col.visible = m != 2
+	_chip.visible = m != 2
+
+
+## Zuun deed: navigatsiin 3 tovch + deed dund: zorilgo
+func _build_nav() -> void:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	col.position = Vector2(24, 140)
+	add_child(col)
+	_nav_col = col
+	for it in [["Газрын зураг", "M", open_map], ["Хичээлүүд", "L", open_lessons], ["Миний дүр", "", func(): main.show_screen("avatar")]]:
+		var b := UI.glass_button(it[0] + ("  ·  " + it[1] if it[1] != "" else ""), 24)
+		b.custom_minimum_size = Vector2(250, 72)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(it[2])
+		col.add_child(b)
+
+	var chip := UI.glass(28)
+	chip.anchor_left = 0.5
+	chip.anchor_right = 0.5
+	chip.offset_left = -300
+	chip.offset_right = 300
+	chip.offset_top = 132
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(chip)
+	_chip = chip
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	chip.add_child(h)
+	_obj_arrow = Control.new()
+	_obj_arrow.custom_minimum_size = Vector2(44, 44)
+	_obj_arrow.draw.connect(func():
+		var c := _obj_arrow.size / 2
+		var pts := PackedVector2Array([c + Vector2(0, -18), c + Vector2(13, 14), c + Vector2(0, 7), c + Vector2(-13, 14)])
+		_obj_arrow.draw_colored_polygon(pts, UI.GOLD))
+	_obj_arrow.pivot_offset = Vector2(22, 22)
+	h.add_child(_obj_arrow)
+	_obj_label = UI.label("", 24, Color.WHITE, 800, false)
+	_obj_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(_obj_label)
 
 
 func _build_card() -> void:
@@ -174,7 +230,6 @@ func _build_card() -> void:
 	card.anchor_right = 1.0
 	card.offset_left = -560
 	card.offset_right = -24
-	card.anchor_left = 1.0
 	card.offset_top = 205
 	card.visible = false
 	var sc := ScrollContainer.new()
@@ -191,6 +246,8 @@ func _build_card() -> void:
 func card_clear() -> VBoxContainer:
 	for ch in card_box.get_children():
 		ch.queue_free()
+	if not card.visible:
+		AudioManager.play("open", -12.0)
 	card.visible = true
 	return card_box
 
@@ -198,6 +255,7 @@ func card_clear() -> VBoxContainer:
 func card_close() -> void:
 	card.visible = false
 	player.controls_locked = false
+	AudioManager.play("close", -12.0)
 
 
 func toast(msg: String, sec := 2.6) -> void:
@@ -223,19 +281,168 @@ func open_station(id: String) -> void:
 	b.add_child(close)
 
 
-# ---------- InteractionManager ----------
+## Hicheeluud: fizik / matematik -> A-iin 2D jagsaalt (island_screen)
+func open_lessons() -> void:
+	var b := card_clear()
+	b.add_child(UI.label("Хичээлүүд", 34, UI.INK, 900))
+	for isl in ContentLoader.islands:
+		var sid: String = isl["id"]
+		var done := GameState.done_count(sid)
+		var total := ContentLoader.total_rooms(sid)
+		var btn := UI.ghost("%s   ·   %d / %d өрөө" % [isl.get("title", sid), done, total], 26)
+		btn.custom_minimum_size.y = 84
+		btn.pressed.connect(func(): GameState.last_subject = sid; main.show_screen("island", {"subject": sid}))
+		b.add_child(btn)
+	b.add_child(UI.label("Зарим дасгал энэ арал дээрх лабораторид хийгдэнэ — газрын зураг дээр дугаартай станцаар харагдана.", 22, UI.QUIET, 700))
+	var close := UI.ghost("Хаах", 24)
+	close.pressed.connect(card_close)
+	b.add_child(close)
+
+
+# ---------- zorilgo, gazriin zurag ----------
+
+## Daraagiin hiigeegvi "ready" station -> zorilgo
+func update_objective() -> void:
+	var best := {}
+	var stations := StationInfo.all()
+	var ids := stations.keys()
+	ids.sort_custom(func(a, b): return int(stations[a].get("number", 99)) < int(stations[b].get("number", 99)))
+	for id in ids:
+		var info: Dictionary = stations[id]
+		if info.get("status", "") != "ready" or GameState.done_stations.has(id):
+			continue
+		var nodes := scene.find_children("Station_" + id, "", true, false)
+		if nodes.is_empty():
+			continue
+		best = {"id": id, "title": "Станц %d · %s" % [info["number"], info["title"]], "pos": nodes[0].global_position}
+		break
+	if args.has("goto"):
+		var nodes := scene.find_children("Station_" + str(args["goto"]), "", true, false)
+		if not nodes.is_empty():
+			var info := StationInfo.get_info(args["goto"])
+			best = {"id": args["goto"], "title": "Станц %d · %s" % [info.get("number", 0), info.get("title", "")], "pos": nodes[0].global_position}
+			args["goto_title"] = best["title"]
+		args.erase("goto")
+	set_objective(best)
+
+
+func set_objective(o: Dictionary) -> void:
+	objective = o
+	if _beacon:
+		_beacon.visible = not o.is_empty()
+		if not o.is_empty():
+			_beacon.global_position = o["pos"]
+
+
+func _make_beacon() -> Node3D:
+	# altan gereliin bagana: zorilgo hol baisan ch haragdana (A-iin "altan pin" sanaa)
+	var b := Node3D.new()
+	b.name = "ObjectiveBeacon"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.35
+	cyl.bottom_radius = 0.6
+	cyl.height = 26.0
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(1.0, 0.82, 0.25, 0.28)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.mesh = cyl
+	mi.material_override = m
+	mi.position.y = 13.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.add_child(mi)
+	return b
+
+
+func open_map() -> void:
+	if map == null:
+		map = WorldMap.new()
+		map.screen = self
+		add_child(map)
+	map.open()
+	AudioManager.play("open", -10.0)
+
+
+## Gazriin zurgaas: shuud ochih (fade + teleport)
+func travel_to(pos: Vector3) -> void:
+	AudioManager.play("teleport", -8.0)
+	var fade := ColorRect.new()
+	fade.color = Color(1, 1, 1, 0)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fade)
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.25)
+	tw.tween_callback(func():
+		player.global_position = pos + Vector3(0, 0.5, 0)
+		player.velocity = Vector3.ZERO)
+	tw.tween_property(fade, "color:a", 0.0, 0.35)
+	tw.tween_callback(fade.queue_free)
+
+
+func zone_name(p: Vector3) -> String:
+	var best := "Академийн арал"
+	var bd := 1e9
+	for pl in PLACES:
+		var d := Vector2(p.x - pl[1].x, p.z - pl[1].z).length()
+		if d < pl[2] and d < bd:
+			bd = d
+			best = pl[0]
+	if best == "Академийн арал" and p.z < -30:
+		best = "Science District"
+	return best
+
+
+# ---------- InteractionManager + HUD shinechleh ----------
 
 func _process(_delta: float) -> void:
-	player.ext_move = joy.value if joy else Vector2.ZERO
+	player.ext_move = joy.value if joy and not player.controls_locked else Vector2.ZERO
+	# butsaj irehed end garna (gazar deer baigaa uyiin bairlal)
+	if player.is_on_floor():
+		last_pos = player.global_position + Vector3(0, 0.3, 0)
+		last_yaw = rad_to_deg(player.cam_pivot.rotation.y)
+	_pick_interactable()
+	# bus nutag (top bar)
+	var z := zone_name(player.global_position)
+	if z != _zone:
+		_zone = z
+		if main:
+			main.set_top(z, "EduIsland · 3D", Callable())
+	# zorilgo: zai + chiglel (kameriin hargaltai haritsangui)
+	if objective.is_empty():
+		_obj_label.text = "Бүх бэлэн станцыг дуусгалаа! Хичээлүүдээс үргэлжлүүл."
+		_obj_arrow.visible = false
+	else:
+		var d: Vector3 = objective["pos"] - player.global_position
+		_obj_label.text = "Дараагийн: %s · %d м" % [objective["title"], int(Vector2(d.x, d.z).length())]
+		_obj_arrow.visible = true
+		var cam_fwd: Vector3 = -player.camera.global_transform.basis.z
+		var a := atan2(d.x, d.z) - atan2(cam_fwd.x, cam_fwd.z)
+		_obj_arrow.rotation = -a + PI
+		_obj_arrow.queue_redraw()
+		if Vector2(d.x, d.z).length() < 4.0 and _beacon.visible:
+			_beacon.visible = false
+
+
+func _pick_interactable() -> void:
 	var best: Interactable = null
-	var best_d := 1e9
+	var best_score := 1e9
+	var aim: bool = player.cam_mode != 0
+	var cam: Camera3D = player.camera
+	var fwd := -cam.global_transform.basis.z
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if not n.has_method("can_interact") or not n.can_interact(player):
 			continue
 		var it: Interactable = n
-		var d: float = it.global_position.distance_to(player.global_position) - float(n.get("pick_priority")) * 3.0
-		if d < best_d:
-			best_d = d
+		var score: float = it.global_position.distance_to(player.global_position) - float(n.get("pick_priority")) * 3.0
+		if aim:
+			# 1st person / mor: kameriin harj baigaa yum songogdono (oir baigaa olon yumnaas)
+			var to := (it.global_position - cam.global_position).normalized()
+			score = rad_to_deg(fwd.angle_to(to)) - float(n.get("pick_priority")) * 10.0
+		if score < best_score:
+			best_score = score
 			best = it
 	current = best
 	if best:
@@ -254,6 +461,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if ev.is_action_pressed("interact"):
 		do_interact()
 		get_viewport().set_input_as_handled()
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		if ev.physical_keycode == KEY_M:
+			open_map()
+		elif ev.physical_keycode == KEY_L:
+			open_lessons()
 
 
 ## Delgets chirgeh = kamer ergvvleh (huruu ba hulganii zuun tovch)

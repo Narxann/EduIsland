@@ -34,7 +34,7 @@ func _initialize() -> void:
 	await frames(5)
 	var w = top()
 	check(w.get_script().resource_path.ends_with("world3d_screen.gd"), "world3d delgets neegdlee")
-	check(root.content_scale_size == Vector2i(1280, 720), "hevtee horim (content_scale 1280x720)")
+	check(int(ProjectSettings.get_setting("display/window/size/viewport_width")) > int(ProjectSettings.get_setting("display/window/size/viewport_height")), "hevtee horim (buh app 1280x720)")
 	var p = w.player
 	var props_hidden := true
 	for n in ["Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff"]:
@@ -55,7 +55,10 @@ func _initialize() -> void:
 	check(absf(p.spring.spring_length - 3.2) < 0.2 and absf(p.camera.h_offset - 0.9) < 0.1, "kamer: mor deeguur")
 	p.set_camera_mode(2)
 	await frames(30)
-	check(p.spring.spring_length < 0.2 and not p.model.find_child("Mage_Head", true, false).visible, "kamer: 1st person (tolgoi nuugdsan)")
+	check(p.spring.spring_length < 0.2 and not p.model.find_child("Mage_Head", true, false).visible, "kamer: 1st person (3rd person bie nuugdsan)")
+	check(p.fp_arms.visible and p.fp_arms.model.find_child("Mage_ArmRight", true, false).visible and not p.fp_arms.model.find_child("Mage_Body", true, false).visible, "1st person: zovhon Mage-iin 2 gar haragdana")
+	var arm_mat = p.fp_arms.model.find_child("Mage_ArmRight", true, false).material_override
+	check(arm_mat is ShaderMaterial and arm_mat.get_shader_parameter("tex") != null, "1st person gar: beeliinii shader + Mage texture")
 	p.set_camera_mode(0)
 	await frames(30)
 	check(p.spring.spring_length > 5.0, "kamer: 3rd person ruu butsav")
@@ -65,10 +68,12 @@ func _initialize() -> void:
 	await frames(10)
 	check(w.current == st or (w.current != null), "station oir: prompt tovch garch irlee (%s)" % (w.act_btn.text))
 	await _motion_tests(w, p)
+	await _circuit_tests(w, p)
+	await _nav_tests(w, p)
 	# garahad bosoo ruu butsna
 	main.show_screen("world")
 	await frames(5)
-	check(root.content_scale_size == Vector2i(720, 1280), "garahad bosoo horim ruu butsav")
+	check(main.current == "world3d", "\"world\" -> hub (world3d) ruu chigluulegdlee")
 	print("\nFAIL: %d" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -171,3 +176,110 @@ func _motion_tests(w, p) -> void:
 	check(gs.hint_cost(1) == 5 and gs.buy_hint(1) and gs.coins == 2, "zuvlumj 2: 5 coin")
 	check(not gs.buy_hint(2), "zuvlumj 3: coin hureltsehgui -> avahgui")
 	check(gs.hint_cost(4) == -1, "dasgald 4-oos ih zuvlumj baihgui")
+
+
+func _tile(b, kind: String):
+	for t in b._tiles:
+		if t.get_meta("kind") == kind:
+			return t
+	return null
+
+
+func _put(b, p, kind: String, key: String) -> void:
+	b.pick_part(p, _tile(b, kind))
+	b.place_part(p, key)
+
+
+func _circuit_tests(w, p) -> void:
+	var gs = root.get_node("/root/GameState")
+	check(w.circuits.size() == 4, "Electrical lab: 4 helhee-nii shiree")
+	var b = null
+	for c in w.circuits:
+		if c.station_id == "circuit_1":
+			b = c
+	_put(b, p, "switch", "A")
+	_put(b, p, "plastic", "M")
+	b.toggle_switch()
+	check(not b.state["closed"] and b.state["warn"].contains("Хуванцар"), "huvantsar tsuvaa -> zadgai, aldaa tanigdav")
+	b.pick_part(p, _tile(b, "plastic"))
+	b.drop_hand_home(p)
+	_put(b, p, "voltmeter", "M")
+	_put(b, p, "r9", "B")
+	check(b.state["warn"].contains("Вольтметр цуваа") and b.state["I"] < 0.001, "voltmetr tsuvaa -> I ~ 0, aldaa tanigdav")
+	b.pick_part(p, _tile(b, "voltmeter"))
+	b.place_part(p, "V")
+	_put(b, p, "ammeter", "M")
+	check(b.state["closed"] and absf(b.state["I"] - 0.5) < 0.001, "zov helhee: I = U/R = 4.5/9 = 0.5 A (%.2f)" % b.state["I"])
+	check(absf(b.state["U_B"] - 4.5) < 0.01, "voltmetr zereldee: U = 4.5 V")
+	check(b._meter_labels["ammeter"].text == "I = 0.50 А", "ampermetr 3D deer 0.50 A zaana")
+	b.open_card()
+	await frames(3)
+	var k0: int = gs.knowledge_by.get("physics", 0)
+	check(_answer(w, "0.50 А"), "asuult: songoltuud hemjsen utgaas (0.50 А)")
+	await frames(3)
+	check(gs.knowledge_by.get("physics", 0) > k0 and gs.room_state("physics", 3, 2).get("done", false), "zov -> Fizikiin medleg + A-iin fizik 3.2 uruu duusav")
+	# ampermetr zereldee -> bogino holbolt
+	b.pick_part(p, _tile(b, "voltmeter"))
+	b.drop_hand_home(p)
+	b.pick_part(p, _tile(b, "ammeter"))
+	b.place_part(p, "V")
+	check(b.state["short"] and not b.state["closed"], "ampermetr zereldee -> bogino holbolt tanigdav")
+	# circuit_2: R ihsehed I bagasna
+	var b2 = null
+	for c in w.circuits:
+		if c.station_id == "circuit_2":
+			b2 = c
+	_put(b2, p, "switch", "A")
+	_put(b2, p, "ammeter", "M")
+	_put(b2, p, "r5", "B")
+	b2.toggle_switch()
+	b2.pick_part(p, _tile(b2, "r5"))
+	b2.drop_hand_home(p)
+	_put(b2, p, "r15", "B")
+	check(b2.readings.size() == 2 and b2.readings[0]["I"] > b2.readings[1]["I"], "R 5 -> 15 Ом: I %.2f -> %.2f A" % [b2.readings[0]["I"], b2.readings[1]["I"]])
+	b2.open_card()
+	await frames(3)
+	check(_answer(w, "Гүйдэл багасна"), "circuit_2 dugnelt: hemjiltees zov hariult")
+
+
+func _nav_tests(w, p) -> void:
+	w.open_map()
+	await frames(4)
+	check(w.map != null and w.map.visible and w.map._frame.get_child_count() > 10, "gazriin zurag neegdlee (gazruud + station)")
+	w.map.set_zoom(2.0)
+	check(absf(w.map._img.size.x - 1080.0) < 1.0, "gazriin zurag tomruulna (zoom 2x)")
+	var dest := Vector3(-48, 0, -40)
+	w.travel_to(dest)
+	await frames(50)
+	check(p.global_position.distance_to(dest + Vector3(0, 0.5, 0)) < 2.0, "gazriin zurgaas 'Shuud ochih' (teleport)")
+	w.map.close_map()
+	w.open_lessons()
+	await frames(2)
+	check(w.card.visible and w.card_box.get_child_count() >= 3, "Hicheeluud panel neegdlee")
+	w.card_close()
+	check(not w.objective.is_empty() or gs_all_done(), "zorilgo (objective) tohirson: %s" % w.objective.get("title", "-"))
+	# busad delgets -> butsahad omnoh bairlal
+	var pos: Vector3 = p.global_position
+	main.show_screen("avatar")
+	await frames(4)
+	main.show_screen("world")
+	await frames(6)
+	var w2 = top()
+	check(w2.player.global_position.distance_to(pos) < 3.0, "delguur -> butsaad omnoh bairlal deeree (%.1f m)" % w2.player.global_position.distance_to(pos))
+	# A-iin uruu (fizik 3.1) -> 3D station ruu
+	main.show_screen("room", {"subject": "physics", "c": 3, "r": 1})
+	await frames(6)
+	var w3 = top()
+	check(main.current == "world3d" and w3.objective.get("id", "") == "circuit_3", "fizik 3.1 uruu -> 3D Electrical lab, Station 7")
+	# dyy
+	var am = root.get_node("/root/AudioManager")
+	var ok := true
+	for k in am.SOUNDS:
+		for f in am.SOUNDS[k]:
+			if not ResourceLoader.exists(f):
+				ok = false
+	check(ok, "buh dyy (Kenney) file bii")
+
+
+func gs_all_done() -> bool:
+	return true

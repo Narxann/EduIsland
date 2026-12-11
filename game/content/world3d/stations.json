@@ -1,36 +1,134 @@
 {
-  "_tailbar": "3D ertontsiin turshiltiin station-uud. number = delgets deer haragdah dugaar. status: ready = buten ajillana, planned = daraagiin shat.",
-  "stations": {
-    "motion_speed": {
-      "number": 1, "area": "Motion & Speed Park", "subject": "physics", "status": "ready",
-      "title": "Дундаж хурд",
-      "objective": "Налуугаар өнхөрсөн бөмбөгний дундаж хурдыг хэмжиж ол: v = s / t",
-      "steps": [
-        "Сагснаас бөмбөг ав (E).",
-        "Аль нэг налуугийн шатаар өгсөж, оройд нь бөмбөгөө тавь.",
-        "Замын хажуудах барианы хаалгаар зайг сонго: 4, 8 эсвэл 12 м.",
-        "Бөмбөгөө суллаад, хаалганы мэдрэгч хугацааг хэмжихийг ажигла.",
-        "Хүснэгтээс s ба t-г аваад дундаж хурдыг тооцоол."
-      ]
-    },
-    "motion_compare": {
-      "number": 2, "area": "Motion & Speed Park", "subject": "physics", "status": "ready",
-      "title": "Налуугийн харьцуулалт",
-      "objective": "Ижил зайд өөр өөр налуугийн хурдыг харьцуулж, налуу хурдад хэрхэн нөлөөлдгийг ол.",
-      "steps": [
-        "Ижил зай (жишээ нь 12 м) сонго.",
-        "Дор хаяж 2 өөр налуу дээр бөмбөг өнхрүүл.",
-        "Хүснэгтэн дэх хурдуудыг харьцуул.",
-        "Дүгнэлтийн асуултад хариул."
-      ]
-    },
-    "thermal_heating": {"number": 3, "area": "Thermal Science Center", "subject": "physics", "status": "planned", "title": "Халаах туршилт", "objective": "Усыг халааж, хугацаанаас хамаарах температурын өөрчлөлтийг ажигла.", "steps": ["Дараагийн шатанд нэмэгдэнэ."]},
-    "thermal_cooling": {"number": 4, "area": "Thermal Science Center", "subject": "physics", "status": "planned", "title": "Хөргөх туршилт", "objective": "Халуун ус хэрхэн хөрдгийг ажигла.", "steps": ["Дараагийн шатанд нэмэгдэнэ."]},
-    "circuit_1": {"number": 5, "area": "Electrical Lab", "subject": "physics", "status": "planned", "title": "Хэлхээний ширээ 1", "objective": "Хэлхээ угсарч, I = U / R-ийг шалга.", "steps": ["Дараагийн шатанд нэмэгдэнэ."]},
-    "circuit_2": {"number": 6, "area": "Electrical Lab", "subject": "physics", "status": "planned", "title": "Хэлхээний ширээ 2", "objective": "Эсэргүүцэл өөрчлөхөд гүйдэл хэрхэн өөрчлөгдөх вэ?", "steps": ["Дараагийн шатанд нэмэгдэнэ."]},
-    "circuit_3": {"number": 7, "area": "Electrical Lab", "subject": "physics", "status": "planned", "title": "Хэлхээний ширээ 3", "objective": "Вольтметр, амперметрийг зөв холбох.", "steps": ["Дараагийн шатанд нэмэгдэнэ."]},
-    "circuit_4": {"number": 8, "area": "Electrical Lab", "subject": "physics", "status": "planned", "title": "Хэлхээний ширээ 4", "objective": "Унтраалга ба чийдэн.", "steps": ["Дараагийн шатанд нэмэгдэнэ."]},
-    "geo_cube": {"number": 9, "area": "Geometry Dimension", "subject": "math", "status": "planned", "title": "Кубын хэмжээ", "objective": "Ирмэг өөрчлөгдөхөд талбай, эзлэхүүн хэрхэн өөрчлөгдөх вэ?", "steps": ["Дараагийн шатанд нэмэгдэнэ."]},
-    "geo_cone": {"number": 10, "area": "Geometry Dimension", "subject": "math", "status": "planned", "title": "Цилиндр ба конус", "objective": "Ижил r, h-тай цилиндр ба конусын эзлэхүүнийг харьцуул.", "steps": ["Дараагийн шатанд нэмэгдэнэ."]}
+ "_tailbar": "3D ertontsiin turshiltiin station-uud. number = delgets deer haragdah dugaar. status: ready = buten ajillana, planned = daraagiin shat.",
+ "stations": {
+  "motion_speed": {
+   "number": 1,
+   "area": "Motion & Speed Park",
+   "subject": "physics",
+   "status": "ready",
+   "title": "Дундаж хурд",
+   "objective": "Налуугаар өнхөрсөн бөмбөгний дундаж хурдыг хэмжиж ол: v = s / t",
+   "steps": [
+    "Сагснаас бөмбөг ав (E).",
+    "Аль нэг налуугийн шатаар өгсөж, оройд нь бөмбөгөө тавь.",
+    "Замын хажуудах барианы хаалгаар зайг сонго: 4, 8 эсвэл 12 м.",
+    "Бөмбөгөө суллаад, хаалганы мэдрэгч хугацааг хэмжихийг ажигла.",
+    "Хүснэгтээс s ба t-г аваад дундаж хурдыг тооцоол."
+   ]
+  },
+  "motion_compare": {
+   "number": 2,
+   "area": "Motion & Speed Park",
+   "subject": "physics",
+   "status": "ready",
+   "title": "Налуугийн харьцуулалт",
+   "objective": "Ижил зайд өөр өөр налуугийн хурдыг харьцуулж, налуу хурдад хэрхэн нөлөөлдгийг ол.",
+   "steps": [
+    "Ижил зай (жишээ нь 12 м) сонго.",
+    "Дор хаяж 2 өөр налуу дээр бөмбөг өнхрүүл.",
+    "Хүснэгтэн дэх хурдуудыг харьцуул.",
+    "Дүгнэлтийн асуултад хариул."
+   ]
+  },
+  "thermal_heating": {
+   "number": 3,
+   "area": "Thermal Science Center",
+   "subject": "physics",
+   "status": "planned",
+   "title": "Халаах туршилт",
+   "objective": "Усыг халааж, хугацаанаас хамаарах температурын өөрчлөлтийг ажигла.",
+   "steps": [
+    "Дараагийн шатанд нэмэгдэнэ."
+   ]
+  },
+  "thermal_cooling": {
+   "number": 4,
+   "area": "Thermal Science Center",
+   "subject": "physics",
+   "status": "planned",
+   "title": "Хөргөх туршилт",
+   "objective": "Халуун ус хэрхэн хөрдгийг ажигла.",
+   "steps": [
+    "Дараагийн шатанд нэмэгдэнэ."
+   ]
+  },
+  "circuit_1": {
+   "number": 5,
+   "area": "Electrical Lab",
+   "subject": "physics",
+   "status": "ready",
+   "title": "Гүйдлийн хүч",
+   "objective": "Хэлхээ угсарч, амперметрээр гүйдлийг хэмж: I = U / R",
+   "steps": [
+    "Ширээн дээрх эд ангиас унтраалгыг аваад A үүрэнд тавь.",
+    "Амперметрийг M үүрэнд (цуваа) тавь.",
+    "9 Ом-ын резисторыг B үүрэнд тавь. Хуванцар саваа гүйдэл дамжуулах уу? Туршаад үз.",
+    "Унтраалгыг асаагаад амперметрийн заалтыг ажигла."
+   ]
+  },
+  "circuit_2": {
+   "number": 6,
+   "area": "Electrical Lab",
+   "subject": "physics",
+   "status": "ready",
+   "title": "Эсэргүүцэл ба гүйдэл",
+   "objective": "Өөр өөр резистортой үед гүйдэл хэрхэн өөрчлөгдөхийг хэмж.",
+   "steps": [
+    "Унтраалга (A), амперметр (M)-ийг тавь.",
+    "B үүрэнд 5 Ом-ыг тавиад унтраалгыг асаа → заалтыг тэмдэглэ.",
+    "Резисторыг 9 эсвэл 15 Ом-оор солиод дахин хэмж.",
+    "Дүгнэлтийн асуултад хариул."
+   ]
+  },
+  "circuit_3": {
+   "number": 7,
+   "area": "Electrical Lab",
+   "subject": "physics",
+   "status": "ready",
+   "title": "Хэмжүүрийг зөв холбох",
+   "objective": "Амперметр, вольтметрээр Rx-ийн эсэргүүцлийг ол: R = U / I",
+   "steps": [
+    "Унтраалга (A), амперметр (M), Rx (B)-г цуваа холбо.",
+    "Вольтметрийг Rx-тэй ЗЭРЭГЦЭЭ (V үүр) холбо.",
+    "Амперметрийг V үүрэнд тавьбал юу болохыг ажигла.",
+    "Унтраалгыг асаагаад U, I-г уншаад Rx-ийг ол."
+   ]
+  },
+  "circuit_4": {
+   "number": 8,
+   "area": "Electrical Lab",
+   "subject": "physics",
+   "status": "ready",
+   "title": "Унтраалга ба чийдэн",
+   "objective": "Унтраалга хэлхээнд ямар үүрэгтэйг ажигла.",
+   "steps": [
+    "Унтраалга, амперметр, чийдэнг цуваа холбо.",
+    "Унтраалгыг асаагаад чийдэнг ажигла.",
+    "Унтраалгыг унтраагаад амперметр, чийдэнг ажигла.",
+    "Асуултад хариул."
+   ]
+  },
+  "geo_cube": {
+   "number": 9,
+   "area": "Geometry Dimension",
+   "subject": "math",
+   "status": "planned",
+   "title": "Кубын хэмжээ",
+   "objective": "Ирмэг өөрчлөгдөхөд талбай, эзлэхүүн хэрхэн өөрчлөгдөх вэ?",
+   "steps": [
+    "Дараагийн шатанд нэмэгдэнэ."
+   ]
+  },
+  "geo_cone": {
+   "number": 10,
+   "area": "Geometry Dimension",
+   "subject": "math",
+   "status": "planned",
+   "title": "Цилиндр ба конус",
+   "objective": "Ижил r, h-тай цилиндр ба конусын эзлэхүүнийг харьцуул.",
+   "steps": [
+    "Дараагийн шатанд нэмэгдэнэ."
+   ]
   }
+ }
 }

@@ -42,6 +42,7 @@ var _cam_tween: Tween
 # yum barih
 var carried: Node3D = null
 var _hand: Node3D = null
+var fp_arms: FPArms = null      # 1st person beeliitei gar
 
 # action animation (PickUp, Interact) toglogdoj baih uyd hodlohgvi
 var _action_lock := 0.0
@@ -64,6 +65,10 @@ func _ready() -> void:
 				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_hide_props()
 	_hand = _make_hand_slot()
+	fp_arms = FPArms.new()
+	fp_arms.name = "FPArms"
+	fp_arms.visible = false
+	camera.add_child(fp_arms)
 	_tp_length = spring.spring_length
 	play_anim("Idle")
 
@@ -146,12 +151,21 @@ func set_camera_mode(m: int) -> void:
 	_cam_tween.tween_property(spring, "spring_length", length, 0.35)
 	_cam_tween.tween_property(cam_pivot, "position", off, 0.35)
 	_cam_tween.tween_property(camera, "h_offset", 0.9 if m == CamMode.SHOULDER else 0.0, 0.35)
-	# 1st person: tolgoi, malgai kameriig haahgui bolgoh
-	for n in ["Mage_Head", "Mage_Hat"]:
-		var p := model.find_child(n, true, false)
-		if p:
-			p.visible = m != CamMode.FIRST
+	# 1st person: 3rd person-iin bie nuugdaj, beeliitei gar haragdana
+	var fp := m == CamMode.FIRST
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with("Mage_"):
+			mi.visible = not fp
+	fp_arms.visible = fp
+	if carried:
+		carried.reparent(hand_slot(), false)
+		carried.position = Vector3.ZERO
 	camera_mode_changed.emit(m)
+
+
+## Odoogiin barih gar (1st person bol beeliitei gar)
+func hand_slot() -> Node3D:
+	return fp_arms.hand_slot if cam_mode == CamMode.FIRST and fp_arms and fp_arms.hand_slot else _hand
 
 
 # ---------- yum barih ----------
@@ -162,9 +176,10 @@ func carry(obj: Node3D) -> void:
 	carried = obj
 	if obj is RigidBody3D:
 		obj.freeze = true
-	obj.reparent(_hand, false)
+	obj.reparent(hand_slot(), false)
 	obj.position = Vector3.ZERO
 	play_action("PickUp", 0.7)
+	AudioManager.play("pickup")
 
 
 ## Barij baigaa yumaa delhiin tseg deer tavina (butsaana)
@@ -177,11 +192,14 @@ func drop_to(parent: Node, global_pos: Vector3) -> Node3D:
 	obj.global_position = global_pos
 	obj.rotation = Vector3.ZERO
 	play_action("Interact", 0.6)
+	AudioManager.play("place")
 	return obj
 
 
 ## Neg udaagiin uildel (PickUp, Interact, Use_Item, Cheer) - duustal hodlohgui
 func play_action(n: String, lock_sec := 0.6) -> void:
+	if cam_mode == CamMode.FIRST and fp_arms:
+		fp_arms.reach()
 	if anim == null or not anim.has_animation(n):
 		return
 	current_anim = n

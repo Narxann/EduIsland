@@ -16,6 +16,11 @@ const SCREENS := {
 }
 # 3D delgets deed bariin ard hurtel durgene (v2: HUD 3D deer davhtsana)
 const FULL_BLEED := ["world", "island3d", "lab", "world3d"]
+## Navigatsi (2026-12-11): BUH 3D = B-iin ertonts (world3d). A-iin 3D delgetsuud (delhii zurag,
+## aral, lab) urgalaas hasagdsan: tednii ruu ochih buh duudlaga hub (world3d) ruu ochno.
+## Test-d huuchin delgetsiig neeh bol args-d "legacy": true.
+const ROUTES := {"world": "world3d", "island3d": "world3d", "lab": "world3d"}
+const COLUMN_W := 760   # 2D delgets (profile, dasgal, delguur) hevtee delgets deer tovd ene orgontei
 const TOP_H := 128
 const TEACHER_WEB_URL := "https://eduisland-teacher.vercel.app"   # deploy hiisnii daraa solino
 
@@ -49,7 +54,7 @@ func _ready() -> void:
 	GameState.changed.connect(_refresh)
 	SyncManager.status_changed.connect(func(_p, _o): _refresh())
 	_refresh()
-	show_screen("world" if GameState.has_profile() else "profile")
+	show_screen("world3d" if GameState.has_profile() else "profile")
 
 
 # ---------- deed bar ----------
@@ -199,9 +204,22 @@ func toast(msg: String, sec := 2.6) -> void:
 
 func show_screen(name: String, args := {}) -> void:
 	_menu.visible = false
+	if ROUTES.has(name) and not args.get("legacy", false):
+		# huuchin 3D delgets -> hub. Hicheeliin jagsaalt neegdeh (subject bol)
+		var a2 := {"panel": "lessons"} if name != "world" and args.has("subject") else {}
+		if args.has("subject"):
+			a2["subject"] = args["subject"]
+		name = ROUTES[name]
+		args = a2
 	for c in _content.get_children():
 		c.queue_free()
 	var scr: Script
+	if name == "room" and not args.get("legacy", false):
+		# 3D lab-d (B) hiigdeh uruu bol 3D yertontsiin station ruu (A-iin 3D shiree ashiglahgui)
+		var sid := str(ContentLoader.get_room(args.get("subject", ""), args.get("c", 1), args.get("r", 1)).get("world3d_station", ""))
+		if sid != "":
+			show_screen("world3d", {"goto": sid})
+			return
 	if name == "room":
 		# uruu: JSON-ii "game" talbaraar togloomoo songono (baihgui bol quiz)
 		scr = MiniGames.script_for(ContentLoader.get_room(args.get("subject", ""), args.get("c", 1), args.get("r", 1)))
@@ -214,6 +232,11 @@ func show_screen(name: String, args := {}) -> void:
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if not FULL_BLEED.has(name):
 		s.offset_top = TOP_H
+		# hevtee delgets: 2D delgetsiig dund ni COLUMN_W orgontei bagana bolgono
+		var w := get_viewport_rect().size.x
+		if w > COLUMN_W + 80:
+			s.offset_left = (w - COLUMN_W) / 2
+			s.offset_right = -(w - COLUMN_W) / 2
 	s.set("main", self)
 	s.set("args", args)
 	current = name

@@ -40,3 +40,8 @@
 
 ### Screenshot
 `docs/world3d/screenshots/`: `w3_academy.png`, `w3_science.png`, `m1_ramps.png`, `m2_carry.png`, `m3_result_card.png`.
+
+## Shat 2 (2026-12-11)
+- `tests/world3d_test.gd`: 46 OK / 0 FAIL (motion, circuit 4 stants, nav, map, objective, audio faile).
+- `tests/smoke_test.gd`: 0 FAIL (A-iin room-uud `legacy` horimoor).
+- Screenshot: `screenshots/u1..u8` (xvfb, 1280x720, Compatibility). Bodit Android utas deer turshaagvi.

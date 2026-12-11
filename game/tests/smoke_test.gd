@@ -57,7 +57,7 @@ func _initialize() -> void:
 	print("-- main ok")
 
 	# ---------- 3D lab: fizik hodolgoon ----------
-	var lab = await open("room", {"subject": "physics", "c": 1, "r": 1})
+	var lab = await open("room", {"subject": "physics", "c": 1, "r": 1, "legacy": true})
 	check(lab.get_script().resource_path.ends_with("lab3d.gd"), "lab3d togloom neegdlee")
 	check(lab.objs.size() == 5, "5 bagaj shiree deer")
 	lab.tap("thermo")
@@ -75,7 +75,7 @@ func _initialize() -> void:
 	check(sy.pending() >= 4, "alham bur oroldlogo bolj queue-d orson")
 
 	# ---------- 3D lab: matematik jin ----------
-	lab = await open("room", {"subject": "math", "c": 1, "r": 1})
+	lab = await open("room", {"subject": "math", "c": 1, "r": 1, "legacy": true})
 	lab.tap("balance")
 	check(lab.si == 1, "jin: tegshitgel bichigdlee")
 	lab.tap("wR5")
@@ -87,7 +87,7 @@ func _initialize() -> void:
 	check(lab.si == 2 and lab.objs["wR3"].get_meta("gone", false), "3 hos jin avagdlaa (hamt avagdsan)")
 
 	# ---------- 3D lab: matematik harits ----------
-	lab = await open("room", {"subject": "math", "c": 2, "r": 1})
+	lab = await open("room", {"subject": "math", "c": 2, "r": 1, "legacy": true})
 	for i in 3:
 		lab.tap("juice")
 	for i in 3:
@@ -103,12 +103,12 @@ func _initialize() -> void:
 
 	# ---------- busad lab-uud achaalagdah ----------
 	for p in [["physics", 2], ["physics", 3], ["math", 3]]:
-		lab = await open("room", {"subject": p[0], "c": p[1], "r": 1})
+		lab = await open("room", {"subject": p[0], "c": p[1], "r": 1, "legacy": true})
 		check(lab.objs.size() >= 3 and lab.steps.size() >= 2, "%s %d.1 lab achaalagdlaa" % p)
 	print("-- lab ok")
 
 	# ---------- nalu havtgai: jinhene fizik ----------
-	lab = await open("room", {"subject": "physics", "c": 1, "r": 3})
+	lab = await open("room", {"subject": "physics", "c": 1, "r": 3, "legacy": true})
 	check(lab.get_script().resource_path.ends_with("physics_ramp.gd"), "fizik 1.3 = nalu havtgai (RigidBody)")
 	for a in [10, 30]:
 		lab._slider.value = a
@@ -125,14 +125,14 @@ func _initialize() -> void:
 
 	# ---------- quiz ----------
 	gs.complete_room("physics", 1, 1, 3)
-	var qz = await open("room", {"subject": "physics", "c": 1, "r": 2})
+	var qz = await open("room", {"subject": "physics", "c": 1, "r": 2, "legacy": true})
 	check(qz.get_script().resource_path.ends_with("quiz.gd"), "fizik 1.2 = quiz")
 
 	# ---------- 3D aral: joystick ----------
 	gs.complete_room("physics", 1, 2, 3)
-	var wm = await open("world")
+	var wm = await open("world", {"legacy": true})
 	check(wm != null, "delhii zurag neegdlee")
-	var iw = await open("island3d", {"subject": "physics"})
+	var iw = await open("island3d", {"subject": "physics", "legacy": true})
 	check(iw._centers.size() == 3 and iw._bridges.size() == 2, "aral: 3 buleg-aral, 2 guur")
 	check(iw.joystick_mode and iw.joy != null, "joystick bii")
 	var c0: Vector3 = iw._centers[0]
@@ -154,8 +154,9 @@ func _initialize() -> void:
 	iw._act_cb.call()
 	await process_frame
 	await process_frame
-	check(main.current == "lab", "'Лаб руу орох' -> laboratori")
-	var lw = top()
+	# 2026-12-11: A-iin 3D lab urgalaas hasagdsan -> navigatsi hub (world3d) ruu ochno
+	check(main.current == "world3d", "'Лаб руу орох' -> hub (world3d), A-iin 3D lab hasagdsan")
+	var lw = await open("lab", {"subject": "physics", "c": 1, "legacy": true})
 	lw.player.position = lw._spos[0] + Vector3(0, 0, 1.3)
 	lw._update_action()
 	check(lw._act_text == "Дасгал эхлэх", "shireenii umnu 'Дасгал эхлэх'")

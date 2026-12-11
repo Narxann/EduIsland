@@ -84,3 +84,8 @@ Restaurant-ийн объектуудыг лабын багаж гэж танил
 | Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | zip бүтнээр | `game/assets/audio/kenney_impact/` |
 | Kenney Nature Kit (дараагийн шат) | https://kenney.nl/assets/nature-kit | `Models/GLB format/` | `game/assets/kenney/nature_kit/` |
 | Vinish Science Lab (CC BY 4.0, заавал биш) | линк хүлээж байна | glTF/GLB + зохиогчийн нэр | `game/assets/lab/vinish/` |
+
+## Shat 2 nemelt
+- `game/assets/audio/kenney_interface/`, `kenney_impact/` — Kenney Interface Sounds, Impact Sounds, CC0 (License.txt dotor). Hereglegch upload hiisen.
+- Lab-iin ed angi (switch, r5/r9/r15/rx, bulb, plastic, ammeter, voltmeter, battery): odoogoor tembdegt tile. Mint/Vinish model-iig `game/assets/lab/models/<kind>.glb` ner-eer tavibal kod oorchlohgvi solino. Tvvhii faile + license screenshot: `game/assets/lab/mint/`, `game/assets/lab/vinish/`.
+- A-iin 3D asset world3d-d ashiglagdaagvi.

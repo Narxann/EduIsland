@@ -309,6 +309,7 @@ func release_ball() -> void:
 	ball.sleeping = false
 	ball.linear_velocity = Vector3.ZERO
 	ball_state = S.ROLLING
+	AudioManager.play("ball", -6.0)
 	_t0 = -1.0
 	_roll_t = 0.0
 	_still_t = 0.0
@@ -337,6 +338,7 @@ func _physics_process(delta: float) -> void:
 	var xf: float = X_BOTTOM + finish_s[ball_lane]
 	if _t0 >= 0.0 and _prev_x < xf and x >= xf:
 		var t1: float = _phys_t - delta + delta * (xf - _prev_x) / maxf(x - _prev_x, 0.0001)
+		AudioManager.play("beep", -4.0)
 		_record(t1 - _t0)
 	_prev_x = x
 	if ball.linear_velocity.length() < 0.05:
@@ -394,6 +396,11 @@ func open_card(id: String) -> void:
 			"v = %d м ÷ %.2f с ≈ %.2f м/с" % [int(r["s"]), r["t"], v], func(_res):
 				results[pending]["v"] = v
 				pending = -1
+				# A-iin content: fizik 1.1 "Bombogniii hurd" = ene tuurshilt
+				GameState.complete_room("physics", 1, 1, 3 if session.wrong == 0 else 2)
+				GameState.mark_station_done("motion_speed")
+				AudioManager.play("success")
+				screen.update_objective()
 				_update_scoreboard()
 		)
 	elif id == "motion_compare":
@@ -462,7 +469,10 @@ func _compare(b: VBoxContainer) -> void:
 		opts.append("%s налуу (%.0f°)" % [LANES[l]["name"], _angle(LANES[l]["h"])])
 	var hints := ["Хүснэгтийн v баганыг хар.", "%d м зайд хэмжсэн мөрүүдийг л харьцуул." % use_s, "Хамгийн их v аль налуу дээр байна?", "Өндөр налуу → бөмбөг илүү их хурд авна."]
 	session.ask(b, "physics-w3d-motion-compare", "%d м зайд аль налуу дээр дундаж хурд хамгийн их байсан бэ?" % use_s, opts, lanes.find(fastest), hints,
-		"Налуу өндөр байх тусам бөмбөг доош ирэхдээ илүү их хурд авдаг (боломжит энерги → кинетик энерги).", func(_r): pass)
+		"Налуу өндөр байх тусам бөмбөг доош ирэхдээ илүү их хурд авдаг (боломжит энерги → кинетик энерги).", func(_r):
+			GameState.mark_station_done("motion_compare")
+			AudioManager.play("success")
+			screen.update_objective())
 
 
 # ---------- tuslah ----------

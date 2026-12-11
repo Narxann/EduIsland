@@ -56,3 +56,13 @@
 - Суух (`Sit_Chair_*` animation бэлэн), interior-ийн хаалга.
 - Thermal, Electrical, Geometry-ийн туршилтын логик (Станц 3–10 нь "дараагийн шатанд" гэж шударгаар бичигдсэн).
 - Академийн 4 өрөө, газрын зураг дээрх байршил, портал, найзаас тусламж хүсэх, дуу (Kenney audio хүлээж байна).
+
+## Shat 2 (2026-12-11): UI/navigation, 1-r etgeedin gar, Tsahilgaan lab
+
+- **Navigation B-iin 3D ertonts deer tovlorson.** `world`, `island3d`, `lab` route -> `world3d` (`args.legacy` bol huuchin delgets). A-iin 3D map, aral, lab rooms urсгалаас гарсан. A-iin save/coin/sync/content logic hevеэрээ.
+- Hub: zuun talын nav (Gazriin zurag·M, Hicheeluud·L, Minii dvr), "Daraagiin: Stants N · ... · X m" chip + altan beacon, bvsiin neriig top bar-d haruulna, bairshlaa sanana.
+- `WorldMap`: deerees harsan ortho zurag (scene-iin World3D-g ashiglana), gazar/stantsiin marker, togloggchiin sum, zoom, "Zam zaah"/"Shuud ochih", busad aral "udahgvi".
+- 1-r etgeed: `FPArms` — Mage.glb-iin 2 dahi instance-aas zovhon gar, arisnii ongo -> beelii (`glove.gdshader`, linear ongoor tohiruulsan), upperarm + lowerarm bone pose. FP-d nav, chip nuugdana.
+- `CircuitBench`: Stants 5–8, A-iin physics_circuit (room 3.1–3.3) logic-iig 3D-d. Ohm-iin huuli, plastic -> zadgai, voltmetr tsuvaa -> I≈0, ampermetr zeregtsee -> bogino holboo. Asuult, hint (GameState dvrem), bagshaas asuuh.
+- `AudioManager`: Kenney Interface/Impact (CC0) duu, bvh tovchind click.
+- Lab-iin ed angi odoohondoo **tembdegt tile**; `res://assets/lab/models/<kind>.glb` bairluulbal avtomataar solino.

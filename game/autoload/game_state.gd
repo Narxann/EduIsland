@@ -42,6 +42,8 @@ var knowledge_by := {"physics": 0, "math": 0}      # hicheel bureer tusdaa medle
 var coins_today := 0
 var coins_day := ""
 var last_subject := "physics"
+# 3D ertontsiin yavts: dussan station-uud (station_id)
+var done_stations: Array = []
 # progress["physics"]["1.2"] = {"done": true, "stars": 3}   (buleg.uruu)
 var progress := {}
 # suuld duussan uruu: aral deer butsaj irehed "sergeh" animation togloh (hadgalahgui)
@@ -242,6 +244,13 @@ func _give_coins(want: int) -> int:
 	return c
 
 
+func mark_station_done(id: String) -> void:
+	if not done_stations.has(id):
+		done_stations.append(id)
+		SaveManager.save_progress()
+		changed.emit()
+
+
 ## n = ene dasgald ali hediin avsan zuvlumjiin too. -1 = dahiad avah bolomjgui.
 func hint_cost(n: int) -> int:
 	if n >= HINT_MAX:
@@ -263,6 +272,7 @@ func buy_hint(n: int) -> bool:
 func to_dict() -> Dictionary:
 	return {
 		"knowledge_by": knowledge_by,
+		"done_stations": done_stations,
 		"coins": coins, "knowledge": knowledge, "coins_today": coins_today,
 		"coins_day": coins_day, "progress": progress, "last_subject": last_subject,
 	}
@@ -272,6 +282,7 @@ func from_dict(d: Dictionary) -> void:
 	coins = int(d.get("coins", 0))
 	knowledge = int(d.get("knowledge", 0))
 	knowledge_by = d.get("knowledge_by", {"physics": 0, "math": 0})
+	done_stations = d.get("done_stations", [])
 	coins_today = int(d.get("coins_today", 0))
 	coins_day = str(d.get("coins_day", ""))
 	progress = d.get("progress", {})
