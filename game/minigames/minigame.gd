@@ -25,6 +25,7 @@ var r := 1
 var data := {}          # uruunii JSON buten
 var wrong := 0          # odoogiin alham deer hed aldsan
 var hints_used := 0
+var room_hints := 0     # ene dasgald (uruund) avsan zuvlumj, deed tal GameState.HINT_MAX
 var room_wrong := 0
 var room_knowledge := 0
 var help_sent := false
@@ -145,7 +146,7 @@ func step_done(explanation := "") -> Dictionary:
 	var sec := Time.get_ticks_msec() / 1000.0 - _step_start
 	var q := {"qid": step_qid(), "difficulty": step_difficulty()}
 	SyncManager.log_attempt(q, subject, c, r, data.get("textbook_section", ""), wrong, hints_used, sec)
-	var res := GameState.add_question_result(wrong == 0, hints_used > 0)
+	var res := GameState.add_question_result(wrong == 0, hints_used > 0, subject)
 	room_knowledge += res["knowledge"]
 	steps_done += 1
 	feedback.visible = true
@@ -290,9 +291,22 @@ func _on_hint() -> void:
 	if hints.is_empty():
 		main.toast("Энэ алхамд зөвлөмж алга. Багшаасаа асуугаарай.")
 		return
-	var i: int = min(hints_used, hints.size() - 1)
-	hints_used = min(hints_used + 1, hints.size())
-	main.toast(str(hints[i]), 4.5)
+	if hints_used >= hints.size():
+		main.toast("Энэ алхамын зөвлөмж дууссан. Багшаасаа асуугаарай.")
+		return
+	# shine durem: dasgald 4 hurtel, 1-r unegui, daraagiinh coin-oor
+	var cost := GameState.hint_cost(room_hints)
+	if cost < 0:
+		main.toast("Энэ дасгалд 4 зөвлөмж ашигласан. Одоо өөрөө бодоод үз, эсвэл багшаасаа асуу.", 3.5)
+		return
+	if not GameState.buy_hint(room_hints):
+		main.toast("Зөвлөмж %d coin. Coin хүрэлцэхгүй байна — багшаасаа асуугаарай." % cost, 3.5)
+		return
+	room_hints += 1
+	var i: int = hints_used
+	hints_used += 1
+	var tag := "Үнэгүй зөвлөмж" if cost == 0 else "Зөвлөмж (−%d coin)" % cost
+	main.toast("%s: %s" % [tag, str(hints[i])], 4.5)
 	_update_hint_glow()
 
 

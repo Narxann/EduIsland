@@ -78,7 +78,7 @@ func _build_world() -> void:
 	var subj: String = GameState.last_subject
 	var info := ContentLoader.get_island(subj)
 	build_sheet("Үргэлжлүүлэх", "%s · %d / %d өрөө" % [info.get("title", subj), GameState.done_count(subj), ContentLoader.total_rooms(subj)],
-		"Орох", func(): main.show_screen("island3d", {"subject": subj}), [["Миний дүр", func(): main.show_screen("avatar")]])
+		"Орох", func(): main.show_screen("island3d", {"subject": subj}), [["Миний дүр", func(): main.show_screen("avatar")], ["3D Академи", func(): main.show_screen("world3d", {"spawn": "academy"})]])
 
 
 func _tick(delta: float) -> void:

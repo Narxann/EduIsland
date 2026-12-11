@@ -12,9 +12,10 @@ const SCREENS := {
 	"island3d": preload("res://world/island_world.gd"),
 	"lab": preload("res://world/lab_world.gd"),
 	"avatar": preload("res://scenes/avatar_screen.gd"),
+	"world3d": preload("res://world3d/world3d_screen.gd"),   # hevtee 3D ertonts (Akademi + Science District)
 }
 # 3D delgets deed bariin ard hurtel durgene (v2: HUD 3D deer davhtsana)
-const FULL_BLEED := ["world", "island3d", "lab"]
+const FULL_BLEED := ["world", "island3d", "lab", "world3d"]
 const TOP_H := 128
 const TEACHER_WEB_URL := "https://eduisland-teacher.vercel.app"   # deploy hiisnii daraa solino
 
@@ -159,6 +160,11 @@ func _build_menu() -> void:
 		v.add_child(b)
 	v.add_child(UI.label("Багшийн хэсэг тусдаа вэб дээр нээгдэнэ.", 24, UI.QUIET, 700))
 	add_child(_menu)
+
+
+## Delgets ergehed (hevtee <-> bosoo) menu-iin bairshliig shinechilne
+func relayout() -> void:
+	_menu.position = Vector2(get_viewport_rect().size.x - 444, 124)
 
 
 # ---------- toast ----------

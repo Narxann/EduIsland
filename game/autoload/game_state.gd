@@ -9,6 +9,10 @@ signal changed
 const DAILY_COIN_LIMIT := 200   # udurt avah coin-ii deed hyazgaar (eruul gamification)
 const COIN_PER_QUESTION := 5
 const COIN_PER_ROOM := 10
+## Zuvlumjiin durem (2026-12-11, bagiin shiidver): neg dasgald 4 hurtel zuvlumj,
+## 1-r ni unegui, 2-4 ni coin (Game Points)-oor. Hyazgaargui zuvlumj hvvhdiig boduulahgui bolgodog.
+const HINT_MAX := 4
+const HINT_COSTS := [0, 5, 10, 15]
 const AVATAR_COLORS := ["#2f6fde", "#c2378a", "#2c8a4f", "#e07a1f", "#7b52c7", "#0f8b8d"]
 const SKINS := ["#f1c9a5", "#e0a77a", "#c98d62", "#a86f48"]
 const HAIR_COLORS := ["#1f1a17", "#3a2418", "#6b4226", "#c9a24a", "#9aa0a6"]
@@ -33,7 +37,8 @@ var current_id := ""
 
 # --- odoogiin profile-iin ugugdul ---
 var coins := 0
-var knowledge := 0
+var knowledge := 0                                  # niit (huuchin talbar, bagshiin vebd)
+var knowledge_by := {"physics": 0, "math": 0}      # hicheel bureer tusdaa medleg
 var coins_today := 0
 var coins_day := ""
 var last_subject := "physics"
@@ -214,11 +219,13 @@ func complete_room(subject: String, c: int, r: int, stars: int) -> int:
 
 
 ## Asuultad zuv hariulsan uyed. Medlegiin onoo: hurdaar bish, zuv hariult + hed oroldson-oor
-func add_question_result(first_try: bool, used_hint: bool) -> Dictionary:
+func add_question_result(first_try: bool, used_hint: bool, subject := "") -> Dictionary:
 	var k := 10 if first_try else 5
 	if used_hint:
 		k = 3
 	knowledge += k
+	if subject != "":
+		knowledge_by[subject] = int(knowledge_by.get(subject, 0)) + k
 	var c := _give_coins(COIN_PER_QUESTION)
 	changed.emit()
 	return {"knowledge": k, "coins": c}
@@ -235,8 +242,27 @@ func _give_coins(want: int) -> int:
 	return c
 
 
+## n = ene dasgald ali hediin avsan zuvlumjiin too. -1 = dahiad avah bolomjgui.
+func hint_cost(n: int) -> int:
+	if n >= HINT_MAX:
+		return -1
+	return HINT_COSTS[n]
+
+
+## Zuvlumj avah: coin hureltsvel hasaad true. (1-r zuvlumj unegui)
+func buy_hint(n: int) -> bool:
+	var cost := hint_cost(n)
+	if cost < 0 or coins < cost:
+		return false
+	coins -= cost
+	changed.emit()
+	SaveManager.save_progress()
+	return true
+
+
 func to_dict() -> Dictionary:
 	return {
+		"knowledge_by": knowledge_by,
 		"coins": coins, "knowledge": knowledge, "coins_today": coins_today,
 		"coins_day": coins_day, "progress": progress, "last_subject": last_subject,
 	}
@@ -245,6 +271,7 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> void:
 	coins = int(d.get("coins", 0))
 	knowledge = int(d.get("knowledge", 0))
+	knowledge_by = d.get("knowledge_by", {"physics": 0, "math": 0})
 	coins_today = int(d.get("coins_today", 0))
 	coins_day = str(d.get("coins_day", ""))
 	progress = d.get("progress", {})

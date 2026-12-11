@@ -243,6 +243,12 @@ func waterfall_mesh(width: float, height: float, outward: float) -> ArrayMesh:
 
 # ---------- undsen build ----------
 func _init():
+	# HOLDOOSON (2026-12-11): scene-uud odoo undsen eh. Ene builder scene-iig DARJ bichne.
+	# Zaaval ajilluulah bol: godot --headless --path . -s <ene file> -- --force
+	if not OS.get_cmdline_user_args().has("--force"):
+		print("Builder holdooson. Editor-oor hiisen oorchlolt ustahaas sergiilj ajilluulsangui. --force nem.")
+		quit()
+		return
 	rng.seed = 20261210
 	world = Node3D.new()
 	world.name = "MainIsland"

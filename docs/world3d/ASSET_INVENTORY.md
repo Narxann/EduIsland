@@ -64,3 +64,23 @@ Restaurant-ийн объектуудыг лабын багаж гэж танил
 ## Script-ээр хийсэн туслах объектууд (asset биш)
 
 Шилэн бөмбөгөр, шилэн гүүр, голограм дэлгэц, гэрэлтэх хүрээ, температурын багана, станцын цагираг, налуу дээрх хэмжилтийн зураас, бөмбөг гэсэн 8 зүйлийг Godot-ийн primitive mesh-ээр энгийнээр хийсэн. Geometry Dimension дахь куб, бөмбөрцөг, цилиндр, конус, пирамид, 2D дүрсүүд нь хичээлийн агуулга учраас зориуд математикийн цэвэр дүрсээр үлдээсэн.
+
+---
+
+## 2026-12-11 шинэчлэл: A төсөлтэй нэгтгэсний дараах байдал
+
+| Asset | Эх сурвалж | Лиценз | Attribution | Хаана ашигласан |
+|---|---|---|---|---|
+| Дээрх KayKit, Kenney бүх багц (B) | дээр жагсаасан | CC0 | Заавал биш | 3D ертөнц (`game/assets/...`, замууд өөрчлөгдөөгүй) |
+| KayKit City/Hex/Space (A, `game/assets/kit`) | github.com/KayKit-Game-Assets | CC0 | Заавал биш | A-ийн 2D/3D дэлгэцүүд |
+| Sketchfab-ийн 8 загвар (A, `game/assets/sketchfab`) | `assets/sketchfab/CREDITS.md` | **CC BY 4.0** | **Заавал** (CREDITS.md-д бий) | A-ийн лаб, дүр |
+| Nunito фонт | Google Fonts | OFL | — | Бүх UI |
+| Motion Park-ийн бөмбөг, photogate, хашлага | Godot primitive (кодоор хийсэн туслах объект) | — | — | `world3d/motion/motion_experiment.gd` |
+
+### Хүсэлт (татаж чадахгүй байгаа, танаас хүлээж байна)
+| Asset | Албан ёсны хуудас | Аль файл | Хаана хийх |
+|---|---|---|---|
+| Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | zip бүтнээр (`Audio/*.ogg`) | `game/assets/audio/kenney_interface/` |
+| Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | zip бүтнээр | `game/assets/audio/kenney_impact/` |
+| Kenney Nature Kit (дараагийн шат) | https://kenney.nl/assets/nature-kit | `Models/GLB format/` | `game/assets/kenney/nature_kit/` |
+| Vinish Science Lab (CC BY 4.0, заавал биш) | линк хүлээж байна | glTF/GLB + зохиогчийн нэр | `game/assets/lab/vinish/` |

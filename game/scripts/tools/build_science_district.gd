@@ -252,6 +252,12 @@ func ring_mesh(radius: float, width: float) -> TorusMesh:
 
 # =====================================================================
 func _init():
+	# HOLDOOSON (2026-12-11): scene-uud odoo undsen eh. Ene builder scene-iig DARJ bichne.
+	# Zaaval ajilluulah bol: godot --headless --path . -s <ene file> -- --force
+	if not OS.get_cmdline_user_args().has("--force"):
+		print("Builder holdooson. Editor-oor hiisen oorchlolt ustahaas sergiilj ajilluulsangui. --force nem.")
+		quit()
+		return
 	rng.seed = 424242
 	P_PLAZA = hexpos(1, -9)
 	P_MOTION = hexpos(6, -12)
