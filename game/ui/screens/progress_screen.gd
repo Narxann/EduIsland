@@ -67,6 +67,20 @@ func _subject_card(s: String) -> Control:
 		ch.add_child(b)
 		ch.add_child(UIB.label("%d/%d" % [n, t], "Caption"))
 		v.add_child(ch)
+	v.add_child(UIB.spacer())
+	# daraagiin alham: yag yu hiihiig haruulna (hooson zai bish)
+	var nx := GameState.next_room(s)
+	if nx.is_empty():
+		v.add_child(UIB.chip("lucide/check", "Бүх нээлттэй даалгавар дууссан", S.EMERALD, "Chip", "Caption"))
+	else:
+		var rm := ContentLoader.get_room(s, nx["c"], nx["r"])
+		var nb := UIB.button("Үргэлжлүүлэх: %d.%d %s" % [nx["c"], nx["r"], rm.get("title", "")], "Primary", "lucide/chevron-right")
+		nb.name = "Continue_" + s
+		nb.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		nb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		nb.clip_text = true
+		nb.pressed.connect(func(): main.show_screen("journal", {"subject": s}))
+		v.add_child(nb)
 	return p
 
 

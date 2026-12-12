@@ -32,6 +32,7 @@ var _side_box: VBoxContainer
 var _foot: VBoxContainer   # tovchnuud dood tald togtmol (scroll-d orohgvi)
 var sel_island := "science"
 var sel_station := ""
+var _placed: Array = []
 
 
 func _ready() -> void:
@@ -159,6 +160,7 @@ func _place_markers() -> void:
 		return
 	for c in _markers.get_children():
 		c.queue_free()
+	_placed.clear()
 	var close_in := iso.zoom < STATION_ZOOM
 	for isl in ISLANDS:
 		if close_in and isl[0] == "science":
@@ -215,6 +217,26 @@ func _add_marker(text: String, ic: String, pos: Vector3, state: String, cb: Call
 	var ms := b.get_combined_minimum_size()
 	b.size = ms
 	b.position = sp - Vector2(ms.x / 2, ms.y + 6)
+	# davhtsal: omno tavisan markertai davhtsval deesh n tvlhene (oir stantsuud 5-8)
+	var r := Rect2(b.position, ms).grow(3)
+	var moved := true
+	var guard := 0
+	while moved and guard < 8:
+		moved = false
+		guard += 1
+		for other in _placed:
+			if r.intersects(other):
+				r.position.y = other.position.y - r.size.y
+				moved = true
+	b.position = r.position + Vector2(3, 3)
+	_placed.append(r)
+	if b.position.y + ms.y + 6 < sp.y - 4:
+		# tvlhegdsen bol tseg hvrtel nimgen shugam
+		var ln := Line2D.new()
+		ln.points = PackedVector2Array([sp, Vector2(sp.x, b.position.y + ms.y)])
+		ln.width = 1.5
+		ln.default_color = Color(S.IVORY, 0.5)
+		_markers.add_child(ln)
 	# doorh tseg
 	var dot := Control.new()
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -130,11 +130,22 @@ func _top_bar() -> Control:
 	_back.add_child(bi)
 	_back.pressed.connect(func(): if _back_cb.is_valid(): _back_cb.call())
 	h.add_child(_back)
+	# garchig: glass pill dotor (gereltei 3D tenger deer ch unshigdana)
+	var tp := UIB.panel("GlassThin")
+	var tsb := (tp.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	tsb.content_margin_top = 4
+	tsb.content_margin_bottom = 6
+	tsb.content_margin_left = 12
+	tsb.content_margin_right = 18
+	tp.add_theme_stylebox_override("panel", tsb)
+	tp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var th := UIB.hbox(10)
+	tp.add_child(th)
+	h.add_child(tp)
 	_logo = UIB.icon("gi/sparkles", 28, UIStyle.GOLD)
 	_logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(_logo)
+	th.add_child(_logo)
 	var tv := UIB.vbox(-4)
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_t1 = UIB.label("", "H2")
 	_t1.clip_text = true
 	_t1.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -143,12 +154,14 @@ func _top_bar() -> Control:
 	_t2 = UIB.label("", "Caption")
 	_t2.clip_text = true
 	_t2.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# pill dotor: tekstiin orgonoor osne (clip baival 0 orgontei bolj alga boldog)
 	for l in [_t1, _t2]:
-		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
-		l.add_theme_constant_override("shadow_offset_y", 1)
+		l.clip_text = false
+		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	tv.add_child(_t1)
 	tv.add_child(_t2)
-	h.add_child(tv)
+	th.add_child(tv)
+	h.add_child(UIB.spacer())
 	status = StatusBar.new()
 	status.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	status.profile_pressed.connect(func(): show_screen("profile"))

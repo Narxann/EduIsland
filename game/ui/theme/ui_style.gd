@@ -8,7 +8,9 @@ extends RefCounted
 # ---------- Ongo: 1 vndsen, 1 hoyordogch, 1 accent + 3 tuslah ----------
 const NAVY := Color("#172B3A")      # VNDSEN: glass panel, fon
 const TEAL := Color("#245B62")      # HOYORDOGCH: songoson, idevhtei gadarguu
-const EMERALD := Color("#4C9B91")   # Vildel (primary button), Fizik medlege
+const EMERALD := Color("#4C9B91")   # Fizik medlege, amjilt (icon, accent)
+## Primary tovchnii fon: emerald-iin baraan shat -> ivory tekst WCAG AA (4.9:1). Emerald deer 2.6:1 baisan.
+const ACTION := Color("#276B62")
 const GOLD := Color("#D5B66B")      # ACCENT: coin, idevhtei gerel, chuhal tovch (bag ashiglana)
 const IVORY := Color("#E9E4D8")     # Tekst (baraan deer), journal tsaas
 const VIOLET := Color("#796C9C")    # Matematik medlege, nuuts / tvgjeetei bvs
@@ -18,7 +20,7 @@ const NAVY_DEEP := Color("#0E1C27")
 const PANEL := Color("#2A4E5C")
 const PANEL_DEEP := Color("#1F3E4B")
 const INK := Color("#1C2A33")       # journal tsaasan deerh tekst
-const IVORY_DIM := Color(0.914, 0.894, 0.847, 0.66)
+const IVORY_DIM := Color(0.914, 0.894, 0.847, 0.82)   # 0.66 bol 4.1:1 -> 0.82 = 5.2:1
 const LINE := Color(0.914, 0.894, 0.847, 0.2)   # glass-iin nimgen hvree
 const DANGER := Color("#C8685A")    # aldaa (zoolon, shiitgel bish)
 
@@ -119,7 +121,7 @@ static func build_theme() -> Theme:
 	for v in [["H1", "head", 700, F_H1, IVORY], ["H2", "ui", 700, 24, IVORY], ["Display", "head", 700, F_DISPLAY, IVORY],
 			["Title", "ui", 700, F_TITLE, IVORY], ["Body", "ui", 400, F_BODY, IVORY], ["Caption", "ui", 600, F_SMALL, IVORY_DIM],
 			["Overline", "ui", 700, F_OVER, GOLD], ["InkH2", "head", 700, F_H2, INK], ["InkBody", "ui", 400, F_BODY, INK],
-			["InkCaption", "ui", 600, F_SMALL, Color(INK, 0.65)], ["InkOverline", "ui", 700, F_OVER, Color("#8A6A22")], ["Number", "ui", 700, F_TITLE, IVORY]]:
+			["InkCaption", "ui", 600, F_SMALL, Color(INK, 0.78)], ["InkOverline", "ui", 700, F_OVER, Color("#8A6A22")], ["Number", "ui", 700, F_TITLE, IVORY]]:
 		t.set_type_variation(v[0], "Label")
 		t.set_font("font", v[0], font(v[1], v[2]))
 		t.set_font_size("font_size", v[0], v[3])
@@ -137,8 +139,8 @@ static func build_theme() -> Theme:
 	(t.get_stylebox("panel", "ChipGold") as StyleBoxFlat).content_margin_right = 14
 	# Button: Primary (emerald), Ghost, Gold (hudaldan avah), Rail (icon rail)
 	var kinds := {
-		"Button": [EMERALD, Color(IVORY, 0.0), IVORY],
-		"Primary": [EMERALD, Color(IVORY, 0.0), IVORY],
+		"Button": [ACTION, Color(IVORY, 0.0), IVORY],
+		"Primary": [ACTION, Color(IVORY, 0.0), IVORY],
 		"Ghost": [Color(PANEL, 0.7), Color(IVORY, 0.26), IVORY],
 		"Gold": [GOLD, Color(GOLD, 0.0), NAVY],
 		"InkGhost": [Color(INK, 0.06), Color(INK, 0.2), INK],

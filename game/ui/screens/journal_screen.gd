@@ -173,6 +173,17 @@ func _build_right() -> void:
 	var st := GameState.room_state(subject, c, r)
 	_right.add_child(UIB.label("ДААЛГАВАР %d.%d · %s" % [c, r, str(chd.get("name", "")).to_upper()], "InkOverline"))
 	_right.add_child(UIB.label(rm.get("title", ""), "InkH2"))
+	# tolov + torol: huuhed yu hvleej baigaag shuud medne
+	var meta := UIB.hbox(8)
+	var kind := "3D станц" if rm.has("world3d_station") else ("Лабораторийн дасгал" if str(rm.get("game", "")) != "" else "Асуулт хариулт")
+	meta.add_child(_tag("gi/compass" if rm.has("world3d_station") else "gi/quill-ink", kind))
+	if st["done"]:
+		meta.add_child(_tag("lucide/check", "Дууссан · %d од" % int(st.get("stars", 0))))
+	elif not unlocked:
+		meta.add_child(_tag("lucide/lock", "Өмнөхөө дуусга"))
+	else:
+		meta.add_child(_tag("gi/quill-ink", "Одоо хийх"))
+	_right.add_child(meta)
 	var sec := str(rm.get("textbook_section", ""))
 	if sec != "" and not sec.begins_with("TODO"):
 		_right.add_child(UIB.label(sec, "InkCaption", true))
@@ -226,6 +237,18 @@ func _build_right() -> void:
 		main.show_screen("room", {"subject": subject, "c": c, "r": r}))
 	bs.add_child(start)
 	_right.add_child(bs)
+
+
+func _tag(ic: String, text: String) -> Control:
+	var k := PanelContainer.new()
+	k.add_theme_stylebox_override("panel", S.flat(Color(S.INK, 0.06), S.R_PILL, Color(S.INK, 0.18), 1, 4))
+	(k.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = 10
+	(k.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = 12
+	var kh := UIB.hbox(6)
+	kh.add_child(UIB.icon(ic, 16, Color(S.INK, 0.7)))
+	kh.add_child(UIB.label(text, "InkCaption"))
+	k.add_child(kh)
+	return k
 
 
 func _reward(ic: String, text: String, col: Color) -> Control:

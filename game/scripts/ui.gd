@@ -9,7 +9,7 @@ const SKY_MID := Color("#21475a")
 const SKY_BOT := Color("#2d5d68")
 const INK := UIStyle.INK               # tsaasan deerh tekst
 const QUIET := Color("#5b6a73")
-const BLUE := UIStyle.EMERALD          # vndsen vildel
+const BLUE := UIStyle.ACTION           # vndsen vildel (AA contrast)
 const BLUE2 := UIStyle.TEAL
 const GOLD := UIStyle.GOLD
 const GOLD_BG := Color("#f1e6c6")
@@ -22,7 +22,7 @@ const GLASS := Color(UIStyle.PANEL, 0.82)
 const GLASS_LINE := UIStyle.LINE
 const ON_GLASS_SUB := UIStyle.IVORY_DIM
 const MIN_TOUCH := 72
-const SIZE_K := 0.68   # huuchin (2x) font hemjeeg shine (1x) hemjee ruu
+const SIZE_K := 0.76   # 0.68 bol kartiin tekst 16px - huuhded jijig bsan   # huuchin (2x) font hemjeeg shine (1x) hemjee ruu
 
 static var _fonts := {}
 
@@ -34,7 +34,7 @@ static func font(weight := 800) -> Font:
 
 
 static func sz(size: int) -> int:
-	return maxi(13, int(round(size * SIZE_K)))
+	return maxi(15, int(round(size * SIZE_K)))
 
 
 static func make_theme() -> Theme:

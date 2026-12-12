@@ -36,6 +36,7 @@ func _initialize() -> void:
 	root.get_node("/root/SaveManager").reset_all()
 	var gs = root.get_node("/root/GameState")
 	gs.add_profile("Тэмүүлэн", "8А-1234")
+	gs.avatar()["tour_done"] = true
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

@@ -21,6 +21,13 @@ func _initialize() -> void:
 	root.add_child(main)
 	await frames(8)
 	check(main.current == "world3d" and main.rail.visible, "hub: rail haragdana")
+	var tour = main.find_child("CoachTour", false, false)
+	check(tour != null, "anhnii udaa: 4 alhamt zaavar garna")
+	if tour:
+		for k in 4:
+			tour.next()
+			await frames(2)
+		check(gs.avatar().get("tour_done", false) and main.find_child("CoachTour", false, false) == null, "zaavar duusahad dahin garahgvi")
 	check(main.theme != null and main.theme.resource_path.ends_with("eduisland_theme.tres"), "custom Godot Theme (eduisland_theme.tres)")
 	# tooltip
 	var rb: Button = main.rail.buttons["journal"]

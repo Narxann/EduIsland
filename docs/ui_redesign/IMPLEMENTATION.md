@@ -33,3 +33,14 @@ Logic not changed: SaveManager, ContentLoader, SyncManager, hint cost, teacher h
 - Five rooms (maths 1.1, 2.1, 3.1, physics 2.1, 2.2) still use the restyled lab3d mini-game. Building B-world stations for them is a separate phase (thermal/geometry).
 - Not yet tested on a real Android phone (FPS, touch).
 - On the map, stations 5–8 sit close together (show more clearly when zoomed in).
+
+## Design review fixes (2026-12-12, edu-app-reviewer + UI/UX)
+- **Contrast (WCAG AA):** primary button ivory-on-emerald was 2.6:1 → background `ACTION #276B62` (4.9:1). Caption text 4.1:1 → 5.2:1. Text on paper 4.3:1 → 6:1.
+- **Text size:** card/quiz text 16px → 18px (`UI.SIZE_K` 0.76, minimum 15).
+- **Hub title:** "EduIsland · zone" moved into a glass pill (readable over bright sky).
+- **Map:** overlapping station markers (5–8) are now pushed apart, with a thin line to their point. Sidebar buttons are pinned at the bottom, content scrolls.
+- **Offline / sync:** the bell shows the number of waiting actions; its tooltip says "Офлайн · N үйлдэл хадгалагдсан".
+- **My Progress:** each subject has a "Үргэлжлүүлэх: <next task>" button (no empty space, clear next step).
+- **Journal:** each task shows its type (3D station / lab exercise / quiz) and status (Done · stars / Do now / Finish the previous one).
+- **Onboarding:** on first visit, a 4-step guide (objective → left menu → movement → open station), with skip; shown once.
+- Tests: smoke 0 FAIL · world3d 0 FAIL · ui_v2 22/22 · inventory 14/14.

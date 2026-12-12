@@ -12,6 +12,8 @@ var _gp: Label
 var _ph: Label
 var _ma: Label
 var _dot: Control
+var _dot_label: Label
+var _bell: Button
 
 
 func _ready() -> void:
@@ -37,12 +39,19 @@ func _ready() -> void:
 	var bell := _icon_button("lucide/bell", "Мэдэгдэл · синк")
 	bell.pressed.connect(func(): bell_pressed.emit())
 	h.add_child(bell)
-	_dot = ColorRect.new()
-	(_dot as ColorRect).color = S.GOLD
-	_dot.size = Vector2(8, 8)
-	_dot.position = Vector2(28, 8)
+	# sink hvleej bui vildliin too (offline-iig ilt haruulah)
+	_dot = PanelContainer.new()
+	_dot.add_theme_stylebox_override("panel", S.flat(S.GOLD, S.R_PILL, Color(0, 0, 0, 0), 0, 1))
+	(_dot.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = 5
+	(_dot.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = 5
+	_dot_label = UIB.label("", "Caption")
+	_dot_label.add_theme_color_override("font_color", S.NAVY)
+	_dot_label.add_theme_font_size_override("font_size", 12)
+	_dot.add_child(_dot_label)
+	_dot.position = Vector2(26, 2)
 	_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bell.add_child(_dot)
+	_bell = bell
 	var av := Button.new()
 	av.custom_minimum_size = Vector2(48, 48)
 	av.tooltip_text = "Профайл"
@@ -88,4 +97,7 @@ func refresh() -> void:
 	_gp.text = str(GameState.coins)
 	_ph.text = str(int(GameState.knowledge_by.get("physics", 0)))
 	_ma.text = str(int(GameState.knowledge_by.get("math", 0)))
-	_dot.visible = SyncManager.pending() > 0
+	var n := SyncManager.pending()
+	_dot.visible = n > 0
+	_dot_label.text = str(mini(n, 99))
+	_bell.tooltip_text = ("Офлайн · %d үйлдэл хадгалагдсан, интернэт орвол илгээнэ" % n) if n > 0 else "Бүгд синк хийгдсэн"

@@ -17,6 +17,7 @@ func _initialize() -> void:
 	root.get_node("/root/SaveManager").reset_all()
 	var gs = root.get_node("/root/GameState")
 	gs.add_profile("Тэмүүлэн", "8А-1234")
+	gs.avatar()["tour_done"] = true
 	gs.coins = 340
 	gs.knowledge = 12
 	gs.knowledge_by = {"physics": 9, "math": 3}

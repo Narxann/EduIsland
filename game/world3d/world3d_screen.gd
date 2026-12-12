@@ -98,6 +98,23 @@ func _ready() -> void:
 	# optimizer-iig hamgiin suuld: tuurshiltiin ongo, node-uud batch-d orohgui baih
 	await get_tree().process_frame
 	WorldOptimizer.apply(scene)
+	if CoachTour.should_show() and main and not args.get("open_map", false):
+		_start_tour()
+
+
+## Anhnii udaagiin zaavar: zorilgo -> zuun tses -> vildliin tovch
+func _start_tour() -> void:
+	var t := CoachTour.new()
+	t.name = "CoachTour"
+	t.steps = [
+		[_chip, "Дараагийн эрэл", "Дээд талд хаашаа явахыг харуулна. Алтан сум ба гэрлийн багана замыг заана."],
+		[main.rail, "Зүүн цэс", "Газрын зураг, Даалгаврын тэмдэглэл, Дүр, Цүнх энд байна. Дарж үзээрэй."],
+		[joy, "Хөдлөх", "Зүүн доод дугуйг чирж явна. Дэлгэцийг чирвэл камер эргэнэ."],
+		[null, "Станц нээх", "Станцад ойртоход баруун доод талд «Станц нээх» товч гарна (E). Амжилт!"],
+	]
+	main.add_child(t)
+	# delgets soligdohod zaavar ch hamt alga bolno (daraa dahin garna, tour_done=false bol)
+	tree_exiting.connect(func(): if is_instance_valid(t): t.queue_free())
 
 
 func _place_player() -> void:
