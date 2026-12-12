@@ -14,9 +14,12 @@ const IVORY := Color("#E9E4D8")     # Tekst (baraan deer), journal tsaas
 const VIOLET := Color("#796C9C")    # Matematik medlege, nuuts / tvgjeetei bvs
 
 const NAVY_DEEP := Color("#0E1C27")
+## Tsesnii (panel) ongo: navy-aas arai tsaivar, tengis-tsenher tolgoi (hereglegch: "heterhii baraan")
+const PANEL := Color("#2A4E5C")
+const PANEL_DEEP := Color("#1F3E4B")
 const INK := Color("#1C2A33")       # journal tsaasan deerh tekst
 const IVORY_DIM := Color(0.914, 0.894, 0.847, 0.66)
-const LINE := Color(0.914, 0.894, 0.847, 0.14)   # glass-iin nimgen hvree
+const LINE := Color(0.914, 0.894, 0.847, 0.2)   # glass-iin nimgen hvree
 const DANGER := Color("#C8685A")    # aldaa (zoolon, shiitgel bish)
 
 # Zereglel (inventory)
@@ -60,7 +63,7 @@ static func font(kind := "ui", weight := 600) -> Font:
 ## Glass: hagas tunglag navy + nimgen tsaivar hvree + zoolon suuder (blur shader-gvi)
 static func glass(alpha := 0.78, radius := R, border := LINE, shadow := 14) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(NAVY, alpha)
+	sb.bg_color = Color(PANEL, alpha)
 	sb.set_corner_radius_all(radius)
 	sb.border_color = border
 	sb.set_border_width_all(1)
@@ -124,8 +127,8 @@ static func build_theme() -> Theme:
 	# Panel-uud
 	t.set_stylebox("panel", "PanelContainer", glass())
 	for v in [["Glass", glass()], ["GlassThin", glass(0.62, R, LINE, 8)], ["Journal", paper()],
-			["Slot", flat(Color(NAVY_DEEP, 0.7), R_S, LINE, 1, 8)], ["Chip", flat(Color(IVORY, 0.08), R_PILL, LINE, 1, 6)],
-			["ChipGold", flat(Color(GOLD, 0.16), R_PILL, Color(GOLD, 0.55), 1, 6)], ["Tooltip", flat(Color(NAVY_DEEP, 0.94), R_S, Color(GOLD, 0.45), 1, 10)]]:
+			["Slot", flat(Color(PANEL_DEEP, 0.75), R_S, LINE, 1, 8)], ["Chip", flat(Color(IVORY, 0.08), R_PILL, LINE, 1, 6)],
+			["ChipGold", flat(Color(GOLD, 0.16), R_PILL, Color(GOLD, 0.55), 1, 6)], ["Tooltip", flat(Color(PANEL_DEEP, 0.95), R_S, Color(GOLD, 0.5), 1, 10)]]:
 		t.set_type_variation(v[0], "PanelContainer")
 		t.set_stylebox("panel", v[0], v[1])
 	(t.get_stylebox("panel", "Chip") as StyleBoxFlat).content_margin_left = 12
@@ -136,7 +139,7 @@ static func build_theme() -> Theme:
 	var kinds := {
 		"Button": [EMERALD, Color(IVORY, 0.0), IVORY],
 		"Primary": [EMERALD, Color(IVORY, 0.0), IVORY],
-		"Ghost": [Color(NAVY, 0.62), Color(IVORY, 0.2), IVORY],
+		"Ghost": [Color(PANEL, 0.7), Color(IVORY, 0.26), IVORY],
 		"Gold": [GOLD, Color(GOLD, 0.0), NAVY],
 		"InkGhost": [Color(INK, 0.06), Color(INK, 0.2), INK],
 	}
@@ -162,10 +165,10 @@ static func build_theme() -> Theme:
 	t.set_type_variation("Rail", "Button")
 	t.set_stylebox("normal", "Rail", flat(Color(0, 0, 0, 0), R_S, Color(0, 0, 0, 0), 0, 0))
 	t.set_stylebox("hover", "Rail", flat(Color(IVORY, 0.08), R_S, Color(0, 0, 0, 0), 0, 0))
-	t.set_stylebox("pressed", "Rail", flat(Color(TEAL, 0.9), R_S, Color(GOLD, 0.7), 1, 0))
+	t.set_stylebox("pressed", "Rail", flat(Color("#2f6a72"), R_S, Color(GOLD, 0.7), 1, 0))
 	t.set_stylebox("focus", "Rail", StyleBoxEmpty.new())
 	t.set_type_variation("RailActive", "Button")
-	var act := flat(Color(TEAL, 0.85), R_S, Color(GOLD, 0.75), 1, 0)
+	var act := flat(Color("#2f6a72", 0.95), R_S, Color(GOLD, 0.8), 1, 0)
 	act.shadow_color = Color(GOLD, 0.35)
 	act.shadow_size = 10
 	for s in ["normal", "hover", "pressed"]:
@@ -177,6 +180,8 @@ static func build_theme() -> Theme:
 	t.set_stylebox("hover", "Tab", _btn(Color(IVORY, 0.06), Color(0, 0, 0, 0), 0))
 	t.set_stylebox("pressed", "Tab", _btn(Color(IVORY, 0.1), Color(0, 0, 0, 0), 0))
 	t.set_stylebox("focus", "Tab", StyleBoxEmpty.new())
+	t.set_stylebox("disabled", "Tab", _btn(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0))
+	t.set_color("font_disabled_color", "Tab", Color(IVORY, 0.4))
 	t.set_color("font_color", "Tab", IVORY_DIM)
 	t.set_color("font_hover_color", "Tab", IVORY)
 	t.set_font("font", "Tab", font("ui", 700))
@@ -202,10 +207,19 @@ static func build_theme() -> Theme:
 	t.set_font_size("font_size", "ProgressBar", 1)
 	t.set_color("font_color", "ProgressBar", Color(0, 0, 0, 0))
 	# Tooltip
-	t.set_stylebox("panel", "TooltipPanel", flat(Color(NAVY_DEEP, 0.94), R_S, Color(GOLD, 0.45), 1, 10))
+	t.set_stylebox("panel", "TooltipPanel", flat(Color(PANEL_DEEP, 0.95), R_S, Color(GOLD, 0.5), 1, 10))
 	t.set_color("font_color", "TooltipLabel", IVORY)
 	t.set_font("font", "TooltipLabel", font("ui", 600))
 	t.set_font_size("font_size", "TooltipLabel", F_SMALL)
+	# LineEdit (nerer oruulah g.m.) - tsaasan deer
+	var le := flat(Color("#F3EFE6"), R_S, Color("#d6c9a6"), 1, 12)
+	t.set_stylebox("normal", "LineEdit", le)
+	var lf := flat(Color("#F3EFE6"), R_S, GOLD, 2, 12)
+	t.set_stylebox("focus", "LineEdit", lf)
+	t.set_color("font_color", "LineEdit", INK)
+	t.set_color("font_placeholder_color", "LineEdit", Color(INK, 0.45))
+	t.set_font_size("font_size", "LineEdit", F_TITLE)
+	t.set_color("caret_color", "LineEdit", INK)
 	# ScrollBar nimgen
 	t.set_stylebox("scroll", "VScrollBar", flat(Color(IVORY, 0.05), R_PILL, Color(0, 0, 0, 0), 0, 2))
 	t.set_stylebox("grabber", "VScrollBar", flat(Color(IVORY, 0.3), R_PILL, Color(0, 0, 0, 0), 0, 2))

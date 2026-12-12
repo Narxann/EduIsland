@@ -27,6 +27,7 @@ var anim: AnimationPlayer
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity") * 1.6
 var spawn_point := Vector3.ZERO
 var current_anim := ""
+var body_prefix := "Mage_"
 
 # gadna (joystick, delgetsiin tovch) oroltuud - world3d_screen bichne
 var ext_move := Vector2.ZERO
@@ -76,10 +77,46 @@ func _ready() -> void:
 ## ALDAA ZASVAR: Mage.glb-d taiag, savaa, 2 nom bugd haragdaj baisan.
 ## Tuurshilt hiihed gar chuluu baih heregtei tul bugdiig nuuna.
 func _hide_props() -> void:
+	# bie-iin mesh (Mage_*, Knight_* ...)-ees busad (taiag, nom, zevseg) nuugdana
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		if not mi.name.begins_with(body_prefix):
+			mi.visible = false
 	for n in ["Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff"]:
 		var p := model.find_child(n, true, false)
 		if p:
 			p.visible = false
+
+
+## UI v2: songoson dvr (KayKit Adventurers, Mage-tei ijil yas/animatsi). Gameplay oorchlogdohgvi.
+func set_character(id: String) -> void:
+	var path := "res://assets/characters/kaykit_adventurers/%s.glb" % id
+	if not ResourceLoader.exists(path):
+		return
+	var nm: Node3D = load(path).instantiate()
+	nm.name = "Model"
+	nm.transform = model.transform
+	var parent := model.get_parent()
+	parent.remove_child(model)
+	model.queue_free()
+	parent.add_child(nm)
+	model = nm
+	body_prefix = id.split("_")[0] + "_"
+	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if anim:
+		for n in ["Idle", "Walking_A", "Running_A", "Jump_Idle", "Sit_Chair_Idle"]:
+			if anim.has_animation(n):
+				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	current_anim = ""
+	_hide_props()
+	_hand = _make_hand_slot()
+	if fp_arms:
+		fp_arms.queue_free()
+	fp_arms = FPArms.new()
+	fp_arms.char_id = id
+	fp_arms.name = "FPArms"
+	fp_arms.visible = false
+	camera.add_child(fp_arms)
+	play_anim("Idle")
 
 
 func _make_hand_slot() -> Node3D:
@@ -154,7 +191,7 @@ func set_camera_mode(m: int) -> void:
 	# 1st person: 3rd person-iin bie nuugdaj, beeliitei gar haragdana
 	var fp := m == CamMode.FIRST
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		if mi.name.begins_with("Mage_"):
+		if mi.name.begins_with(body_prefix):
 			mi.visible = not fp
 	fp_arms.visible = fp
 	if carried:

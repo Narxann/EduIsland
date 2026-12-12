@@ -93,3 +93,31 @@ func _process(delta: float) -> void:
 	_t += delta
 	if model:
 		model.rotation.y = -0.35 + sin(_t * 0.5) * 0.25
+
+
+## Goyol: malgai / nomrogiin ongo (tsvnhnii tonoglol). Mesh-iin neriin togsgoloor oldono.
+static func apply_tints(root: Node, hat: String, cape: String) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var n: String = mi.name
+		var col := ""
+		if n.ends_with("_Cape"):
+			col = cape
+		elif n.ends_with("_Hat") or n.ends_with("_Helmet") or n.ends_with("_Hood"):
+			col = hat
+		if col == "":
+			(mi as MeshInstance3D).material_override = null
+			continue
+		var base := (mi as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+		if base == null:
+			continue
+		var m := base.duplicate() as StandardMaterial3D
+		m.albedo_color = Color(col).lightened(0.35)
+		(mi as MeshInstance3D).material_override = m
+
+
+static func tint_of(item_id: String) -> String:
+	return str(GameState.item_info(item_id).get("tint", "")) if item_id != "" else ""
+
+
+func refresh_tints() -> void:
+	apply_tints(model, tint_of(GameState.equipped("hat")), tint_of(GameState.equipped("cape")))

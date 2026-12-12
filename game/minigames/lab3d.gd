@@ -38,7 +38,7 @@ func _build(_area: VBoxContainer) -> void:
 	var tv := UI.vbox(6)
 	task.add_child(tv)
 	tv.add_child(UI.label(str(gd.get("task", "")), 26, Color.WHITE, 800))
-	_goal = UI.label("", 26, Color("#7fb8ff"), 900)
+	_goal = UI.label("", 26, UIStyle.GOLD, 900)
 	tv.add_child(_goal)
 	body.add_child(task)
 
@@ -76,7 +76,7 @@ func _build_lab() -> void:
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color("#141c29")
+	env.environment.background_color = Color("#14303a")   # v2: navy
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color("#c3d0e3")
 	env.environment.ambient_light_energy = 0.45
@@ -97,15 +97,15 @@ func _build_lab() -> void:
 	_cam.look_at_from_position(Vector3(0, 8.6, 6.2), Vector3(0, 0.0, 0.4))
 	# shiree (laboratoriin tsagaan-tsenher, zurag 3 shig)
 	# baraan chuluun shiree, tsenher LED irmeg (concept zurag 4)
-	w.add_child(LP.box(Vector3(10, 0.3, 4.4), Color("#555d68"), Vector3(0, -0.15, 0)))
+	w.add_child(LP.box(Vector3(10, 0.3, 4.4), Color("#2b4f57"), Vector3(0, -0.15, 0)))
 	var edge := LP.box(Vector3(10, 0.06, 0.08), Color.WHITE, Vector3(0, -0.05, 2.22))
-	edge.material_override = SCN.glow_mat(Color("#3d8bff"), 3.0)
+	edge.material_override = SCN.glow_mat(Color("#D5B66B"), 2.0)
 	w.add_child(edge)
-	w.add_child(LP.box(Vector3(10, 0.25, 0.25), Color("#2b313a"), Vector3(0, -0.2, 2.2)))
-	w.add_child(LP.box(Vector3(22, 8.0, 0.2), Color("#222b38"), Vector3(0, 1.6, -2.4)))
-	w.add_child(LP.box(Vector3(22, 0.2, 14), Color("#2a323e"), Vector3(0, -1.2, 2.0)))   # laboratoriin shal (shireenii doord)
+	w.add_child(LP.box(Vector3(10, 0.25, 0.25), Color("#1c3540"), Vector3(0, -0.2, 2.2)))
+	w.add_child(LP.box(Vector3(22, 8.0, 0.2), Color("#172B3A"), Vector3(0, 1.6, -2.4)))
+	w.add_child(LP.box(Vector3(22, 0.2, 14), Color("#12232e"), Vector3(0, -1.2, 2.0)))   # laboratoriin shal (shireenii doord)
 	var wl := LP.box(Vector3(10, 0.05, 0.05), Color.WHITE, Vector3(0, 0.4, -2.28))
-	wl.material_override = SCN.glow_mat(Color("#3d8bff"), 2.5)
+	wl.material_override = SCN.glow_mat(Color("#4C9B91"), 2.0)
 	w.add_child(wl)
 	for o in gd.get("objects", []):
 		var n := _make(o)
@@ -120,7 +120,7 @@ func _build_lab() -> void:
 			l.pixel_size = 0.009
 			l.position = Vector3(0, float(o.get("label_y", 1.6)), 0)
 			n.add_child(l)
-		var rd := LP.label(str(o.get("readout", "")), 34, Color("#8fd0ff"))
+		var rd := LP.label(str(o.get("readout", "")), 34, Color("#E9E4D8"))
 		rd.outline_modulate = Color(0.05, 0.08, 0.14, 0.9)
 		rd.name = "readout"
 		rd.pixel_size = 0.009
@@ -134,6 +134,25 @@ func _build_lab() -> void:
 	_update_balance()
 
 
+## UI v2: Mint lab model (toon, assets/lab/models) baival tuuniig ashiglana. Ugvi bol huuchin durs.
+func _lab_model(n: Node3D, path: String, height: float) -> bool:
+	var f := "res://assets/lab/models/%s.scn" % path
+	if not ResourceLoader.exists(f):
+		return false
+	var m: Node3D = load(f).instantiate()
+	var ab := AABB()
+	var first := true
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var a: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+		ab = a if first else ab.merge(a)
+		first = false
+	var k: float = height / maxf(ab.size.y, 0.001)
+	m.scale = Vector3.ONE * k
+	m.position = -Vector3(ab.get_center().x, ab.position.y, ab.get_center().z) * k
+	n.add_child(m)
+	return true
+
+
 ## Bagajiin san. Shine turul nemeh bol end neg "match" mor nemne.
 func _make(o: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -145,20 +164,23 @@ func _make(o: Dictionary) -> Node3D:
 			water.name = "liquid"
 			n.add_child(water)
 		"burner":
-			n.add_child(LP.cyl(0.35, 0.45, 0.3, 10, Color("#2b2f36"), Vector3(0, 0.15, 0)))
-			n.add_child(LP.cyl(0.12, 0.12, 0.6, 8, Color("#9aa0a6"), Vector3(0, 0.6, 0)))
+			if not _lab_model(n, "thermal/spirit_lamp", 0.95):
+				n.add_child(LP.cyl(0.35, 0.45, 0.3, 10, Color("#2b2f36"), Vector3(0, 0.15, 0)))
+				n.add_child(LP.cyl(0.12, 0.12, 0.6, 8, Color("#9aa0a6"), Vector3(0, 0.6, 0)))
 			var fl := LP.cyl(0.0, 0.18, 0.5, 8, Color("#ff8a2a"), Vector3(0, 1.15, 0))
 			fl.name = "glow"
 			fl.visible = false
 			n.add_child(fl)
 		"stand":
-			n.add_child(LP.box(Vector3(1.2, 0.08, 0.8), Color("#2b2f36"), Vector3(0, 0.04, 0)))
-			n.add_child(LP.cyl(0.05, 0.05, 2.4, 6, Color("#9aa0a6"), Vector3(-0.45, 1.2, -0.25)))
-			n.add_child(LP.cyl(0.5, 0.5, 0.05, 14, Color("#9aa0a6"), Vector3(0, 1.45, 0)))
+			if not _lab_model(n, "thermal/ring_stand", 2.4):
+				n.add_child(LP.box(Vector3(1.2, 0.08, 0.8), Color("#2b2f36"), Vector3(0, 0.04, 0)))
+				n.add_child(LP.cyl(0.05, 0.05, 2.4, 6, Color("#9aa0a6"), Vector3(-0.45, 1.2, -0.25)))
+				n.add_child(LP.cyl(0.5, 0.5, 0.05, 14, Color("#9aa0a6"), Vector3(0, 1.45, 0)))
 		"thermometer":
-			var t := LP.cyl(0.06, 0.06, 1.4, 8, Color("#f4f1ea"), Vector3(0, 0.7, 0))
-			n.add_child(t)
-			n.add_child(LP.sphere(0.11, Color("#d8352a"), Vector3(0, 0.06, 0), 8))
+			if not _lab_model(n, "thermal/thermometer", 1.4):
+				var t := LP.cyl(0.06, 0.06, 1.4, 8, Color("#f4f1ea"), Vector3(0, 0.7, 0))
+				n.add_child(t)
+				n.add_child(LP.sphere(0.11, Color("#d8352a"), Vector3(0, 0.06, 0), 8))
 		"stopwatch":
 			n.add_child(LP.cyl(0.35, 0.35, 0.15, 16, Color("#2b2f36"), Vector3(0, 0.08, 0)))
 			n.add_child(LP.cyl(0.28, 0.28, 0.02, 16, Color("#f4f1e6"), Vector3(0, 0.17, 0)))

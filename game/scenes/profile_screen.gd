@@ -60,27 +60,32 @@ func _center(l: Label) -> Label:
 
 func _avatar_button(text: String, color: Color, dashed := false) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 220)
+	b.custom_minimum_size = Vector2(0, 150)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.text = "\n\n\n" + text
 	b.add_theme_font_override("font", UI.font(900))
-	b.add_theme_font_size_override("font_size", 32)
+	b.add_theme_font_size_override("font_size", 20)
 	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(st, UI.QUIET if dashed else UI.INK)
-	UI.set_ghost_style(b, Color.WHITE, UI.LINE)
+	UI.set_ghost_style(b, Color("#F3EFE6"), UI.LINE)
 	# avatar dugui (daraa ni zurgaar solino)
 	var av := Panel.new()
-	var sb := UI.box_style(color, 60, Color.WHITE if not dashed else UI.LINE, 4 if dashed else 0)
+	# v2: profile ongo = design system-iin teal/violet/emerald (A-iin ongo bish)
+	var pal := [UIStyle.TEAL, UIStyle.VIOLET, UIStyle.EMERALD, Color("#8A6A22"), UIStyle.NAVY]
+	var col: Color = pal[abs(hash(text)) % pal.size()]
+	var sb := UI.box_style(col, 60, Color(UIStyle.GOLD, 0.7), 2)
+	sb.set_corner_radius_all(999)
 	if dashed:
-		sb.bg_color = Color.WHITE
+		sb.bg_color = Color(0, 0, 0, 0)
+		sb.border_color = UI.LINE
 	av.add_theme_stylebox_override("panel", sb)
-	av.custom_minimum_size = Vector2(120, 120)
-	av.size = Vector2(120, 120)
+	av.custom_minimum_size = Vector2(64, 64)
+	av.size = Vector2(64, 64)
 	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	av.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	av.position = Vector2(-60, 26)
+	av.position = Vector2(-32, 18)
 	b.add_child(av)
-	var ini := UI.label("+" if dashed else text.left(1).to_upper(), 56, UI.QUIET if dashed else Color.WHITE, 900, false)
+	var ini := UI.label("+" if dashed else text.left(1).to_upper(), 40, UI.QUIET if dashed else UIStyle.IVORY, 900, false)
 	ini.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ini.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ini.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -92,7 +97,7 @@ func _make_input(ph: String) -> LineEdit:
 	var e := LineEdit.new()
 	e.placeholder_text = ph
 	e.custom_minimum_size = Vector2(0, UI.MIN_TOUCH)
-	e.add_theme_font_size_override("font_size", 32)
+	e.add_theme_font_size_override("font_size", 20)
 	return e
 
 

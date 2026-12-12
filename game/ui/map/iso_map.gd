@@ -96,7 +96,7 @@ func add_decor(root3d: Node3D) -> void:
 	if we.size() > 0 and (we[0] as WorldEnvironment).environment:
 		var e := (we[0] as WorldEnvironment).environment.duplicate() as Environment
 		e.background_mode = Environment.BG_COLOR
-		e.background_color = Color("#14303a")
+		e.background_color = Color("#22495a")
 		e.fog_enabled = false
 		e.volumetric_fog_enabled = false
 		e.background_energy_multiplier = 1.0

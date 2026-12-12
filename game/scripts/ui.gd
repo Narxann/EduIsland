@@ -1,69 +1,63 @@
 class_name UI
 extends RefCounted
-## Neg ijil stil: "EduIsland 4 aral.html" prototype-iin ungu, font, kartiig dagana.
-## Ungu, hemjee uurchluh bol zuvhun end uurchilnu.
+## Huuchin (A) delgetsvvdiin tuslah. UI v2 (2026-12-12): API hevereeree, haragdah baidal ni
+## Design System v2 (UIStyle: navy shil + journal tsaas) ruu shiljsen -> minigame, quiz, lab kart
+## logic-iig hondoltgvigeer shine stiltei bolno. Ongo zoovhon UIStyle-ees.
 
-const SKY_TOP := Color("#5aa3e0")
-const SKY_MID := Color("#d3ebf7")
-const SKY_BOT := Color("#f3efe2")
-const INK := Color("#1d2733")
-const QUIET := Color("#4a525c")
-const BLUE := Color("#2f6fde")
-const BLUE2 := Color("#1f4fa8")
-const GOLD := Color("#f2b705")
-const GOLD_BG := Color("#fff3c4")
-const KNOW_BG := Color("#e7f0ff")
-const LINE := Color("#dde0e3")
-const GREEN := Color("#2c8a4f")
-const LOCK := Color("#e4e7ea")
-const CARD := Color.WHITE
-const GLASS := Color(0.06, 0.10, 0.17, 0.70)      # v2: hagas tunglag baraan shil
-const GLASS_LINE := Color(1, 1, 1, 0.16)
-const ON_GLASS_SUB := Color("#b8c6d9")
-const MIN_TOUCH := 96   # 48dp (720px delgets deer x2)
+const SKY_TOP := Color("#16303d")      # fon: navy-tengis gradient (arai tsaivar)
+const SKY_MID := Color("#21475a")
+const SKY_BOT := Color("#2d5d68")
+const INK := UIStyle.INK               # tsaasan deerh tekst
+const QUIET := Color("#5b6a73")
+const BLUE := UIStyle.EMERALD          # vndsen vildel
+const BLUE2 := UIStyle.TEAL
+const GOLD := UIStyle.GOLD
+const GOLD_BG := Color("#f1e6c6")
+const KNOW_BG := Color("#dcebe7")
+const LINE := Color("#d6c9a6")
+const GREEN := Color("#2f7d72")
+const LOCK := Color("#d9d3c4")
+const CARD := UIStyle.IVORY            # kart = journal tsaas
+const GLASS := Color(UIStyle.PANEL, 0.82)
+const GLASS_LINE := UIStyle.LINE
+const ON_GLASS_SUB := UIStyle.IVORY_DIM
+const MIN_TOUCH := 72
+const SIZE_K := 0.68   # huuchin (2x) font hemjeeg shine (1x) hemjee ruu
 
 static var _fonts := {}
 
 
-## Nunito variable font-iig jin (weight)-eer ni avna: 700, 800, 900
+## Inter (huuchin 700/800/900 -> 600/700/800)
 static func font(weight := 800) -> Font:
-	if not _fonts.has(weight):
-		var fv := FontVariation.new()
-		fv.base_font = load("res://assets/fonts/Nunito.ttf")
-		fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
-		_fonts[weight] = fv
-	return _fonts[weight]
+	var w := 600 if weight <= 700 else (700 if weight <= 800 else 800)
+	return UIStyle.font("ui", w)
+
+
+static func sz(size: int) -> int:
+	return maxi(13, int(round(size * SIZE_K)))
 
 
 static func make_theme() -> Theme:
-	var t := Theme.new()
-	t.default_font = font(800)
-	t.default_font_size = 30
-	t.set_color("font_color", "Label", INK)
-	t.set_color("font_color", "LineEdit", INK)
-	t.set_color("font_placeholder_color", "LineEdit", Color("#8a9098"))
-	var le := box_style(CARD, 18, LINE, 3)
-	t.set_stylebox("normal", "LineEdit", le)
-	t.set_stylebox("focus", "LineEdit", box_style(CARD, 18, BLUE, 3))
-	return t
+	return load("res://ui/theme/eduisland_theme.tres")
 
 
 static func box_style(bg: Color, radius := 20, border := Color.TRANSPARENT, bw := 0, shadow := 0) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.set_corner_radius_all(radius)
+	# v2: heterhii dugui bish (radius 6..12), hvree 1px
+	sb.set_corner_radius_all(clampi(int(radius * 0.4), 6, 12))
 	if bw > 0:
 		sb.border_color = border
-		sb.set_border_width_all(bw)
+		sb.set_border_width_all(1)
 	if shadow > 0:
-		# prototype-iin "box-shadow: 0 4px 0" doosh chiglesen suuder
-		sb.shadow_color = Color(0, 0, 0, 0.12)
-		sb.shadow_size = 1
-		sb.shadow_offset = Vector2(0, shadow)
-	sb.content_margin_left = 24
-	sb.content_margin_right = 24
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 14
+		sb.shadow_color = Color(0, 0, 0, 0.22)
+		sb.shadow_size = 10
+		sb.shadow_offset = Vector2(0, 3)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	sb.anti_aliasing_size = 1.0
 	return sb
 
 
@@ -71,7 +65,7 @@ static func label(text: String, size := 30, color := INK, weight := 800, wrap :=
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", font(weight))
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", sz(size))
 	l.add_theme_color_override("font_color", color)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -83,22 +77,9 @@ static func label(text: String, size := 30, color := INK, weight := 800, wrap :=
 static func primary(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 104)
-	b.add_theme_font_override("font", font(900))
-	b.add_theme_font_size_override("font_size", 36)
-	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(st, Color.WHITE)
-	var n := box_style(BLUE, 32)
-	n.shadow_color = BLUE2
-	n.shadow_size = 1
-	n.shadow_offset = Vector2(0, 8)
-	var p: StyleBoxFlat = n.duplicate()
-	p.shadow_offset = Vector2(0, 3)
-	b.add_theme_stylebox_override("normal", n)
-	b.add_theme_stylebox_override("hover", n)
-	b.add_theme_stylebox_override("focus", n)
-	b.add_theme_stylebox_override("pressed", p)
-	b.add_theme_stylebox_override("disabled", box_style(Color("#9aa7bd"), 32))
+	b.theme_type_variation = "Primary"
+	b.custom_minimum_size = Vector2(0, 68)
+	b.add_theme_font_size_override("font_size", 22)
 	return b
 
 
@@ -106,34 +87,41 @@ static func primary(text: String) -> Button:
 static func ghost(text: String, size := 30) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, MIN_TOUCH)
+	b.custom_minimum_size = Vector2(0, MIN_TOUCH - 8)
 	b.add_theme_font_override("font", font(800))
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", sz(size))
 	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(st, INK)
-	b.add_theme_color_override("font_disabled_color", Color("#8a9098"))
-	set_ghost_style(b, CARD, LINE)
+	b.add_theme_color_override("font_disabled_color", Color(INK, 0.45))
+	set_ghost_style(b, Color("#F3EFE6"), LINE)
 	return b
 
 
 static func set_ghost_style(b: Button, bg: Color, border: Color) -> void:
 	var n := box_style(bg, 28, border, 4)
-	for st in ["normal", "hover", "focus", "pressed"]:
-		b.add_theme_stylebox_override(st, n)
-	b.add_theme_stylebox_override("disabled", box_style(Color("#f2f3f5"), 28, LINE, 4))
+	b.add_theme_stylebox_override("normal", n)
+	b.add_theme_stylebox_override("focus", n)
+	var hv := n.duplicate() as StyleBoxFlat
+	hv.border_color = UIStyle.GOLD
+	b.add_theme_stylebox_override("hover", hv)
+	var pr := n.duplicate() as StyleBoxFlat
+	pr.bg_color = bg.darkened(0.06)
+	b.add_theme_stylebox_override("pressed", pr)
+	b.add_theme_stylebox_override("disabled", box_style(Color(bg, 0.5), 28, LINE, 4))
 
 
 static func round_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(92, 92)
+	b.custom_minimum_size = Vector2(60, 60)
 	b.add_theme_font_override("font", font(900))
-	b.add_theme_font_size_override("font_size", 40)
+	b.add_theme_font_size_override("font_size", 28)
 	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(st, Color.WHITE)
 	var sb := box_style(GLASS, 46, GLASS_LINE, 2)
 	sb.content_margin_left = 0
 	sb.content_margin_right = 0
+	sb.set_corner_radius_all(30)
 	for st in ["normal", "hover", "focus", "pressed"]:
 		b.add_theme_stylebox_override(st, sb)
 	return b
@@ -141,8 +129,8 @@ static func round_button(text: String) -> Button:
 
 static func card(bg := CARD, radius := 40) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := box_style(bg, radius, Color.TRANSPARENT, 0, 8)
-	sb.set_content_margin_all(28)
+	var sb := box_style(bg, radius, Color(UIStyle.GOLD, 0.6) if bg == CARD else Color.TRANSPARENT, 1 if bg == CARD else 0, 8)
+	sb.set_content_margin_all(22)
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
@@ -151,7 +139,9 @@ static func card(bg := CARD, radius := 40) -> PanelContainer:
 static func glass(radius := 28) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := box_style(GLASS, radius, GLASS_LINE, 2)
-	sb.set_content_margin_all(22)
+	sb.set_content_margin_all(16)
+	sb.shadow_color = Color(0, 0, 0, 0.3)
+	sb.shadow_size = 12
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
@@ -159,13 +149,13 @@ static func glass(radius := 28) -> PanelContainer:
 static func glass_button(text: String, size := 26) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, MIN_TOUCH)
+	b.custom_minimum_size = Vector2(0, MIN_TOUCH - 8)
 	b.add_theme_font_override("font", font(800))
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", sz(size))
 	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(st, Color.WHITE)
+		b.add_theme_color_override(st, UIStyle.IVORY)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.4))
-	var n := box_style(Color(0.06, 0.10, 0.17, 0.62), 26, Color(0.55, 0.75, 1.0, 0.45), 2)
+	var n := box_style(Color(UIStyle.PANEL, 0.72), 26, Color(UIStyle.IVORY, 0.26), 2)
 	for st in ["normal", "hover", "focus", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, n)
 	return b
@@ -173,9 +163,10 @@ static func glass_button(text: String, size := 26) -> Button:
 
 static func pill(bg: Color, radius := 32) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := box_style(bg, radius, Color.TRANSPARENT, 0, 4)
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
+	var sb := box_style(bg, radius, Color.TRANSPARENT, 0, 0)
+	sb.set_corner_radius_all(999)
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
@@ -189,12 +180,13 @@ static func dot(text: String, state: String) -> PanelContainer:
 		fg = Color.WHITE
 	elif state == "cur":
 		bg = GOLD
-		fg = Color("#3a2a00")
+		fg = UIStyle.NAVY
 	var p := PanelContainer.new()
 	var sb := box_style(bg, 26)
 	sb.set_content_margin_all(0)
 	p.add_theme_stylebox_override("panel", sb)
-	p.custom_minimum_size = Vector2(52, 52)
+	sb.set_corner_radius_all(999)
+	p.custom_minimum_size = Vector2(40, 40)
 	var l := label(text, 26, fg, 900, false)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

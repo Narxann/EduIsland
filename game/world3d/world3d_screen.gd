@@ -41,9 +41,10 @@ var card_box: VBoxContainer
 var current: Interactable = null
 var motion: MotionExperiment
 var circuits: Array = []
-var map: WorldMap
+var map: WorldMapV2
 var objective: Dictionary = {}     # {"id", "title", "pos"}
 var _obj_label: Label
+var _obj_dist: Label
 var _obj_arrow: Control
 var _beacon: Node3D
 var _cross: Control
@@ -76,6 +77,9 @@ func _ready() -> void:
 	for st in scene.find_children("Station_*", "", true, false):
 		if st.has_signal("station_used"):
 			st.station_used.connect(open_station)
+	_apply_character()
+	# map-iin chimeglel (layer 20) togloomyn kamert haragdahgvi
+	player.camera.cull_mask &= ~(1 << (IsoMap.MAP_LAYER - 1))
 	_build_controls()
 	_build_nav()
 	_build_card()
@@ -87,6 +91,8 @@ func _ready() -> void:
 	update_objective()
 	if args.get("panel", "") == "lessons":
 		open_lessons()
+	elif args.get("open_map", false):
+		open_map.call_deferred()
 	elif args.has("goto_title"):
 		toast("Зорилго: " + str(args["goto_title"]), 3.0)
 	# optimizer-iig hamgiin suuld: tuurshiltiin ongo, node-uud batch-d orohgui baih
@@ -129,8 +135,8 @@ func _build_controls() -> void:
 	joy = VJoystick.new()
 	joy.anchor_top = 1.0
 	joy.anchor_bottom = 1.0
-	joy.offset_left = 28
-	joy.offset_top = -278
+	joy.offset_left = 108
+	joy.offset_top = -236
 	add_child(joy)
 
 	var right := VBoxContainer.new()
@@ -139,29 +145,28 @@ func _build_controls() -> void:
 	right.anchor_right = 1.0
 	right.anchor_top = 1.0
 	right.anchor_bottom = 1.0
-	right.offset_left = -330
-	right.offset_top = -420
-	right.offset_right = -28
-	right.offset_bottom = -28
+	right.offset_left = -300
+	right.offset_top = -300
+	right.offset_right = -22
+	right.offset_bottom = -20
 	right.alignment = BoxContainer.ALIGNMENT_END
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(right)
 
-	act_btn = UI.primary("")
-	act_btn.custom_minimum_size = Vector2(272, 104)
+	act_btn = UIB.button("", "Primary", "gi/magnifying-glass")
+	act_btn.name = "ActBtn"
+	act_btn.custom_minimum_size = Vector2(250, 64)
 	act_btn.visible = false
 	act_btn.pressed.connect(do_interact)
 	right.add_child(act_btn)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 10)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	right.add_child(row)
-	cam_btn = UI.glass_button("Камер: 3-р", 24)
-	cam_btn.custom_minimum_size = Vector2(150, 96)
+	cam_btn = _icon_btn("lucide/camera", "Камер: 3-р этгээд (C)")
 	cam_btn.pressed.connect(func(): player.cycle_camera())
 	row.add_child(cam_btn)
-	var jump := UI.glass_button("Үсрэх", 26)
-	jump.custom_minimum_size = Vector2(108, 96)
+	var jump := _icon_btn("lucide/arrow-up", "Үсрэх (Space)")
 	jump.button_down.connect(func(): player.ext_jump = true)
 	row.add_child(jump)
 	player.camera_mode_changed.connect(_on_cam_mode)
@@ -177,69 +182,92 @@ func _build_controls() -> void:
 	add_child(_cross)
 
 
+func _icon_btn(ic: String, tip: String) -> Button:
+	var g := Button.new()
+	g.theme_type_variation = "Ghost"
+	g.custom_minimum_size = Vector2(64, 64)
+	g.tooltip_text = tip
+	var i := UIB.icon(ic, 26, UIStyle.IVORY)
+	i.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	i.position -= Vector2(13, 13)
+	g.add_child(i)
+	UIB.press_anim(g)
+	return g
+
+
 func _on_cam_mode(m: int) -> void:
-	cam_btn.text = ["Камер: 3-р", "Камер: мөр", "Камер: 1-р"][m]
+	cam_btn.tooltip_text = ["Камер: 3-р этгээд", "Камер: мөрөн дээрээс", "Камер: 1-р этгээд"][m] + " (C)"
 	_cross.visible = m != 0
 	# 1st person = tuurshiltiin horim: HUD-iig tsooruulj delgetsiig cholooloh
 	_nav_col.visible = m != 2
 	_chip.visible = m != 2
+	if main and main.rail:
+		main.rail.visible = m != 2
 
 
-## Zuun deed: navigatsiin 3 tovch + deed dund: zorilgo
+## Songoson dvr (Mage = vndsen) + goyol ongo. Logic (hodolgoon, animatsi) hevereeree.
+func _apply_character() -> void:
+	var id := GameState.active_char()
+	if id != "Mage" and player.has_method("set_character"):
+		player.set_character(id)
+	CharPreview.apply_tints(player.model, CharPreview.tint_of(GameState.equipped("hat")), CharPreview.tint_of(GameState.equipped("cape")))
+
+
+## Zuun rail main-d (bvh delgetsend neg). End: deed dund jijig "daraagiin erel".
 func _build_nav() -> void:
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	col.position = Vector2(24, 140)
-	add_child(col)
-	_nav_col = col
-	for it in [["Газрын зураг", "M", open_map], ["Хичээлүүд", "L", open_lessons], ["Миний дүр", "", func(): main.show_screen("avatar")]]:
-		var b := UI.glass_button(it[0] + ("  ·  " + it[1] if it[1] != "" else ""), 24)
-		b.custom_minimum_size = Vector2(250, 72)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(it[2])
-		col.add_child(b)
-
-	var chip := UI.glass(28)
-	chip.anchor_left = 0.5
-	chip.anchor_right = 0.5
-	chip.offset_left = -300
-	chip.offset_right = 300
-	chip.offset_top = 132
+	_nav_col = Control.new()   # huuchin nav (rail ruu shiljsen) - hooson
+	add_child(_nav_col)
+	var chip := UIB.panel("GlassThin")
+	chip.name = "Objective"
+	var sb := (chip.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	sb.content_margin_left = 12
+	sb.content_margin_right = 18
+	chip.add_theme_stylebox_override("panel", sb)
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(chip)
+	UIB.place(self, chip, Control.PRESET_CENTER_TOP, Vector2(0, 84))
 	_chip = chip
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
+	var h := UIB.hbox(10)
 	chip.add_child(h)
 	_obj_arrow = Control.new()
-	_obj_arrow.custom_minimum_size = Vector2(44, 44)
+	_obj_arrow.custom_minimum_size = Vector2(32, 32)
 	_obj_arrow.draw.connect(func():
 		var c := _obj_arrow.size / 2
-		var pts := PackedVector2Array([c + Vector2(0, -18), c + Vector2(13, 14), c + Vector2(0, 7), c + Vector2(-13, 14)])
-		_obj_arrow.draw_colored_polygon(pts, UI.GOLD))
-	_obj_arrow.pivot_offset = Vector2(22, 22)
+		var pts := PackedVector2Array([c + Vector2(0, -13), c + Vector2(9, 10), c + Vector2(0, 5), c + Vector2(-9, 10)])
+		_obj_arrow.draw_colored_polygon(pts, UIStyle.GOLD))
+	_obj_arrow.pivot_offset = Vector2(16, 16)
+	_obj_arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(_obj_arrow)
-	_obj_label = UI.label("", 24, Color.WHITE, 800, false)
-	_obj_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(_obj_label)
+	var v := UIB.vbox(-2)
+	v.add_child(UIB.label("ДАРААГИЙН ЭРЭЛ", "Overline"))
+	_obj_label = UIB.label("", "Title")
+	v.add_child(_obj_label)
+	h.add_child(v)
+	_obj_dist = UIB.label("", "Caption")
+	_obj_dist.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(_obj_dist)
 
 
 func _build_card() -> void:
-	card = UI.card(Color(1, 1, 1, 0.97), 28)
-	card.anchor_left = 1.0
-	card.anchor_right = 1.0
-	card.offset_left = -560
-	card.offset_right = -24
-	card.offset_top = 205
+	# v2: baruun talyn journal tsaas (asuult, hemjilt, hint) - aguulga UI tuslahaar (tsaasan ongo)
+	card = PanelContainer.new()
+	card.name = "Card"
+	card.add_theme_stylebox_override("panel", UIStyle.paper(UIStyle.R))
 	card.visible = false
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(500, 330)
+	sc.custom_minimum_size = Vector2(460, 0)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card.add_child(sc)
-	card_box = UI.vbox(12)
+	card_box = UI.vbox(10)
 	card_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(card_box)
 	add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	card.offset_left = -500
+	card.offset_right = -20
+	card.offset_top = 84
+	card.offset_bottom = -110
 
 
 ## Kartiig tseverleed shine aguulga oruulah (tuurshiltuud ashiglana)
@@ -267,8 +295,8 @@ func toast(msg: String, sec := 2.6) -> void:
 func open_station(id: String) -> void:
 	var info := StationInfo.get_info(id)
 	var b := card_clear()
-	b.add_child(UI.label("Станц %d · %s" % [info.get("number", 0), info.get("title", "")], 34, UI.INK, 900))
-	b.add_child(UI.label(info.get("area", ""), 22, UI.QUIET, 700))
+	b.add_child(UIB.label(("СТАНЦ %d · " % info.get("number", 0)) + str(info.get("area", "")).to_upper(), "InkOverline"))
+	b.add_child(UIB.label(info.get("title", ""), "InkH2"))
 	b.add_child(UI.label("Зорилго: " + info.get("objective", ""), 26, UI.BLUE2, 800))
 	var i := 1
 	for s in info.get("steps", []):
@@ -281,22 +309,10 @@ func open_station(id: String) -> void:
 	b.add_child(close)
 
 
-## Hicheeluud: fizik / matematik -> A-iin 2D jagsaalt (island_screen)
+## Hicheeluud -> journal delgets
 func open_lessons() -> void:
-	var b := card_clear()
-	b.add_child(UI.label("Хичээлүүд", 34, UI.INK, 900))
-	for isl in ContentLoader.islands:
-		var sid: String = isl["id"]
-		var done := GameState.done_count(sid)
-		var total := ContentLoader.total_rooms(sid)
-		var btn := UI.ghost("%s   ·   %d / %d өрөө" % [isl.get("title", sid), done, total], 26)
-		btn.custom_minimum_size.y = 84
-		btn.pressed.connect(func(): GameState.last_subject = sid; main.show_screen("island", {"subject": sid}))
-		b.add_child(btn)
-	b.add_child(UI.label("Зарим дасгал энэ арал дээрх лабораторид хийгдэнэ — газрын зураг дээр дугаартай станцаар харагдана.", 22, UI.QUIET, 700))
-	var close := UI.ghost("Хаах", 24)
-	close.pressed.connect(card_close)
-	b.add_child(close)
+	if main:
+		main.show_screen("journal", {"subject": GameState.last_subject})
 
 
 # ---------- zorilgo, gazriin zurag ----------
@@ -358,7 +374,7 @@ func _make_beacon() -> Node3D:
 
 func open_map() -> void:
 	if map == null:
-		map = WorldMap.new()
+		map = WorldMapV2.new()
 		map.screen = self
 		add_child(map)
 	map.open()
@@ -409,14 +425,16 @@ func _process(_delta: float) -> void:
 	if z != _zone:
 		_zone = z
 		if main:
-			main.set_top(z, "EduIsland · 3D", Callable())
+			main.set_top("EduIsland", z, Callable())
 	# zorilgo: zai + chiglel (kameriin hargaltai haritsangui)
 	if objective.is_empty():
-		_obj_label.text = "Бүх бэлэн станцыг дуусгалаа! Хичээлүүдээс үргэлжлүүл."
+		_obj_label.text = "Бүх бэлэн станцыг дуусгалаа!"
+		_obj_dist.text = "Тэмдэглэлээс үргэлжлүүл"
 		_obj_arrow.visible = false
 	else:
 		var d: Vector3 = objective["pos"] - player.global_position
-		_obj_label.text = "Дараагийн: %s · %d м" % [objective["title"], int(Vector2(d.x, d.z).length())]
+		_obj_label.text = objective["title"]
+		_obj_dist.text = "%d м" % int(Vector2(d.x, d.z).length())
 		_obj_arrow.visible = true
 		var cam_fwd: Vector3 = -player.camera.global_transform.basis.z
 		var a := atan2(d.x, d.z) - atan2(cam_fwd.x, cam_fwd.z)
@@ -446,7 +464,7 @@ func _pick_interactable() -> void:
 			best = it
 	current = best
 	if best:
-		act_btn.text = "E · " + best.prompt_text(player)
+		act_btn.text = best.prompt_text(player) + "  · E"
 		act_btn.visible = true
 	else:
 		act_btn.visible = false

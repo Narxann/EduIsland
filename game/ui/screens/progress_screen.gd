@@ -1,0 +1,89 @@
+extends Control
+## Minii yavts (My Progress, UI v2): Fizik, Matematik TUSDAA dashboard + Game Points.
+## Bvh too GameState / ContentLoader-ees (unshina).
+
+const S := preload("res://ui/theme/ui_style.gd")
+
+var main: Node
+var args := {}
+
+
+func _ready() -> void:
+	if main:
+		main.set_top("Миний явц", "Мэдлэг ба Game Points тусдаа", func(): main.show_screen("world3d"))
+	var v := UIB.vbox(14)
+	add_child(UIB.full(v))
+	var row := UIB.hbox(16)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	for s in ["physics", "math"]:
+		row.add_child(_subject_card(s))
+	v.add_child(_points_bar())
+
+
+func _subject_card(s: String) -> Control:
+	var info: Dictionary = S.KNOW[s]
+	var col: Color = info["col"]
+	var p := UIB.panel("Glass")
+	p.name = "Card_" + s
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := UIB.vbox(12)
+	p.add_child(v)
+	var hd := UIB.hbox(12)
+	hd.add_child(UIB.icon(info["icon"], 40, col))
+	var hv := UIB.vbox(-2)
+	hv.add_child(UIB.label(str(info["name"]).to_upper() + "ИЙН МЭДЛЭГ", "Overline"))
+	hv.add_child(UIB.label(info["name"], "H1"))
+	hd.add_child(hv)
+	hd.add_child(UIB.spacer())
+	var know := int(GameState.knowledge_by.get(s, 0))
+	var big := UIB.label(str(know), "Display")
+	big.add_theme_color_override("font_color", col)
+	hd.add_child(big)
+	v.add_child(hd)
+	var done := GameState.done_count(s)
+	var total := ContentLoader.total_rooms(s)
+	var r := UIB.hbox(14)
+	r.add_child(UIB.ring(float(done) / maxf(1, total), col, 76))
+	var rv := UIB.vbox(0)
+	rv.add_child(UIB.label("Дууссан даалгавар", "Caption"))
+	rv.add_child(UIB.label("%d / %d" % [done, total], "H2"))
+	r.add_child(rv)
+	v.add_child(r)
+	v.add_child(UIB.rule(S.LINE))
+	var chs: Array = ContentLoader.chapters(s)
+	for ci in chs.size():
+		var c := ci + 1
+		var n := GameState.chapter_done_rooms(s, c)
+		var t := ContentLoader.room_count(s, c)
+		var ch := UIB.hbox(10)
+		var nl := UIB.label(chs[ci].get("name", ""), "Body")
+		nl.custom_minimum_size.x = 150
+		if not GameState.chapter_unlocked(s, c):
+			nl.add_theme_color_override("font_color", Color(S.IVORY, 0.45))
+		ch.add_child(nl)
+		var b := UIB.bar(float(n) / maxf(1, t), col, 160)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ch.add_child(b)
+		ch.add_child(UIB.label("%d/%d" % [n, t], "Caption"))
+		v.add_child(ch)
+	return p
+
+
+func _points_bar() -> Control:
+	var p := UIB.panel("GlassThin")
+	var h := UIB.hbox(18)
+	p.add_child(h)
+	h.add_child(UIB.icon("gi/two-coins", 34, S.GOLD))
+	var v := UIB.vbox(-2)
+	v.add_child(UIB.label("GAME POINTS", "Overline"))
+	v.add_child(UIB.label("%d GP" % GameState.coins, "H2"))
+	h.add_child(v)
+	h.add_child(UIB.spacer())
+	var lim := UIB.label("Өнөөдөр: %d / %d GP · Мэдлэг ба GP тусдаа тоологдоно" % [GameState.coins_today, GameState.DAILY_COIN_LIMIT], "Caption")
+	h.add_child(lim)
+	var st := UIB.vbox(-2)
+	st.add_child(UIB.label("СТАНЦ", "Overline"))
+	st.add_child(UIB.label("%d дууссан" % GameState.done_stations.size(), "Title"))
+	h.add_child(st)
+	return p

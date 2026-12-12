@@ -5,6 +5,7 @@ extends Node3D
 ## Bone-oor gariig urd ni chiglvvlne (animation-gvi, energiin hemnelt), hodolgoond bag zereg dolgilno.
 
 const MAGE := "res://assets/characters/kaykit_adventurers/Mage.glb"
+var char_id := "Mage"      # songoson dvr (UI v2): ijil yas, oor hantsui
 
 var model: Node3D
 var sk: Skeleton3D
@@ -15,13 +16,14 @@ var _base := {}             # bone -> rest rotation
 
 
 func _ready() -> void:
-	model = load(MAGE).instantiate()
+	model = load(MAGE.replace("Mage", char_id)).instantiate()
+	var body := char_id.split("_")[0] + "_"
 	add_child(model)
 	model.rotation_degrees.y = 180.0
 	var glove := ShaderMaterial.new()
 	glove.shader = load("res://assets/effects/glove.gdshader")
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		var keep: bool = mi.name in ["Mage_ArmLeft", "Mage_ArmRight"]
+		var keep: bool = mi.name in [body + "ArmLeft", body + "ArmRight"]
 		mi.visible = keep
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 4.0   # bone-oor hodolgoson skinned mesh culling-d ustahgui baih

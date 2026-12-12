@@ -31,6 +31,157 @@ const SHOP := [
 	{"id": "backpack_gold", "name": "Алтан цүнх", "slot": "back", "price": 80},
 ]
 
+# ---------- Dvrvvd ba tsvnh (UI v2, 2026-12-12) ----------
+## Dvr: Game Points (coin)-oor l neegdene, jinhene mongo BAIHGVI. Zovhon goyol, davuu tal ogohgvi.
+## unlock_level: tvvnees deesh tvvshind vnegvi neegdene. Mage = vndsen dvr (oorchlohgvi).
+const CHARACTERS := [
+	{"id": "Mage", "name": "Шидтэн", "rarity": "common", "price": 0},
+	{"id": "Rogue", "name": "Мөрдөгч", "rarity": "common", "price": 0, "unlock_level": 3},
+	{"id": "Knight", "name": "Хамгаалагч", "rarity": "common", "price": 300},
+	{"id": "Barbarian", "name": "Уулын баатар", "rarity": "rare", "price": 500},
+	{"id": "Rogue_Hooded", "name": "Сүүдрийн судлаач", "rarity": "legendary", "price": 1200},
+]
+## Tsvnhnii ed: "earn" = yamar ajlaar oldoh (yavtsaas tootsno, shine logic bish), "price" = delgvvreer.
+## tint: dvriin malgai/nomrog-iin ongo (goyol). Bvgd gameplay-d noloohgvi.
+const ITEMS := [
+	{"id": "lantern", "name": "Судлаачийн дэнлүү", "icon": "gi/lantern-flame", "rarity": "common", "slot": "tool", "earn": "start", "desc": "Шинэ судлаач бүрт өгөгдөнө."},
+	{"id": "compass", "name": "Зүг заагч", "icon": "gi/compass", "rarity": "common", "slot": "tool", "earn": "station:1", "desc": "Анхны станцаа дуусгахад олдоно."},
+	{"id": "speed_cup", "name": "Хурдны цом", "icon": "gi/trophy-cup", "rarity": "epic", "slot": "relic", "earn": "station:motion_compare", "desc": "Motion Park-ийн хоёр туршилтыг дуусгасны шагнал."},
+	{"id": "rune_volt", "name": "Цахилгааны рун", "icon": "gi/rune-stone", "rarity": "rare", "slot": "relic", "earn": "station:circuit_1", "desc": "Анхны хэлхээгээ угсарсны дурсгал."},
+	{"id": "lens", "name": "Томруулдаг шил", "icon": "gi/magnifying-glass", "rarity": "common", "slot": "tool", "earn": "knowledge:5", "desc": "5 мэдлэгийн оноо цуглуулахад олдоно."},
+	{"id": "scroll_newton", "name": "Ньютоны товхимол", "icon": "gi/scroll-unfurled", "rarity": "rare", "slot": "relic", "earn": "chapter:physics:1", "desc": "Физикийн 1-р бүлгийг дуусгасны шагнал."},
+	{"id": "cape_storm", "name": "Аянгын нөмрөг", "icon": "gi/cape", "rarity": "rare", "slot": "cape", "price": 120, "tint": "#4C9B91", "desc": "Нөмрөгийн өнгийг маргад ногоон болгоно."},
+	{"id": "cape_night", "name": "Шөнийн нөмрөг", "icon": "gi/cape", "rarity": "epic", "slot": "cape", "price": 260, "tint": "#2b3a67", "desc": "Гүн хөх, нууцлаг нөмрөг."},
+	{"id": "hat_star", "name": "Оддын малгай", "icon": "gi/pointy-hat", "rarity": "legendary", "slot": "hat", "price": 600, "tint": "#D5B66B", "desc": "Алтан гялбаатай домогт малгай."},
+	{"id": "hat_violet", "name": "Нил малгай", "icon": "gi/pointy-hat", "rarity": "rare", "slot": "hat", "price": 150, "tint": "#796C9C", "desc": "Нууцлаг нил ягаан малгай."},
+	{"id": "staff_sage", "name": "Мэргэдийн таяг", "icon": "gi/wizard-staff", "rarity": "epic", "slot": "tool", "earn": "stations:4", "desc": "4 станц дуусгахад олдоно. Гоёл."},
+	{"id": "crystal", "name": "Болор бөмбөлөг", "icon": "gi/crystal-ball", "rarity": "epic", "slot": "relic", "price": 300, "desc": "Нууцлаг арлын тухай сэжүүр агуулдаг гэдэг."},
+]
+
+
+func level() -> int:
+	# tvvshin = medlegiin onoonoos (5 onoo tutamd 1)
+	return 1 + int(knowledge / 5)
+
+
+func char_info(id: String) -> Dictionary:
+	for c in CHARACTERS:
+		if c["id"] == id:
+			return c
+	return {}
+
+
+## "active" | "owned" | "buy" | "poor" | "locked"
+func char_state(id: String) -> String:
+	var c := char_info(id)
+	var av := avatar()
+	if av.get("char", "Mage") == id:
+		return "active"
+	if id == "Mage" or av.get("chars", []).has(id):
+		return "owned"
+	if c.has("unlock_level"):
+		return "owned" if level() >= int(c["unlock_level"]) else "locked"
+	return "buy" if coins >= int(c.get("price", 0)) else "poor"
+
+
+func buy_char(id: String) -> bool:
+	if char_state(id) != "buy":
+		return false
+	coins -= int(char_info(id)["price"])
+	var av := avatar()
+	if not av.has("chars"):
+		av["chars"] = []
+	av["chars"].append(id)
+	SaveManager.save_profiles()
+	SaveManager.save_progress()
+	changed.emit()
+	return true
+
+
+func set_char(id: String) -> bool:
+	if not char_state(id) in ["owned", "active"]:
+		return false
+	avatar()["char"] = id
+	SaveManager.save_profiles()
+	changed.emit()
+	return true
+
+
+func active_char() -> String:
+	return str(avatar().get("char", "Mage"))
+
+
+func item_info(id: String) -> Dictionary:
+	for it in ITEMS:
+		if it["id"] == id:
+			return it
+	return {}
+
+
+## Oldoh ed: yavtsaas tootsno (hadgalahgvi, shine logic bish)
+func _earned(it: Dictionary) -> bool:
+	var e: String = it.get("earn", "")
+	if e == "start":
+		return true
+	var p := e.split(":")
+	match p[0]:
+		"station":
+			if p[1].is_valid_int():
+				return done_stations.size() >= int(p[1])
+			return done_stations.has(p[1])
+		"stations":
+			return done_stations.size() >= int(p[1])
+		"knowledge":
+			return knowledge >= int(p[1])
+		"chapter":
+			return chapter_done(p[1], int(p[2]))
+	return false
+
+
+## "owned" | "buy" | "poor" | "earn" (oldoogvi)
+func inv_state(id: String) -> String:
+	var it := item_info(id)
+	if it.has("earn"):
+		return "owned" if _earned(it) else "earn"
+	if avatar().get("items", []).has(id):
+		return "owned"
+	return "buy" if coins >= int(it.get("price", 0)) else "poor"
+
+
+func buy_item(id: String) -> bool:
+	if inv_state(id) != "buy":
+		return false
+	coins -= int(item_info(id)["price"])
+	var av := avatar()
+	if not av.has("items"):
+		av["items"] = []
+	av["items"].append(id)
+	SaveManager.save_profiles()
+	SaveManager.save_progress()
+	changed.emit()
+	return true
+
+
+## Tonoglol: slot bvrt neg. Dahin darval tailna.
+func toggle_equip(id: String) -> void:
+	if inv_state(id) != "owned":
+		return
+	var av := avatar()
+	if not av.has("equip"):
+		av["equip"] = {}
+	var slot: String = item_info(id)["slot"]
+	if av["equip"].get(slot, "") == id:
+		av["equip"].erase(slot)
+	else:
+		av["equip"][slot] = id
+	SaveManager.save_profiles()
+	changed.emit()
+
+
+func equipped(slot: String) -> String:
+	return str(avatar().get("equip", {}).get(slot, ""))
+
+
 # profiles: [{id, nickname, class_code, student_code, color}]
 var profiles: Array = []
 var current_id := ""

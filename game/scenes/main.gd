@@ -13,15 +13,24 @@ const SCREENS := {
 	"lab": preload("res://world/lab_world.gd"),
 	"avatar": preload("res://scenes/avatar_screen.gd"),
 	"world3d": preload("res://world3d/world3d_screen.gd"),   # hevtee 3D ertonts (Akademi + Science District)
+	# UI v2 (2026-12-12) shine delgetsvvd
+	"journal": preload("res://ui/screens/journal_screen.gd"),
+	"character": preload("res://ui/screens/character_screen.gd"),
+	"inventory": preload("res://ui/screens/inventory_screen.gd"),
+	"progress": preload("res://ui/screens/progress_screen.gd"),
+	"settings": preload("res://ui/screens/settings_screen.gd"),
 }
+## Zuun rail + status haragdah delgetsvvd (bvten orgontoi, 760 bagana bish)
+const RAIL_SCREENS := ["world3d", "journal", "character", "inventory", "progress", "settings"]
+const RAIL_ID := {"journal": "journal", "character": "character", "inventory": "inventory", "progress": "progress", "settings": "settings"}
 # 3D delgets deed bariin ard hurtel durgene (v2: HUD 3D deer davhtsana)
 const FULL_BLEED := ["world", "island3d", "lab", "world3d"]
 ## Navigatsi (2026-12-11): BUH 3D = B-iin ertonts (world3d). A-iin 3D delgetsuud (delhii zurag,
 ## aral, lab) urgalaas hasagdsan: tednii ruu ochih buh duudlaga hub (world3d) ruu ochno.
 ## Test-d huuchin delgetsiig neeh bol args-d "legacy": true.
-const ROUTES := {"world": "world3d", "island3d": "world3d", "lab": "world3d"}
+const ROUTES := {"world": "world3d", "island3d": "world3d", "lab": "world3d", "avatar": "character", "island": "journal"}
 const COLUMN_W := 760   # 2D delgets (profile, dasgal, delguur) hevtee delgets deer tovd ene orgontei
-const TOP_H := 128
+const TOP_H := 84
 const TEACHER_WEB_URL := "https://eduisland-teacher.vercel.app"   # deploy hiisnii daraa solino
 
 var _content: Control
@@ -35,20 +44,52 @@ var _toast_label: Label
 var _toast_timer: Timer
 var _back_cb: Callable
 var current := ""
+var rail: NavRail
+var _topbar: Control
+var _topgrad: Control
+var status: StatusBar
+var _logo: TextureRect
 
 
 func _ready() -> void:
-	theme = UI.make_theme()
+	theme = load("res://ui/theme/eduisland_theme.tres")
 	add_child(_sky())
 
 	_content = Control.new()
 	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_content)
+	# deed bar-iin ard zoolon navy gradient (3D ertonts deer tekst unshigdana)
+	var tg := TextureRect.new()
+	var g2 := Gradient.new()
+	g2.set_color(0, Color(UIStyle.NAVY_DEEP, 0.6))
+	g2.set_color(1, Color(UIStyle.NAVY_DEEP, 0.0))
+	var gt2 := GradientTexture2D.new()
+	gt2.gradient = g2
+	gt2.fill_to = Vector2(0, 1)
+	gt2.width = 4
+	gt2.height = 64
+	tg.texture = gt2
+	tg.stretch_mode = TextureRect.STRETCH_SCALE
+	tg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tg.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	tg.offset_bottom = 110
+	add_child(tg)
+	_topgrad = tg
 	var tb := _top_bar()
+	_topbar = tb
 	tb.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	tb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tb)
 
+	rail = NavRail.new()
+	add_child(rail)
+	rail.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE)
+	rail.grow_vertical = Control.GROW_DIRECTION_BOTH
+	rail.offset_left = 16
+	rail.offset_top = -190
+	rail.offset_bottom = 190
+	rail.navigate.connect(navigate)
 	_build_menu()
 	_build_toast()
 	GameState.changed.connect(_refresh)
@@ -62,7 +103,7 @@ func _ready() -> void:
 func _sky() -> TextureRect:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	g.colors = PackedColorArray([UI.SKY_TOP, UI.SKY_MID, UI.SKY_BOT])
+	g.colors = PackedColorArray([UI.SKY_TOP, UI.SKY_MID, UI.SKY_BOT])   # v2: gvn navy
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)
@@ -76,46 +117,46 @@ func _sky() -> TextureRect:
 
 func _top_bar() -> Control:
 	var m := MarginContainer.new()
-	for s in [["left", 24], ["top", 20], ["right", 24], ["bottom", 16]]:
+	for s in [["left", 20], ["top", 14], ["right", 20], ["bottom", 10]]:
 		m.add_theme_constant_override("margin_" + s[0], s[1])
-	var h := UI.hbox(14)
+	var h := UIB.hbox(12)
 	m.add_child(h)
-
-	_back = UI.round_button("‹")
+	_back = Button.new()
+	_back.theme_type_variation = "Ghost"
+	_back.custom_minimum_size = Vector2(56, 56)
+	var bi := UIB.icon("lucide/chevron-left", 28)
+	bi.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	bi.position -= Vector2(14, 14)
+	_back.add_child(bi)
 	_back.pressed.connect(func(): if _back_cb.is_valid(): _back_cb.call())
 	h.add_child(_back)
-
-	var tp := UI.glass(30)
-	(tp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_top = 8
-	(tp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_bottom = 8
-	tp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var tv := UI.vbox(0)
-	_t1 = UI.label("", 32, Color.WHITE, 900, false)
+	_logo = UIB.icon("gi/sparkles", 28, UIStyle.GOLD)
+	_logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(_logo)
+	var tv := UIB.vbox(-4)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_t1 = UIB.label("", "H2")
 	_t1.clip_text = true
 	_t1.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_t2 = UI.label("", 24, UI.ON_GLASS_SUB, 700, false)
+	_t1.add_theme_font_override("font", UIStyle.font("head", 700))
+	_t1.add_theme_font_size_override("font_size", 30)
+	_t2 = UIB.label("", "Caption")
 	_t2.clip_text = true
 	_t2.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for l in [_t1, _t2]:
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+		l.add_theme_constant_override("shadow_offset_y", 1)
 	tv.add_child(_t1)
 	tv.add_child(_t2)
-	tp.add_child(tv)
-	h.add_child(tp)
-
-	var cp := UI.glass(46)
-	(cp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_top = 6
-	(cp.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_bottom = 6
-	cp.custom_minimum_size.y = 92
-	var ch := UI.hbox(10)
-	ch.alignment = BoxContainer.ALIGNMENT_CENTER
-	ch.add_child(UI.label("●", 34, UI.GOLD, 900, false))
-	_coins = UI.label("0", 32, Color.WHITE, 900, false)
-	ch.add_child(_coins)
-	cp.add_child(ch)
-	h.add_child(cp)
-
-	var mb := UI.round_button("≡")
-	mb.pressed.connect(func(): _menu.visible = not _menu.visible)
-	h.add_child(mb)
+	h.add_child(tv)
+	status = StatusBar.new()
+	status.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	status.profile_pressed.connect(func(): show_screen("profile"))
+	status.bell_pressed.connect(func(): SyncManager.try_sync(); toast(sync_text()))
+	h.add_child(status)
+	_coins = Label.new()   # huuchin test-vvd _coins-iig unshdag
+	_coins.visible = false
+	h.add_child(_coins)
 	return m
 
 
@@ -124,6 +165,7 @@ func set_top(title: String, subtitle: String, back: Callable = Callable()) -> vo
 	_t2.text = subtitle
 	_back_cb = back
 	_back.visible = back.is_valid()
+	_logo.visible = not back.is_valid()
 
 
 func _refresh() -> void:
@@ -140,64 +182,89 @@ func sync_text() -> String:
 # ---------- menu ----------
 
 func _build_menu() -> void:
-	_menu = UI.card(Color.WHITE, 28)
+	_menu = UIB.panel("Glass")
 	_menu.visible = false
-	_menu.custom_minimum_size = Vector2(420, 0)
-	_menu.position = Vector2(get_viewport_rect().size.x - 444, 124)
-	var v := UI.vbox(4)
+	_menu.custom_minimum_size = Vector2(340, 0)
+	var v := UIB.vbox(4)
 	_menu.add_child(v)
 	var items := [
-		["Миний дүр ба дэлгүүр", func(): show_screen("avatar")],
-		["Сурагч солих", func(): show_screen("profile")],
-		["Одоо синк хийх", func(): SyncManager.try_sync(); toast(sync_text())],
-		["Багшаар нэвтрэх", func(): OS.shell_open(TEACHER_WEB_URL)],
+		["gi/wizard-face", "Сурагч солих", func(): show_screen("profile")],
+		["lucide/refresh-cw", "Одоо синк хийх", func(): SyncManager.try_sync(); toast(sync_text())],
+		["gi/teacher", "Багшаар нэвтрэх", func(): OS.shell_open(TEACHER_WEB_URL)],
+		["lucide/settings", "Тохиргоо", func(): show_screen("settings")],
 	]
 	for it in items:
-		var b := Button.new()
-		b.text = it[0]
-		b.flat = true
+		var b := UIB.button(it[1], "Tab", it[0])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.y = UI.MIN_TOUCH
-		b.add_theme_font_size_override("font_size", 32)
-		b.add_theme_color_override("font_color", UI.INK)
-		var cb: Callable = it[1]
+		var cb: Callable = it[2]
 		b.pressed.connect(func(): _menu.visible = false; cb.call())
 		v.add_child(b)
-	v.add_child(UI.label("Багшийн хэсэг тусдаа вэб дээр нээгдэнэ.", 24, UI.QUIET, 700))
+	v.add_child(UIB.label("Багшийн хэсэг тусдаа вэб дээр нээгдэнэ.", "Caption", true))
 	add_child(_menu)
+	relayout()
 
 
 ## Delgets ergehed (hevtee <-> bosoo) menu-iin bairshliig shinechilne
 func relayout() -> void:
-	_menu.position = Vector2(get_viewport_rect().size.x - 444, 124)
+	_menu.position = Vector2(get_viewport_rect().size.x - 364, 84)
 
 
 # ---------- toast ----------
 
 func _build_toast() -> void:
-	_toast = UI.pill(UI.INK, 28)
+	# v2: jijig glass pill (deed dund), bvten delgetsiig haahgvi
+	_toast = UIB.panel("Tooltip")
 	_toast.visible = false
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_toast_label = UI.label("", 28, Color.WHITE, 800)
-	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.add_child(_toast_label)
+	var h := UIB.hbox(10)
+	h.add_child(UIB.icon("gi/sparkles", 20, UIStyle.GOLD))
+	_toast_label = UIB.label("", "Body")
+	_toast_label.add_theme_color_override("font_color", UIStyle.IVORY)
+	h.add_child(_toast_label)
+	_toast.add_child(h)
 	add_child(_toast)
 	_toast_timer = Timer.new()
 	_toast_timer.one_shot = true
-	_toast_timer.timeout.connect(func(): _toast.visible = false)
+	_toast_timer.timeout.connect(func():
+		var tw := create_tween()
+		tw.tween_property(_toast, "modulate:a", 0.0, 0.25)
+		tw.tween_callback(func(): _toast.visible = false))
 	add_child(_toast_timer)
 
 
 func toast(msg: String, sec := 2.6) -> void:
 	var w := get_viewport_rect().size.x
-	var tw: float = min(w - 48, 660)
 	_toast_label.text = msg
-	# label-iin urgunuu tohiruulahgui bol autowrap ni bosoo urtaar sungagddag
-	_toast_label.custom_minimum_size = Vector2(tw - 48, 0)
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_toast.visible = true
+	_toast.modulate.a = 1.0
 	_toast.reset_size()
-	_toast.position = Vector2((w - tw) / 2, 140)
+	if _toast.size.x > w - 200:
+		_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_toast_label.custom_minimum_size.x = w - 260
+		_toast.reset_size()
+	# dood dund (deed tald zorilgo, bar baigaa tul)
+	_toast.position = Vector2((w - _toast.size.x) / 2, get_viewport_rect().size.y - _toast.size.y - 120)
 	_toast_timer.start(sec)
+
+
+## Delgets bvten (gazryn zurag g.m.) uyed deed bar + rail-iig tvr nuuna
+func set_chrome(on: bool) -> void:
+	_topbar.visible = on
+	_topgrad.visible = on
+	rail.visible = on and RAIL_SCREENS.has(current)
+
+
+## Rail-aas navigatsi
+func navigate(id: String) -> void:
+	match id:
+		"map":
+			if current == "world3d" and _content.get_child_count() > 0:
+				_content.get_child(_content.get_child_count() - 1).call("open_map")
+			else:
+				show_screen("world3d", {"open_map": true})
+		_:
+			show_screen(id)
 
 
 # ---------- delgets solih ----------
@@ -206,10 +273,10 @@ func show_screen(name: String, args := {}) -> void:
 	_menu.visible = false
 	if ROUTES.has(name) and not args.get("legacy", false):
 		# huuchin 3D delgets -> hub. Hicheeliin jagsaalt neegdeh (subject bol)
-		var a2 := {"panel": "lessons"} if name != "world" and args.has("subject") else {}
+		var a2 := {}
 		if args.has("subject"):
 			a2["subject"] = args["subject"]
-		name = ROUTES[name]
+		name = ROUTES[name]   # huuchin A-iin 3D -> hub; "island" (jagsaalt) -> journal
 		args = a2
 	for c in _content.get_children():
 		c.queue_free()
@@ -230,7 +297,17 @@ func show_screen(name: String, args := {}) -> void:
 		return
 	var s: Control = scr.new()
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if not FULL_BLEED.has(name):
+	_topbar.visible = true
+	var with_rail: bool = RAIL_SCREENS.has(name)
+	rail.visible = with_rail
+	rail.set_active(RAIL_ID.get(name, ""))
+	if with_rail and name != "world3d":
+		# rail-tai shine delgets: deed bar-iin doorh, rail-iin baruun talaas
+		s.offset_top = 84
+		s.offset_left = 108
+		s.offset_right = -20
+		s.offset_bottom = -16
+	elif not FULL_BLEED.has(name):
 		s.offset_top = TOP_H
 		# hevtee delgets: 2D delgetsiig dund ni COLUMN_W orgontei bagana bolgono
 		var w := get_viewport_rect().size.x
