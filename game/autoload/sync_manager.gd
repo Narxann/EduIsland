@@ -13,6 +13,7 @@ const QUEUE_PATH := "user://queue.json"
 const ASSIGN_PATH := "user://assignments.json"         # suragch bureer suuld tatsan daalgavar (offline-d haragdana)
 const OUTBOX_PATH := "user://assignment_outbox.json"   # internetgui uyed ilgeesen hariult
 const ASSIGN_REFRESH_SEC := 60.0
+const HEARTBEAT_SEC := 30.0      # server 90 sek dotor heartbeat ireegui bol offline gej uzne
 const CONFIG_PATH := "user://config.json"
 const DEFAULT_API := "http://127.0.0.1:8000"   # deploy hiisnii daraa Render-iin URL-aar solino
 const BATCH := 50
@@ -32,6 +33,11 @@ var _ahttp: HTTPRequest
 var _abusy := false
 var _areq := {}              # odoo yavj bui huselt: {"kind": "fetch"/"submit", ...}
 var _last_fetch := 0.0
+# ---- heartbeat (bagshiin virtual angiin online tuluv) ----
+var _hhttp: HTTPRequest
+var _htimer: Timer
+var _session := {}           # {"id", "student_code", "class_code"} - togloom neelt/profile bureer shine
+var _paused := false
 
 
 func _ready() -> void:
@@ -47,6 +53,15 @@ func _ready() -> void:
 	_ahttp.timeout = 15.0
 	add_child(_ahttp)
 	_ahttp.request_completed.connect(_on_assign_done)
+	_hhttp = HTTPRequest.new()
+	_hhttp.timeout = 10.0
+	add_child(_hhttp)
+	_htimer = Timer.new()
+	_htimer.wait_time = HEARTBEAT_SEC
+	_htimer.autostart = true
+	_htimer.timeout.connect(heartbeat)
+	add_child(_htimer)
+	call_deferred("heartbeat")
 	var a = _read(ASSIGN_PATH)
 	if a is Dictionary:
 		assignments = a
@@ -175,6 +190,48 @@ func _set_online(v: bool) -> void:
 	status_changed.emit(queue.size(), online)
 	if v:
 		try_assignments()
+
+
+# ---------- heartbeat ----------
+# Togloom idevhtei neegdsen baih uyed 30 sek tutamd ilgeene. Haagdah, ard garah (Android) uyed "ended".
+# Offline queue-d oruulahgui: online tuluv zuvhun odoo baigaa holbolttoi uyed utgatai.
+# Suragchiin huviin medeelel ilgeehgui: zuvhun kod, session id.
+
+func heartbeat(state := "active") -> void:
+	if _paused and state == "active":
+		return
+	var p := GameState.profile()
+	var code := str(p.get("student_code", ""))
+	var cls := str(p.get("class_code", ""))
+	var ok := cls != "" and code != "" and not code.begins_with("local-")
+	# profile solison bol umnuh session-iig duusgana
+	if not _session.is_empty() and _session["student_code"] != code:
+		_post_heartbeat(_session, "ended")
+		_session = {}
+	if not ok:
+		return
+	if _session.is_empty():
+		_session = {"id": "%s-%d-%06d" % [str(p.get("id", "p")), Time.get_unix_time_from_system(), randi() % 1000000],
+			"student_code": code, "class_code": cls}
+	_post_heartbeat(_session, state)
+
+
+func _post_heartbeat(sess: Dictionary, state: String) -> void:
+	if _hhttp.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		_hhttp.cancel_request()
+	var body := {"student_code": sess["student_code"], "class_code": sess["class_code"], "session_id": sess["id"], "state": state}
+	_hhttp.request(api_base + "/presence/heartbeat", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(body))
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED:
+			if not _session.is_empty():
+				_post_heartbeat(_session, "ended")
+			_paused = what == NOTIFICATION_APPLICATION_PAUSED
+		NOTIFICATION_APPLICATION_RESUMED:
+			_paused = false
+			heartbeat()
 
 
 # ---------- bagshiin daalgavar ----------
