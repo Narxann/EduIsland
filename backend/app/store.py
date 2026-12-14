@@ -27,6 +27,10 @@ class LocalStore:
         create table if not exists events (
             event_id text primary key, student_code text, class_code text,
             type text, ts real, payload text);
+        create table if not exists presence (
+            session_id text primary key, student_code text, class_code text,
+            started_at real, last_heartbeat real, ended_at real);
+        create index if not exists presence_class_idx on presence(class_code, last_heartbeat);
         """)
         # huuchin db-d avatar bagana baihgui bol nemne
         cols = [r[1] for r in self.db.execute("pragma table_info(students)")]
@@ -66,6 +70,20 @@ class LocalStore:
     def class_students(self, code: str) -> list[dict]:
         return [dict(r) for r in self.db.execute(
             "select * from students where class_code=? order by created_at", (code,))]
+
+    def heartbeat(self, row: dict) -> None:
+        """Togloomiin idevhtei session-ii heartbeat. Neg session = neg mur."""
+        with self.lock:
+            self.db.execute(
+                "insert into presence values (?,?,?,?,?,?) on conflict(session_id) do update set "
+                "last_heartbeat=excluded.last_heartbeat, ended_at=excluded.ended_at "
+                "where presence.student_code=excluded.student_code",
+                (row["session_id"], row["student_code"], row["class_code"], row["ts"], row["ts"], row["ended_at"]))
+            self.db.commit()
+
+    def class_presence(self, code: str) -> list[dict]:
+        return [dict(r) for r in self.db.execute(
+            "select * from presence where class_code=? order by last_heartbeat", (code,))]
 
     def class_events(self, code: str) -> list[dict]:
         out = []
@@ -112,6 +130,15 @@ class SupabaseStore:
 
     def class_students(self, code: str) -> list[dict]:
         return self._get("students", {"class_code": f"eq.{code}", "select": "*", "order": "created_at"})
+
+    def heartbeat(self, row: dict) -> None:
+        r = self.c.post(f"{self.base}/rpc/presence_heartbeat", headers=self.h, json={
+            "p_session_id": row["session_id"], "p_student_code": row["student_code"],
+            "p_class_code": row["class_code"], "p_ts": row["ts"], "p_ended_at": row["ended_at"]})
+        r.raise_for_status()
+
+    def class_presence(self, code: str) -> list[dict]:
+        return self._get("presence", {"class_code": f"eq.{code}", "select": "*", "order": "last_heartbeat"})
 
     def class_events(self, code: str) -> list[dict]:
         return self._get("events", {"class_code": f"eq.{code}", "select": "*", "order": "ts", "limit": "20000"})

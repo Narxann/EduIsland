@@ -1,0 +1,20 @@
+// vite.config.ts
+import { defineConfig } from "file:///sessions/rcw-01stjycqnardb11hrref7j2x/mnt/EduIsland-ui/teacher-web/node_modules/vite/dist/node/index.js";
+import react from "file:///sessions/rcw-01stjycqnardb11hrref7j2x/mnt/EduIsland-ui/teacher-web/node_modules/@vitejs/plugin-react/dist/index.js";
+var vite_config_default = defineConfig({
+  plugins: [react()],
+  server: { port: 5174 },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: { three: ["three"], r3f: ["@react-three/fiber", "@react-three/drei"] }
+      }
+    },
+    chunkSizeWarningLimit: 900
+  },
+  test: { environment: "node", include: ["src/**/*.test.ts"] }
+});
+export {
+  vite_config_default as default
+};
+//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFsidml0ZS5jb25maWcudHMiXSwKICAic291cmNlc0NvbnRlbnQiOiBbImNvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9kaXJuYW1lID0gXCIvc2Vzc2lvbnMvcmN3LTAxc3RqeWNxbmFyZGIxMWhycmVmN2oyeC9tbnQvRWR1SXNsYW5kLXVpL3RlYWNoZXItd2ViXCI7Y29uc3QgX192aXRlX2luamVjdGVkX29yaWdpbmFsX2ZpbGVuYW1lID0gXCIvc2Vzc2lvbnMvcmN3LTAxc3RqeWNxbmFyZGIxMWhycmVmN2oyeC9tbnQvRWR1SXNsYW5kLXVpL3RlYWNoZXItd2ViL3ZpdGUuY29uZmlnLnRzXCI7Y29uc3QgX192aXRlX2luamVjdGVkX29yaWdpbmFsX2ltcG9ydF9tZXRhX3VybCA9IFwiZmlsZTovLy9zZXNzaW9ucy9yY3ctMDFzdGp5Y3FuYXJkYjExaHJyZWY3ajJ4L21udC9FZHVJc2xhbmQtdWkvdGVhY2hlci13ZWIvdml0ZS5jb25maWcudHNcIjtpbXBvcnQgeyBkZWZpbmVDb25maWcgfSBmcm9tICd2aXRlJ1xuaW1wb3J0IHJlYWN0IGZyb20gJ0B2aXRlanMvcGx1Z2luLXJlYWN0J1xuXG5leHBvcnQgZGVmYXVsdCBkZWZpbmVDb25maWcoe1xuICBwbHVnaW5zOiBbcmVhY3QoKV0sXG4gIHNlcnZlcjogeyBwb3J0OiA1MTc0IH0sXG4gIGJ1aWxkOiB7XG4gICAgcm9sbHVwT3B0aW9uczoge1xuICAgICAgb3V0cHV0OiB7XG4gICAgICAgIG1hbnVhbENodW5rczogeyB0aHJlZTogWyd0aHJlZSddLCByM2Y6IFsnQHJlYWN0LXRocmVlL2ZpYmVyJywgJ0ByZWFjdC10aHJlZS9kcmVpJ10gfSxcbiAgICAgIH0sXG4gICAgfSxcbiAgICBjaHVua1NpemVXYXJuaW5nTGltaXQ6IDkwMCxcbiAgfSxcbiAgdGVzdDogeyBlbnZpcm9ubWVudDogJ25vZGUnLCBpbmNsdWRlOiBbJ3NyYy8qKi8qLnRlc3QudHMnXSB9LFxufSBhcyBuZXZlcilcbiJdLAogICJtYXBwaW5ncyI6ICI7QUFBMlgsU0FBUyxvQkFBb0I7QUFDeFosT0FBTyxXQUFXO0FBRWxCLElBQU8sc0JBQVEsYUFBYTtBQUFBLEVBQzFCLFNBQVMsQ0FBQyxNQUFNLENBQUM7QUFBQSxFQUNqQixRQUFRLEVBQUUsTUFBTSxLQUFLO0FBQUEsRUFDckIsT0FBTztBQUFBLElBQ0wsZUFBZTtBQUFBLE1BQ2IsUUFBUTtBQUFBLFFBQ04sY0FBYyxFQUFFLE9BQU8sQ0FBQyxPQUFPLEdBQUcsS0FBSyxDQUFDLHNCQUFzQixtQkFBbUIsRUFBRTtBQUFBLE1BQ3JGO0FBQUEsSUFDRjtBQUFBLElBQ0EsdUJBQXVCO0FBQUEsRUFDekI7QUFBQSxFQUNBLE1BQU0sRUFBRSxhQUFhLFFBQVEsU0FBUyxDQUFDLGtCQUFrQixFQUFFO0FBQzdELENBQVU7IiwKICAibmFtZXMiOiBbXQp9Cg==

@@ -1,0 +1,66 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { Session } from './api/client'
+import { LoginPage } from './auth/LoginPage'
+import { clearSession, loadSession, saveSession } from './auth/session'
+import { fixtureSize } from './features/classroom/fixtureFlag'
+import { ClassroomPage } from './features/classroom/ClassroomPage'
+import type { DataSource } from './features/classroom/useClassroom'
+import { AppShell } from './layout/AppShell'
+import { routeFromHash, type Route } from './layout/nav'
+import { PlannedPage } from './pages/PlannedPage'
+import { SettingsPage } from './pages/SettingsPage'
+
+export function App() {
+  const fx = useMemo(() => fixtureSize(), [])
+  const [session, setSession] = useState<Session | null>(() => (fx == null ? loadSession() : null))
+  const [route, setRoute] = useState<Route>(routeFromHash)
+  const [className, setClassName] = useState('Анги')
+
+  useEffect(() => {
+    const on = () => setRoute(routeFromHash())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+
+  const logout = useCallback(() => {
+    clearSession()
+    setSession(null)
+  }, [])
+
+  const source: DataSource | null = useMemo(
+    () => (fx != null ? { kind: 'fixture', fixtureSize: fx } : session ? { kind: 'api', session } : null),
+    [fx, session],
+  )
+
+  if (!source) {
+    return (
+      <LoginPage
+        onLogin={(s) => {
+          saveSession(s)
+          setSession(s)
+          window.location.hash = '#/classroom'
+        }}
+      />
+    )
+  }
+
+  const navigate = (r: Route) => {
+    window.location.hash = `#/${r}`
+  }
+  const code = source.kind === 'fixture' ? 'TEST-FIXTURE' : source.session!.classCode
+
+  return (
+    <AppShell
+      route={route}
+      onNavigate={navigate}
+      classLabel={className}
+      classCode={code}
+      isFixture={source.kind === 'fixture'}
+      onLogout={logout}
+    >
+      {route === 'classroom' && <ClassroomPage source={source} onAuthFailed={logout} onClassName={setClassName} />}
+      {route === 'settings' && <SettingsPage onLogout={logout} />}
+      {route !== 'classroom' && route !== 'settings' && <PlannedPage id={route} />}
+    </AppShell>
+  )
+}

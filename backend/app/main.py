@@ -17,6 +17,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from . import llm
+from .classroom import build_classroom, build_student_detail
 from .features import FEATURES, label, make_features
 from .model import StudentModel, TeacherCluster
 from .store import make_store
@@ -67,6 +68,13 @@ class ClassIn(BaseModel):
     grade: int = 8
     name: str = Field(description="ж: 8А")
     student_count: int = 30
+
+
+class HeartbeatIn(BaseModel):
+    student_code: str = Field(min_length=3, max_length=40)
+    class_code: str = Field(min_length=3, max_length=20)
+    session_id: str = Field(min_length=8, max_length=64, description="togloom neelt burt shine id")
+    state: str = Field(default="active", pattern="^(active|ended)$")
 
 
 class ExplainIn(BaseModel):
@@ -277,3 +285,37 @@ def ai_explain(body: ExplainIn):
         return {"text": llm.ask(llm.explain_prompt(body.subject, body.question, body.student_answer, body.correct_answer))}
     except llm.LLMUnavailable as e:
         raise HTTPException(503, f"AI одоогоор ажиллахгүй байна: {e}")
+
+
+# ---------- Teacher Web v2: virtual angi ----------
+
+@app.post("/presence/heartbeat")
+def presence_heartbeat(body: HeartbeatIn):
+    """Togloom idevhtei baih uyed ~30 sek tutamd ilgeene. Haagdahad state=ended.
+    Bagshiin angid online tuluv ZUVHUN uunees tootsoologdono (suuliin uildlees bish)."""
+    cls = store.get_class(body.class_code.upper())
+    if not cls:
+        raise HTTPException(404, "Ангийн код олдсонгүй")
+    if not any(s["student_code"] == body.student_code for s in store.class_students(cls["class_code"])):
+        raise HTTPException(404, "Сурагч энэ ангид бүртгэлгүй")
+    now = time.time()
+    store.heartbeat({"session_id": body.session_id, "student_code": body.student_code,
+                     "class_code": cls["class_code"], "ts": now,
+                     "ended_at": now if body.state == "ended" else None})
+    return {"ok": True, "server_time": now}
+
+
+@app.get("/teacher/classes/{class_code}/classroom")
+def classroom(cls: dict = Depends(teacher_class)):
+    """Virtual angi: suragch bur (burtgeliin daraallaar), presence, unuudriin hugatsaa, medlegiin onoo, sambar."""
+    c = store.class_students(cls["class_code"])
+    return build_classroom(cls, c, store.class_events(cls["class_code"]), store.class_presence(cls["class_code"]))
+
+
+@app.get("/teacher/classes/{class_code}/students/{student_code}")
+def student_detail(student_code: str, cls: dict = Depends(teacher_class)):
+    """Neg suragchiin delgerengui. Zuvhun ene bagshiin angiin suragch."""
+    st = next((s for s in store.class_students(cls["class_code"]) if s["student_code"] == student_code), None)
+    if not st:
+        raise HTTPException(404, "Сурагч олдсонгүй")
+    return build_student_detail(st, store.class_events(cls["class_code"]), store.class_presence(cls["class_code"]))
