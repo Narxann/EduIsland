@@ -1,5 +1,5 @@
 // Backend-tei harilcah heseg. Token-iig zuvhun sessionStorage-d hadgalna (tab haahad ustana).
-import type { ClassroomResponse, StudentDetail } from './types'
+import type { ClassroomResponse, Period, StudentDetail } from './types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
@@ -39,6 +39,6 @@ const enc = encodeURIComponent
 
 export const api = {
   classroom: (s: Session) => call<ClassroomResponse>(`/teacher/classes/${enc(s.classCode)}/classroom`, s),
-  student: (s: Session, studentCode: string) =>
-    call<StudentDetail>(`/teacher/classes/${enc(s.classCode)}/students/${enc(studentCode)}`, s),
+  student: (s: Session, studentCode: string, period: Period = 'all') =>
+    call<StudentDetail>(`/teacher/classes/${enc(s.classCode)}/students/${enc(studentCode)}?period=${period}`, s),
 }

@@ -313,9 +313,12 @@ def classroom(cls: dict = Depends(teacher_class)):
 
 
 @app.get("/teacher/classes/{class_code}/students/{student_code}")
-def student_detail(student_code: str, cls: dict = Depends(teacher_class)):
+def student_detail(student_code: str, period: str = "all", cls: dict = Depends(teacher_class)):
     """Neg suragchiin delgerengui. Zuvhun ene bagshiin angiin suragch."""
     st = next((s for s in store.class_students(cls["class_code"]) if s["student_code"] == student_code), None)
     if not st:
         raise HTTPException(404, "Сурагч олдсонгүй")
-    return build_student_detail(st, store.class_events(cls["class_code"]), store.class_presence(cls["class_code"]))
+    if period not in ("day", "week", "month", "all"):
+        raise HTTPException(422, "period: day | week | month | all")
+    return build_student_detail(st, store.class_events(cls["class_code"]), store.class_presence(cls["class_code"]),
+                                period=period)

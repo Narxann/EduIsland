@@ -282,3 +282,55 @@ h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacin
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Phase 2 ---------- */
+.stat-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.segmented { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); gap: 2px; margin-bottom: 12px; }
+.segmented button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 560; color: var(--muted); cursor: pointer; }
+.segmented button.is-active { background: var(--academy); color: #f7f3ea; }
+.segmented[aria-busy='true'] { opacity: 0.75; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line-2); background: var(--surface); border-radius: 99px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; color: var(--ink-2); }
+.chip.is-active { background: var(--academy-soft); border-color: var(--academy-2); color: var(--academy); font-weight: 600; }
+.tag--warn { background: var(--warn-soft); border-color: #e8cf9f; color: var(--warn); }
+.tag--inline { margin-left: 8px; vertical-align: 1px; }
+.stack--tight { gap: 8px; margin-top: 10px; }
+.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.attempt { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface-2); }
+.attempt__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.attempt__q { margin: 4px 0 8px; font-weight: 560; }
+.kv--tight { grid-template-columns: 112px 1fr; font-size: 12.5px; gap: 4px 10px; }
+.legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
+.legend__line { width: 14px; height: 2px; background: var(--academy-2); display: inline-block; }
+.legend__bar { width: 8px; height: 10px; background: var(--brass); opacity: 0.55; display: inline-block; margin-left: 10px; border-radius: 1px; }
+.chart__bar { fill: var(--brass); opacity: 0.55; }
+.chart__tick--bar { fill: var(--brass); }
+.bars__row--wide { grid-template-columns: minmax(0, 1.4fr) 1fr 44px; }
+.bars__row--wide .bars__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+.bars__row.is-weak .bars__track span { background: var(--warn); }
+.bars__row.is-weak .bars__label { color: var(--warn); font-weight: 600; }
+.bars__track--brass span { background: var(--brass); }
+.subject-bars { display: flex; flex-direction: column; gap: 14px; }
+.subject-bars__item { display: flex; flex-direction: column; gap: 6px; }
+.subject-bars .bars__row { grid-template-columns: 86px 1fr 48px; }
+.subject-card__meta { display: flex; gap: 10px; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--surface-2); font-size: 13px; }
+.timeline__q { color: var(--ink-2); margin-top: 2px; }
+.timeline__item--room_completed strong { color: var(--ok); }
+.timeline__item--room_started strong { color: var(--academy-2); }
+.page--wide { max-width: 1100px; }
+.card--flush { padding: 0; overflow: hidden; }
+.detail-page .student-panel__body { background: var(--surface-2); min-height: 420px; }
+.back { align-self: flex-start; }
+.toolbar-row { display: flex; gap: 10px; }
+.search { height: 36px; width: 280px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); }
+.search:focus { outline: none; border-color: var(--academy-2); box-shadow: 0 0 0 3px rgba(43, 82, 80, 0.15); }
+.table--list { margin: 0; }
+.table--list th, .table--list td { padding: 10px 14px; }
+.table--list th { background: var(--surface-2); }
+.th-btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; font-weight: 560; }
+.row-link { cursor: pointer; }
+.row-link:hover td, .row-link:focus-visible td { background: var(--brass-soft); }
+.mini-bar { display: inline-block; width: 60px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin-right: 8px; vertical-align: middle; }
+.mini-bar span { display: block; height: 100%; background: var(--academy-2); }

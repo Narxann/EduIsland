@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { Period } from '../../api/types'
 import { useSettings } from '../../lib/settings'
 import { BoardCards } from './panel/BoardCards'
 import { SelectionToolbar } from './panel/SelectionToolbar'
@@ -60,7 +61,8 @@ export function ClassroomPage({ source, onAuthFailed, onClassName }: { source: D
   }, [])
 
   const focusedStudent = students.find((s) => s.student_code === focused) ?? null
-  const { detail, error: detailError, loading } = useStudentDetail(source, focused, data)
+  const [period, setPeriod] = useState<Period>('week')
+  const { detail, stale, error: detailError, loading } = useStudentDetail(source, focused, data, period)
 
   return (
     <div className="classroom">
@@ -103,6 +105,9 @@ export function ClassroomPage({ source, onAuthFailed, onClassName }: { source: D
             key={focusedStudent.student_code}
             student={focusedStudent}
             detail={detail}
+            stale={stale}
+            period={period}
+            onPeriod={setPeriod}
             loading={loading}
             error={detailError}
             now={now}

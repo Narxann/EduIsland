@@ -110,7 +110,7 @@ def test_classroom_metrics_and_no_game_points():
     phys = next(x for x in det["subjects"] if x["subject"] == "physics")
     assert phys["rooms_practiced"] == 2 and phys["rooms_total"] == 8
     assert det["wrong_answer_detail_available"] is False
-    assert {a["type"] for a in det["activity"]} == {"exercise_completed"}
+    assert {a["type"] for a in det["activity"]} == {"exercise_completed", "room_started"}
 
 
 def test_registration_order_and_50_students():
@@ -121,3 +121,48 @@ def test_registration_order_and_50_students():
     assert time.perf_counter() - t < 1.0
     assert [s["student_code"] for s in d["students"]] == codes
     assert [s["order"] for s in d["students"]] == list(range(1, 51))
+
+
+def test_period_filter_series_and_summary():
+    code, h = new_class()
+    now = time.time()
+    t0 = today_start(now)
+    s = add_student(code, "Ганаа", [
+        att(1, t0 + 30, attempts=1),                 # unuudur 10
+        att(2, t0 - 3 * 86400, attempts=2),          # 3 honogiin umnu 5
+        att(3, t0 - 20 * 86400, attempts=1),         # 20 honogiin umnu 10
+        att(4, t0 - 60 * 86400, attempts=1),         # 60 honogiin umnu 10
+    ])
+    url = f"/teacher/classes/{code}/students/{s}"
+    day = client.get(url + "?period=day", headers=h).json()
+    assert len(day["knowledge_series"]) == 24 and day["period_summary"]["knowledge_gained"] == 10
+    assert day["knowledge_series"][-1]["total"] == 35            # umnuh onoo hurimtlagdana
+    week = client.get(url + "?period=week", headers=h).json()
+    assert len(week["knowledge_series"]) == 7 and week["period_summary"]["knowledge_gained"] == 15
+    month = client.get(url + "?period=month", headers=h).json()
+    assert len(month["knowledge_series"]) == 30 and month["period_summary"]["attempts"] == 3
+    allp = client.get(url + "?period=all", headers=h).json()
+    assert allp["period_summary"]["knowledge_gained"] == 35 and allp["knowledge_series"][0]["total"] == 10
+    assert client.get(url + "?period=year", headers=h).status_code == 422
+
+
+def test_question_enrichment_and_room_completion():
+    code, h = new_class()
+    now = time.time()
+    # physics ch1 room2 = quiz (phy-1-001..), physics ch1 room1 = lab3d (4 alham + asuult = s5)
+    ev = [
+        {**att(1, now - 500, attempts=3, hints=1, ch=1, room=2), "qid": "phy-1-001", "skill_id": "2.1"},
+        {**att(2, now - 400, attempts=2, ch=1, room=2), "qid": "phy-1-002", "skill_id": "2.1"},
+        {**att(3, now - 300, attempts=1, ch=1, room=1), "qid": "physics-1.1-s5", "skill_id": "2.1"},
+    ]
+    s = add_student(code, "Хонгор", ev)
+    d = client.get(f"/teacher/classes/{code}/students/{s}", headers=h).json()
+    weak = d["weak_skills"][0]
+    first = next(i for i in weak["items"] if i["qid"] == "phy-1-001")
+    assert first["question"]["text"].startswith("Машин 2 цагт") and first["question"]["correct_answer"] == "60 км/ц"
+    assert first["first_try"] is False and first["attempts"] == 3
+    types = [a["type"] for a in d["activity"]]
+    assert "room_completed" in types                       # lab3d tugsgoliin asuult = uruu duussan
+    room1 = d["subjects"][0]["chapters"][0]["rooms"][0]
+    assert room1["completed"] is True and room1["title"]
+    assert d["overview"]["rooms_completed"] == 1

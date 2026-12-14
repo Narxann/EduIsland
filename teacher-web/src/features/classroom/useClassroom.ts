@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, type Session } from '../../api/client'
-import type { ClassroomResponse, StudentDetail } from '../../api/types'
+import type { ClassroomResponse, Period, StudentDetail } from '../../api/types'
 
 export const POLL_MS = 15_000
 export const DELAY_WARN_MS = 60_000
@@ -81,7 +81,7 @@ export function useClassroom(source: DataSource): ClassroomState {
   return { data, sync, lastSuccess, error, authFailed, refresh: () => void load() }
 }
 
-export function useStudentDetail(source: DataSource, studentCode: string | null, classroom: ClassroomResponse | null) {
+export function useStudentDetail(source: DataSource, studentCode: string | null, classroom: ClassroomResponse | null, period: Period = 'all') {
   const [detail, setDetail] = useState<StudentDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -101,9 +101,9 @@ export function useStudentDetail(source: DataSource, studentCode: string | null,
         if (import.meta.env.DEV && source.kind === 'fixture') {
           const s = classroom?.students.find((x) => x.student_code === studentCode)
           if (!s) throw new Error('Сурагч олдсонгүй')
-          d = (await import('./fixtures')).makeFixtureStudent(s)
+          d = (await import('./fixtures')).makeFixtureStudent(s, period)
         } else {
-          d = await api.student(source.session as Session, studentCode)
+          d = await api.student(source.session as Session, studentCode, period)
         }
         if (alive) setDetail(d)
       } catch (e) {
@@ -117,8 +117,7 @@ export function useStudentDetail(source: DataSource, studentCode: string | null,
       alive = false
     }
     // angi shinechlegdeh burt delgerengui ch shinechlegdene
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [studentCode, source.kind, source.session, lastSync])
+  }, [studentCode, source.kind, source.session, lastSync, period])
 
-  return { detail: detail?.student_code === studentCode ? detail : null, error, loading }
+  return { detail: detail?.student_code === studentCode && detail.period.name === period ? detail : null, stale: detail?.student_code === studentCode ? detail : null, error, loading }
 }

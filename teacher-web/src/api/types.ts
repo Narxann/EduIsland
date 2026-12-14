@@ -53,9 +53,36 @@ export interface ClassroomResponse {
   last_event_ts: number | null
 }
 
+export type Period = 'day' | 'week' | 'month' | 'all'
+
+export interface QuestionInfo {
+  kind: 'question' | 'lab_step'
+  text: string
+  options: string[]
+  correct_answer: string | null
+  explanation: string | null
+}
+
+export interface AttemptView {
+  qid: string | null
+  ts: number
+  attempts: number
+  hints_used: number
+  sec: number | null
+  subject: string | null
+  chapter: number | null
+  room: number | null
+  first_try: boolean
+  question: QuestionInfo | null
+}
+
 export interface RoomStat {
   room: number
+  title: string | null
+  topic: string | null
   practiced: boolean
+  completed: boolean
+  completion_known: boolean
   attempts?: number
   first_try_acc?: number
   hints?: number
@@ -69,12 +96,17 @@ export interface SubjectStat {
   name: string
   rooms_total: number
   rooms_practiced: number
+  rooms_completed: number
   knowledge: number
   attempts: number
+  knowledge_in_period: number
+  attempts_in_period: number
+  first_try_acc: number | null
+  recent: AttemptView[]
   chapters: { chapter: number; name: string; rooms: RoomStat[] }[]
 }
 
-export interface WeakSkill {
+export interface SkillSummary {
   skill_id: string
   subject: string | null
   n: number
@@ -82,10 +114,13 @@ export interface WeakSkill {
   first_try_acc: number
   hints: number
   extra_attempts: number
-  items: { qid: string | null; ts: number; attempts: number; hints_used: number; sec: number | null; chapter: number | null; room: number | null }[]
 }
 
-export type ActivityType = 'exercise_completed' | 'teacher_help_requested'
+export interface WeakSkill extends SkillSummary {
+  items: AttemptView[]
+}
+
+export type ActivityType = 'exercise_completed' | 'teacher_help_requested' | 'room_started' | 'room_completed'
 
 export interface ActivityItem {
   type: ActivityType
@@ -93,9 +128,11 @@ export interface ActivityItem {
   subject: string | null
   chapter: number | null
   room: number | null
+  room_title?: string | null
   attempts?: number | null
   hints_used?: number | null
   qid?: string | null
+  question?: string | null
 }
 
 export interface StudentDetail {
@@ -109,15 +146,22 @@ export interface StudentDetail {
     attempts: number
     first_try_acc: number | null
     today_active_sec: number
+    today_attempts: number
+    today_knowledge: number
     total_active_sec: number
+    active_days: number
     first_activity_ts: number | null
     last_activity_ts: number | null
     help_requests_today: number
     help_requests_total: number
-    last_location: { subject: string | null; chapter: number | null; room: number | null } | null
+    rooms_completed: number
+    last_location: { subject: string | null; chapter: number | null; room: number | null; room_title: string | null } | null
   }
-  knowledge_series: { date: string; gained: number; total: number }[]
+  period: { name: Period; start_ts: number }
+  period_summary: { knowledge_gained: number; attempts: number; first_try_acc: number | null; active_sec: number; help_requests: number }
+  knowledge_series: { label: string; start_ts: number; gained: number; total: number }[]
   subjects: SubjectStat[]
+  skills: SkillSummary[]
   weak_skills: WeakSkill[]
   wrong_answer_detail_available: boolean
   activity: ActivityItem[]

@@ -5,6 +5,7 @@ import { clearSession, loadSession, saveSession } from './auth/session'
 import { fixtureSize } from './features/classroom/fixtureFlag'
 import { ClassroomPage } from './features/classroom/ClassroomPage'
 import type { DataSource } from './features/classroom/useClassroom'
+import { ProgressPage } from './features/progress/ProgressPage'
 import { AppShell } from './layout/AppShell'
 import { routeFromHash, type Route } from './layout/nav'
 import { PlannedPage } from './pages/PlannedPage'
@@ -59,8 +60,9 @@ export function App() {
       onLogout={logout}
     >
       {route === 'classroom' && <ClassroomPage source={source} onAuthFailed={logout} onClassName={setClassName} />}
+      {route === 'progress' && <ProgressPage source={source} />}
       {route === 'settings' && <SettingsPage onLogout={logout} />}
-      {route !== 'classroom' && route !== 'settings' && <PlannedPage id={route} />}
+      {(route === 'dashboard' || route === 'assignments' || route === 'ai') && <PlannedPage id={route} />}
     </AppShell>
   )
 }
