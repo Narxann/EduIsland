@@ -44,6 +44,9 @@ class LocalStore:
         create table if not exists class_settings (
             class_code text primary key, grading_enabled int, knowledge_weight real, knowledge_target real,
             approved_at real, updated_at real);
+        create table if not exists ai_reports (
+            report_id text primary key, class_code text, kind text, period text, created_at real,
+            stats text, content text);
         """)
         # huuchin db-d avatar bagana baihgui bol nemne
         cols = [r[1] for r in self.db.execute("pragma table_info(students)")]
@@ -85,7 +88,7 @@ class LocalStore:
             "select * from students where class_code=? order by created_at", (code,))]
 
     # ---- erunhii CRUD (daalgavar, buleg). JSON baganuudyg text-eer hadgalna ----
-    JSON_COLS = {"members", "questions", "target_ids", "answers"}
+    JSON_COLS = {"members", "questions", "target_ids", "answers", "stats", "content"}
 
     def _decode(self, r) -> dict:
         d = dict(r)

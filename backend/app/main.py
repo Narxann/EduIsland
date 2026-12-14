@@ -335,3 +335,8 @@ app.include_router(make_router(store, teacher_class))
 from . import dashboard as _dashboard  # noqa: E402
 
 app.include_router(_dashboard.make_router(store, teacher_class, student_model))
+
+# ---------- Teacher Web v2: AI tuslah (Phase 5) ----------
+from . import ai_assistant as _ai  # noqa: E402
+
+app.include_router(_ai.make_router(store, teacher_class, student_model))

@@ -8,10 +8,10 @@ import type { DataSource } from './features/classroom/useClassroom'
 import { ProgressPage } from './features/progress/ProgressPage'
 import { AssignmentsPage } from './features/assignments/AssignmentsPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
+import { AiPage } from './features/ai/AiPage'
 import { useClassroom } from './features/classroom/useClassroom'
 import { AppShell } from './layout/AppShell'
 import { routeFromHash, type Route } from './layout/nav'
-import { PlannedPage } from './pages/PlannedPage'
 import { SettingsPage } from './pages/SettingsPage'
 
 export function App() {
@@ -77,7 +77,10 @@ export function App() {
       {route === 'settings' && <SettingsPage onLogout={logout} />}
       {route === 'assignments' && <AssignmentsRoute source={source} targets={assignTargets} onConsumed={clearTargets} />}
       {route === 'dashboard' && <DashboardPage session={source.kind === 'api' ? source.session ?? null : null} />}
-      {route === 'ai' && <PlannedPage id={route} />}
+      {route === 'ai' && <AiPage session={source.kind === 'api' ? source.session ?? null : null} onGenerateAssignment={() => {
+            setAssignTargets([])
+            navigate('assignments')
+          }} />}
     </AppShell>
   )
 }

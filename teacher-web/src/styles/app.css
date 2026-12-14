@@ -388,3 +388,31 @@ h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacin
 @media (max-width: 1180px) { .kpi-row { grid-template-columns: repeat(3, 1fr); } .dash-grid { grid-template-columns: 1fr; } .dash-grid__wide { grid-column: span 1; } }
 .dash .subject-bars .bars__row { grid-template-columns: 130px 1fr 48px; }
 .dash .bars__label { white-space: nowrap; }
+
+/* ---------- Phase 5: AI tuslah ---------- */
+.notice--soft { background: var(--academy-soft); border-color: #c4d6d1; color: var(--academy); }
+.ai-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; }
+.form-actions--start { justify-content: flex-start; }
+.report-list li { align-items: center; }
+.linkish { border: 0; background: none; padding: 0; color: var(--academy); font-weight: 600; cursor: pointer; text-align: left; }
+.linkish:hover { text-decoration: underline; }
+.ai-chat { display: flex; flex-direction: column; min-height: 420px; }
+.chat { flex: 1; overflow-y: auto; max-height: 460px; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 10px; }
+.bubble { max-width: 88%; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; white-space: pre-wrap; }
+.bubble p { margin: 0; }
+.bubble--teacher { align-self: flex-end; background: var(--academy); color: #f7f3ea; border-bottom-right-radius: 4px; }
+.bubble--assistant { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.bubble--error { background: var(--err-soft); border-color: #e5b8b1; color: var(--err); }
+.chat__input { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.chat__input input { flex: 1; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); }
+.report { display: flex; flex-direction: column; gap: 14px; }
+.kpi-row--4 { grid-template-columns: repeat(4, 1fr); }
+.report .kpi { border: 1px solid var(--line); border-radius: var(--radius); }
+.report__text h3 { margin-top: 12px; }
+.report__text p, .report__text li { font-size: 14px; line-height: 1.6; }
+@media (max-width: 1180px) { .ai-grid { grid-template-columns: 1fr; } }
+@media print {
+  .sidebar, .ai-grid, .page__head, .notice, .report .btn { display: none !important; }
+  .shell { display: block; }
+  .main, .page { overflow: visible; height: auto; }
+}

@@ -28,7 +28,7 @@ function Kpi({ title, value, children }: { title: string; value: string; childre
   )
 }
 
-function ActivityChart({ s }: { s: Dashboard['activity_series'] }) {
+export function ActivityChart({ s }: { s: Dashboard['activity_series'] }) {
   const W = 960, H = 220, P = { l: 34, r: 34, t: 12, b: 24 }
   const n = s.length
   const maxA = Math.max(4, ...s.map((x) => x.attempts))

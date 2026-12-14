@@ -1,5 +1,6 @@
 // Backend-tei harilcah heseg. Token-iig zuvhun sessionStorage-d hadgalna (tab haahad ustana).
 import type {
+  AiReport,
   Assignment,
   AssignmentDetail,
   AssignmentInput,
@@ -74,4 +75,9 @@ export const api = {
   generate: (s: Session, g: GenerateInput) => call<{ questions: AssignmentQuestion[] }>(`${cls(s)}/assignments/generate`, s, json('POST', g)),
   dashboard: (s: Session, period: Period) => call<Dashboard>(`${cls(s)}/dashboard?period=${period}`, s),
   setGrading: (s: Session, g: { enabled: boolean; weight: number; target: number; approved: boolean }) => call<Grading>(`${cls(s)}/grading`, s, json('PUT', g)),
+  aiReports: (s: Session) => call<AiReport[]>(`${cls(s)}/ai/reports`, s),
+  aiReport: (s: Session, id: string) => call<AiReport>(`${cls(s)}/ai/reports/${enc(id)}`, s),
+  aiMakeReport: (s: Session, period: Period, kind: 'weekly' | 'manual') => call<AiReport>(`${cls(s)}/ai/report`, s, json('POST', { period, kind })),
+  aiAsk: (s: Session, question: string, period: Period, history: { role: 'teacher' | 'assistant'; text: string }[]) =>
+    call<{ answer: string; redacted: boolean }>(`${cls(s)}/ai/ask`, s, json('POST', { question, period, history })),
 }

@@ -290,3 +290,21 @@ export interface Dashboard {
   assignments: { today_assignment: { available: true; count: number; title: string | null; deadline: number | null }; assignment_completion: { available: true; value: number | null; done: number; total: number } }
   grading: Grading & { rows: { student_code: string; nickname: string; knowledge: number; points: number }[] | null }
 }
+
+// ---------- AI tuslah (Phase 5) ----------
+export interface AiReportContent {
+  summary: string
+  strengths: string[]
+  weaknesses: string[]
+  trends: string
+  strategies: string[]
+}
+
+export interface AiReport {
+  report_id: string
+  kind: 'weekly' | 'manual'
+  period: Period
+  created_at: number
+  content: AiReportContent
+  stats?: Pick<Dashboard, 'overview' | 'previous' | 'activity_series' | 'subjects' | 'weak_topics' | 'student_count'>
+}
