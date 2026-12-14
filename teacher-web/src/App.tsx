@@ -7,6 +7,7 @@ import { ClassroomPage } from './features/classroom/ClassroomPage'
 import type { DataSource } from './features/classroom/useClassroom'
 import { ProgressPage } from './features/progress/ProgressPage'
 import { AssignmentsPage } from './features/assignments/AssignmentsPage'
+import { DashboardPage } from './features/dashboard/DashboardPage'
 import { useClassroom } from './features/classroom/useClassroom'
 import { AppShell } from './layout/AppShell'
 import { routeFromHash, type Route } from './layout/nav'
@@ -75,7 +76,8 @@ export function App() {
       {route === 'progress' && <ProgressPage source={source} />}
       {route === 'settings' && <SettingsPage onLogout={logout} />}
       {route === 'assignments' && <AssignmentsRoute source={source} targets={assignTargets} onConsumed={clearTargets} />}
-      {(route === 'dashboard' || route === 'ai') && <PlannedPage id={route} />}
+      {route === 'dashboard' && <DashboardPage session={source.kind === 'api' ? source.session ?? null : null} />}
+      {route === 'ai' && <PlannedPage id={route} />}
     </AppShell>
   )
 }

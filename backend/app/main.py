@@ -330,3 +330,8 @@ def student_detail(student_code: str, period: str = "all", cls: dict = Depends(t
 
 # ---------- Teacher Web v2: daalgavar (Phase 3) ----------
 app.include_router(make_router(store, teacher_class))
+
+# ---------- Teacher Web v2: dashboard (Phase 4) ----------
+from . import dashboard as _dashboard  # noqa: E402
+
+app.include_router(_dashboard.make_router(store, teacher_class, student_model))

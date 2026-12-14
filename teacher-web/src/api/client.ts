@@ -6,6 +6,8 @@ import type {
   AssignmentQuestion,
   ClassroomResponse,
   CurriculumSubject,
+  Dashboard,
+  Grading,
   GenerateInput,
   Group,
   Period,
@@ -70,4 +72,6 @@ export const api = {
   review: (s: Session, id: string, student: string, scores: (number | null)[]) =>
     call<Submission>(`${cls(s)}/assignments/${enc(id)}/submissions/${enc(student)}/review`, s, json('POST', { scores })),
   generate: (s: Session, g: GenerateInput) => call<{ questions: AssignmentQuestion[] }>(`${cls(s)}/assignments/generate`, s, json('POST', g)),
+  dashboard: (s: Session, period: Period) => call<Dashboard>(`${cls(s)}/dashboard?period=${period}`, s),
+  setGrading: (s: Session, g: { enabled: boolean; weight: number; target: number; approved: boolean }) => call<Grading>(`${cls(s)}/grading`, s, json('PUT', g)),
 }

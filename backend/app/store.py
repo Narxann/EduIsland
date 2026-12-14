@@ -41,6 +41,9 @@ class LocalStore:
             submission_id text primary key, assignment_id text, student_code text, class_code text, answers text,
             total_score real, status text, submitted_at real, reviewed_at real,
             unique (assignment_id, student_code));
+        create table if not exists class_settings (
+            class_code text primary key, grading_enabled int, knowledge_weight real, knowledge_target real,
+            approved_at real, updated_at real);
         """)
         # huuchin db-d avatar bagana baihgui bol nemne
         cols = [r[1] for r in self.db.execute("pragma table_info(students)")]

@@ -256,3 +256,37 @@ export interface GenerateInput {
   count: number
   question_type: 'short_answer' | 'multiple_choice'
 }
+
+// ---------- Dashboard (Phase 4) ----------
+export interface PeriodAgg {
+  attempts: number
+  knowledge: number
+  first_try_acc: number | null
+  active_sec: number
+  active_students: number
+}
+
+export interface Grading {
+  enabled: boolean
+  weight: number
+  target: number
+  approved_at: number | null
+  max_weight: number
+}
+
+export type RiskCode = 'low_predicted_success' | 'inactive' | 'help_requested_today'
+
+export interface Dashboard {
+  class: { class_code: string; grade: number; name: string }
+  period: { name: Period; start_ts: number }
+  student_count: number
+  overview: PeriodAgg & { help_requests: number; students_never_active: number }
+  previous: PeriodAgg
+  activity_series: { label: string; start_ts: number; attempts: number; active_students: number; knowledge: number }[]
+  subjects: { subject: string; name: string; attempts: number; first_try_acc: number | null; knowledge: number; avg_room_coverage: number | null; rooms_total: number }[]
+  weak_topics: { skill_id: string; subject: string | null; attempts: number; first_try_acc: number; hints: number; students: number; struggling_students: number }[]
+  at_risk: { student_code: string; nickname: string; attempts: number; reasons: { code: RiskCode; value: number }[] }[]
+  at_risk_model: string
+  assignments: { today_assignment: { available: true; count: number; title: string | null; deadline: number | null }; assignment_completion: { available: true; value: number | null; done: number; total: number } }
+  grading: Grading & { rows: { student_code: string; nickname: string; knowledge: number; points: number }[] | null }
+}
