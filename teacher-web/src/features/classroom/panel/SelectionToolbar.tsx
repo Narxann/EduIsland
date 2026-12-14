@@ -4,10 +4,12 @@ interface Props {
   onClear: () => void
   onSelectAll: () => void
   onFit: () => void
+  /** null bol daalgavriin sistem ashiglah bolomjgui (jishee ni test fixture) */
+  onAssign: (() => void) | null
 }
 
-/** Dood togtmol toolbar: songoson suragchiin too, daalgavar (backend baihgui tul idevhgui). */
-export function SelectionToolbar({ count, total, onClear, onSelectAll, onFit }: Props) {
+/** Dood togtmol toolbar: songoson suragchiin too, songoson suragchid daalgavar ugeh. */
+export function SelectionToolbar({ count, total, onClear, onSelectAll, onFit, onAssign }: Props) {
   return (
     <div className="toolbar" role="toolbar" aria-label="Сонголт" onPointerDown={(e) => e.stopPropagation()}>
       <span className="toolbar__count">
@@ -20,11 +22,17 @@ export function SelectionToolbar({ count, total, onClear, onSelectAll, onFit }: 
         Цуцлах
       </button>
       <span className="toolbar__sep" />
-      <span className="toolbar__assign" title="Даалгаврын backend (хүснэгт, API) хараахан байхгүй. 3-р шатанд хэрэгжинэ.">
-        <button type="button" className="btn btn--primary" disabled aria-describedby="assign-unavailable">
+      <span className="toolbar__assign">
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={() => onAssign?.()}
+          disabled={!onAssign || count === 0}
+          title={!onAssign ? 'Тест fixture горимд даалгавар өгөх боломжгүй' : count === 0 ? 'Эхлээд сурагч сонгоно уу' : undefined}
+        >
           Даалгавар өгөх
         </button>
-        <span id="assign-unavailable" className="toolbar__note">Даалгаврын систем бэлэн болоогүй</span>
+        {!onAssign && <span className="toolbar__note">Fixture горимд ажиллахгүй</span>}
       </span>
       <span className="toolbar__sep" />
       <button type="button" className="btn btn--ghost" onClick={onFit} title="Ангийг бүтнээр харуулах">

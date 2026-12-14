@@ -1,5 +1,9 @@
 import type { ClassroomResponse } from '../../../api/types'
-import { formatClock } from '../../../lib/format'
+import { formatClock, formatDateTime } from '../../../lib/format'
+
+function formatDeadline(ts: number) {
+  return `хугацаа ${formatDateTime(ts)}`
+}
 import type { SyncState } from '../useClassroom'
 
 interface Props {
@@ -23,10 +27,30 @@ function Card({ title, value, sub, muted = false }: { title: string; value: stri
 /** Angiin sambar: 4 tusdaa kart + sinkiin tuluv. Hicheel tus burin uzuulelt Dashboard-d. */
 export function BoardCards({ data, sync, lastSuccess, error, onRefresh }: Props) {
   const b = data?.board
+  const ta = b?.today_assignment
+  const ac = b?.assignment_completion
   return (
     <div className="board" role="region" aria-label="Ангийн самбар">
-      <Card title="Өнөөдрийн даалгавар" value="—" sub="Даалгаврын систем 3-р шатанд" muted />
-      <Card title="Даалгавар гүйцэтгэсэн хувь" value="—" sub="Даалгавар үүсгэх боломжгүй байна" muted />
+      {ta && ta.available ? (
+        <Card
+          title="Өнөөдрийн даалгавар"
+          value={ta.count ? String(ta.count) : '0'}
+          sub={ta.title ? `${ta.title}${ta.deadline ? ` · ${formatDeadline(ta.deadline)}` : ''}` : 'Идэвхтэй даалгавар алга'}
+          muted={!ta.count}
+        />
+      ) : (
+        <Card title="Өнөөдрийн даалгавар" value="—" sub={b ? 'Даалгаврын систем холбогдоогүй' : 'Ачаалж байна…'} muted />
+      )}
+      {ac && ac.available ? (
+        <Card
+          title="Даалгавар гүйцэтгэсэн хувь"
+          value={ac.value == null ? '—' : `${Math.round(ac.value * 100)}%`}
+          sub={ac.total ? `${ac.done}/${ac.total} гүйцэтгэл (идэвхтэй даалгавар)` : 'Идэвхтэй даалгавар алга'}
+          muted={ac.value == null}
+        />
+      ) : (
+        <Card title="Даалгавар гүйцэтгэсэн хувь" value="—" sub={b ? 'Даалгаврын систем холбогдоогүй' : 'Ачаалж байна…'} muted />
+      )}
       <Card
         title="Ангийн дундаж мэдлэгийн оноо"
         value={b?.class_avg_knowledge == null ? '—' : String(b.class_avg_knowledge)}

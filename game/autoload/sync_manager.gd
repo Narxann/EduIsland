@@ -6,8 +6,13 @@ extends Node
 ## Neg utsand olon profile baij boloh tul neg udaad neg suragchiin event-iig ilgeene.
 
 signal status_changed(pending: int, online: bool)
+## Bagshiin daalgavar (Teacher Web v2, Phase 3) shinechlegdehed
+signal assignments_changed
 
 const QUEUE_PATH := "user://queue.json"
+const ASSIGN_PATH := "user://assignments.json"         # suragch bureer suuld tatsan daalgavar (offline-d haragdana)
+const OUTBOX_PATH := "user://assignment_outbox.json"   # internetgui uyed ilgeesen hariult
+const ASSIGN_REFRESH_SEC := 60.0
 const CONFIG_PATH := "user://config.json"
 const DEFAULT_API := "http://127.0.0.1:8000"   # deploy hiisnii daraa Render-iin URL-aar solino
 const BATCH := 50
@@ -20,6 +25,13 @@ var _busy := false
 var _sending_code := ""
 var _http: HTTPRequest
 var _timer: Timer
+# ---- daalgavar ----
+var assignments := {}        # student_code -> {"list": [...], "fetched_at": unix}
+var outbox: Array = []       # [{assignment_id, class_code, student_code, answers, ts}]
+var _ahttp: HTTPRequest
+var _abusy := false
+var _areq := {}              # odoo yavj bui huselt: {"kind": "fetch"/"submit", ...}
+var _last_fetch := 0.0
 
 
 func _ready() -> void:
@@ -31,10 +43,22 @@ func _ready() -> void:
 	_http.timeout = 15.0
 	add_child(_http)
 	_http.request_completed.connect(_on_done)
+	_ahttp = HTTPRequest.new()
+	_ahttp.timeout = 15.0
+	add_child(_ahttp)
+	_ahttp.request_completed.connect(_on_assign_done)
+	var a = _read(ASSIGN_PATH)
+	if a is Dictionary:
+		assignments = a
+	var o = _read(OUTBOX_PATH)
+	if o is Array:
+		outbox = o
 	_timer = Timer.new()
 	_timer.wait_time = RETRY_SEC
 	_timer.autostart = true
-	_timer.timeout.connect(try_sync)
+	_timer.timeout.connect(func():
+		try_sync()
+		try_assignments())
 	add_child(_timer)
 	call_deferred("try_sync")
 
@@ -125,6 +149,10 @@ func _on_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArr
 		for e in queue:
 			if e["student_code"] == _sending_code:
 				e["student_code"] = new_code
+		for o in outbox:
+			if o["student_code"] == _sending_code:
+				o["student_code"] = new_code
+		_save_json(OUTBOX_PATH, outbox)
 		SaveManager.save_profiles()
 	_save()
 	_set_online(true)
@@ -145,6 +173,120 @@ func _avatar_of(code: String) -> Dictionary:
 func _set_online(v: bool) -> void:
 	online = v
 	status_changed.emit(queue.size(), online)
+	if v:
+		try_assignments()
+
+
+# ---------- bagshiin daalgavar ----------
+# Teacher Web-ees ilgeesen daalgavriig tatna. Internetgui bol suuld tatsan jagsaalt haragdana,
+# ilgeesen hariult outbox-d hadgalagdaj internet orj irehed yavna (event_id shig davhardahgui:
+# server (assignment_id, student_code)-oor neg l hariult hadgalna).
+
+## Odoogiin suragchiin daalgavar (cache). Outbox-d baigaa bol "pending" tuluvtei.
+func my_assignments() -> Array:
+	var p := GameState.profile()
+	var code := str(p.get("student_code", ""))
+	var list: Array = assignments.get(code, {}).get("list", [])
+	var out := []
+	for a in list:
+		var x: Dictionary = a.duplicate(true)
+		for o in outbox:
+			if o["assignment_id"] == x["assignment_id"] and o["student_code"] == code:
+				x["status"] = "pending"
+		out.append(x)
+	return out
+
+
+func assignments_fetched_at() -> float:
+	var code := str(GameState.profile().get("student_code", ""))
+	return float(assignments.get(code, {}).get("fetched_at", 0.0))
+
+
+## Server-ees daalgavar tatah bolomjtoi yu (angiin kod, server ugsun suragchiin kod heregtei)
+func can_fetch_assignments() -> bool:
+	var p := GameState.profile()
+	var code := str(p.get("student_code", ""))
+	return str(p.get("class_code", "")) != "" and code != "" and not code.begins_with("local-")
+
+
+func try_assignments(force := false) -> void:
+	if _abusy:
+		return
+	if not outbox.is_empty():
+		_send_outbox()
+		return
+	if not can_fetch_assignments():
+		return
+	var now := Time.get_unix_time_from_system()
+	if not force and now - _last_fetch < ASSIGN_REFRESH_SEC:
+		return
+	var p := GameState.profile()
+	var url := "%s/student/assignments?class_code=%s&student_code=%s" % [api_base,
+		str(p["class_code"]).uri_encode(), str(p["student_code"]).uri_encode()]
+	_areq = {"kind": "fetch", "student_code": str(p["student_code"])}
+	_abusy = true
+	_last_fetch = now
+	if _ahttp.request(url) != OK:
+		_abusy = false
+
+
+## Hariult ilgeeh. Ehleed outbox-d hadgalna (internetgui ch aldagdahgui), daraa ni ilgeene.
+func submit_assignment(assignment_id: String, answers: Array) -> void:
+	var p := GameState.profile()
+	var code := str(p.get("student_code", ""))
+	outbox = outbox.filter(func(o): return not (o["assignment_id"] == assignment_id and o["student_code"] == code))
+	outbox.append({"assignment_id": assignment_id, "class_code": str(p.get("class_code", "")),
+		"student_code": code, "answers": answers.map(func(x): return str(x).substr(0, 300)),
+		"ts": Time.get_unix_time_from_system()})
+	_save_json(OUTBOX_PATH, outbox)
+	assignments_changed.emit()
+	try_assignments()
+
+
+func _send_outbox() -> void:
+	# server jinhene kod ugugduugui (local-) hariultyg daraa ni ilgeene
+	var o: Dictionary = {}
+	for x in outbox:
+		if not str(x["student_code"]).begins_with("local-") and str(x["class_code"]) != "":
+			o = x
+			break
+	if o.is_empty():
+		return
+	_areq = {"kind": "submit", "assignment_id": o["assignment_id"], "student_code": o["student_code"]}
+	_abusy = true
+	var body := {"class_code": o["class_code"], "student_code": o["student_code"], "answers": o["answers"]}
+	var err := _ahttp.request("%s/student/assignments/%s/submit" % [api_base, str(o["assignment_id"]).uri_encode()],
+		["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(body))
+	if err != OK:
+		_abusy = false
+
+
+func _on_assign_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+	_abusy = false
+	var req := _areq
+	_areq = {}
+	if result != HTTPRequest.RESULT_SUCCESS:
+		return   # internetgui: outbox, cache hevee uldene
+	var data = JSON.parse_string(body.get_string_from_utf8())
+	if req.get("kind") == "fetch":
+		if code == 200 and data is Dictionary:
+			assignments[req["student_code"]] = {"list": data.get("assignments", []), "fetched_at": Time.get_unix_time_from_system()}
+			_save_json(ASSIGN_PATH, assignments)
+			assignments_changed.emit()
+		return
+	# submit: 200 = hadgalagdsan. 404/409/422 = dahin ilgeeh utgagui (daalgavar ustsan, bagsh unelsen) -> outbox-oos hasna
+	if code == 200 or code == 404 or code == 409 or code == 422:
+		outbox = outbox.filter(func(o): return not (o["assignment_id"] == req["assignment_id"] and o["student_code"] == req["student_code"]))
+		_save_json(OUTBOX_PATH, outbox)
+		_last_fetch = 0.0
+		assignments_changed.emit()
+		try_assignments(true)
+
+
+func _save_json(path: String, v) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(v))
 
 
 func _save() -> void:

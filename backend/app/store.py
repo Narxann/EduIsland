@@ -31,6 +31,16 @@ class LocalStore:
             session_id text primary key, student_code text, class_code text,
             started_at real, last_heartbeat real, ended_at real);
         create index if not exists presence_class_idx on presence(class_code, last_heartbeat);
+        create table if not exists class_groups (
+            group_id text primary key, class_code text, name text, members text, created_at real);
+        create table if not exists assignments (
+            assignment_id text primary key, class_code text, kind text, title text, instructions text,
+            subject text, chapter int, room int, questions text, total_score real, deadline real,
+            target_kind text, target_ids text, source text, status text, created_at real, published_at real);
+        create table if not exists assignment_submissions (
+            submission_id text primary key, assignment_id text, student_code text, class_code text, answers text,
+            total_score real, status text, submitted_at real, reviewed_at real,
+            unique (assignment_id, student_code));
         """)
         # huuchin db-d avatar bagana baihgui bol nemne
         cols = [r[1] for r in self.db.execute("pragma table_info(students)")]
@@ -70,6 +80,53 @@ class LocalStore:
     def class_students(self, code: str) -> list[dict]:
         return [dict(r) for r in self.db.execute(
             "select * from students where class_code=? order by created_at", (code,))]
+
+    # ---- erunhii CRUD (daalgavar, buleg). JSON baganuudyg text-eer hadgalna ----
+    JSON_COLS = {"members", "questions", "target_ids", "answers"}
+
+    def _decode(self, r) -> dict:
+        d = dict(r)
+        for k in self.JSON_COLS & d.keys():
+            if isinstance(d[k], str):
+                d[k] = json.loads(d[k])
+        return d
+
+    def _encode(self, row: dict) -> dict:
+        return {k: (json.dumps(v, ensure_ascii=False) if k in self.JSON_COLS and v is not None else v) for k, v in row.items()}
+
+    def insert(self, table: str, row: dict) -> None:
+        row = self._encode(row)
+        cols = ",".join(row)
+        with self.lock:
+            self.db.execute(f"insert into {table} ({cols}) values ({','.join('?' * len(row))})", list(row.values()))
+            self.db.commit()
+
+    def upsert(self, table: str, row: dict, conflict: str) -> None:
+        row = self._encode(row)
+        cols = ",".join(row)
+        upd = ",".join(f"{k}=excluded.{k}" for k in row if k not in conflict.split(","))
+        with self.lock:
+            self.db.execute(f"insert into {table} ({cols}) values ({','.join('?' * len(row))}) "
+                            f"on conflict({conflict}) do update set {upd}", list(row.values()))
+            self.db.commit()
+
+    def update(self, table: str, key: str, value, fields: dict) -> None:
+        fields = self._encode(fields)
+        with self.lock:
+            self.db.execute(f"update {table} set {','.join(f'{k}=?' for k in fields)} where {key}=?",
+                            [*fields.values(), value])
+            self.db.commit()
+
+    def delete(self, table: str, key: str, value) -> None:
+        with self.lock:
+            self.db.execute(f"delete from {table} where {key}=?", (value,))
+            self.db.commit()
+
+    def select(self, table: str, where: dict, order: str | None = None, desc: bool = False) -> list[dict]:
+        q = f"select * from {table} where " + " and ".join(f"{k}=?" for k in where)
+        if order:
+            q += f" order by {order}{' desc' if desc else ''}"
+        return [self._decode(r) for r in self.db.execute(q, list(where.values()))]
 
     def heartbeat(self, row: dict) -> None:
         """Togloomiin idevhtei session-ii heartbeat. Neg session = neg mur."""
@@ -130,6 +187,31 @@ class SupabaseStore:
 
     def class_students(self, code: str) -> list[dict]:
         return self._get("students", {"class_code": f"eq.{code}", "select": "*", "order": "created_at"})
+
+    # ---- erunhii CRUD (PostgREST). jsonb baganuud shuud dict/list ----
+    def insert(self, table: str, row: dict) -> None:
+        self._post(table, row, "return=minimal")
+
+    def upsert(self, table: str, row: dict, conflict: str) -> None:
+        r = self.c.post(f"{self.base}/{table}", headers={**self.h, "Prefer": "resolution=merge-duplicates,return=minimal"},
+                        params={"on_conflict": conflict}, json=row)
+        r.raise_for_status()
+
+    def update(self, table: str, key: str, value, fields: dict) -> None:
+        r = self.c.patch(f"{self.base}/{table}", headers={**self.h, "Prefer": "return=minimal"},
+                         params={key: f"eq.{value}"}, json=fields)
+        r.raise_for_status()
+
+    def delete(self, table: str, key: str, value) -> None:
+        r = self.c.delete(f"{self.base}/{table}", headers=self.h, params={key: f"eq.{value}"})
+        r.raise_for_status()
+
+    def select(self, table: str, where: dict, order: str | None = None, desc: bool = False) -> list[dict]:
+        params = {k: f"eq.{v}" for k, v in where.items()}
+        params["select"] = "*"
+        if order:
+            params["order"] = f"{order}.{'desc' if desc else 'asc'}"
+        return self._get(table, params)
 
     def heartbeat(self, row: dict) -> None:
         r = self.c.post(f"{self.base}/rpc/presence_heartbeat", headers=self.h, json={

@@ -10,7 +10,7 @@ import { useClassroom, useStudentDetail, type DataSource } from './useClassroom'
 
 const PANEL_W = 440
 
-export function ClassroomPage({ source, onAuthFailed, onClassName }: { source: DataSource; onAuthFailed: () => void; onClassName: (n: string) => void }) {
+export function ClassroomPage({ source, onAuthFailed, onClassName, onAssign }: { source: DataSource; onAuthFailed: () => void; onClassName: (n: string) => void; onAssign: (codes: string[]) => void }) {
   const { data, sync, lastSuccess, error, authFailed, refresh } = useClassroom(source)
   const { settings } = useSettings()
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
@@ -120,6 +120,7 @@ export function ClassroomPage({ source, onAuthFailed, onClassName }: { source: D
           onClear={clear}
           onSelectAll={() => setSelected(new Set(students.map((s) => s.student_code)))}
           onFit={() => rigApi.current?.fit()}
+          onAssign={source.kind === 'api' ? () => onAssign([...selected]) : null}
         />
       </div>
     </div>

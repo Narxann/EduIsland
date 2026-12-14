@@ -44,8 +44,8 @@ export interface ClassroomResponse {
   online_window_sec: number
   students: ClassroomStudent[]
   board: {
-    today_assignment: Unavailable
-    assignment_completion: Unavailable
+    today_assignment: Unavailable | { available: true; count: number; title: string | null; deadline: number | null }
+    assignment_completion: Unavailable | { available: true; value: number | null; done: number; total: number }
     class_avg_knowledge: number | null
     active_students: number | null
     student_count: number
@@ -165,4 +165,94 @@ export interface StudentDetail {
   weak_skills: WeakSkill[]
   wrong_answer_detail_available: boolean
   activity: ActivityItem[]
+}
+
+// ---------- Daalgavar (Phase 3) ----------
+export type AssignmentKind = 'game_level' | 'custom'
+export type TargetKind = 'class' | 'students' | 'group'
+export type AssignmentStatus = 'draft' | 'published' | 'archived'
+
+export interface AssignmentQuestion {
+  text: string
+  answer: string
+  score: number
+  options: string[]
+}
+
+export interface AssignmentInput {
+  kind: AssignmentKind
+  title: string
+  instructions: string
+  subject: string | null
+  chapter: number | null
+  room: number | null
+  questions: AssignmentQuestion[]
+  deadline: number | null
+  target_kind: TargetKind
+  target_ids: string[]
+  source: 'teacher' | 'ai'
+}
+
+export interface Assignment extends AssignmentInput {
+  assignment_id: string
+  class_code: string
+  total_score: number
+  status: AssignmentStatus
+  created_at: number
+  published_at: number | null
+  target_count: number
+  done_count: number
+  completion: number | null
+  overdue: boolean
+}
+
+export interface SubmissionAnswer {
+  answer: string
+  auto_correct: boolean
+  score: number
+  needs_review: boolean
+  teacher_score: number | null
+}
+
+export interface Submission {
+  submission_id: string
+  answers: SubmissionAnswer[]
+  total_score: number
+  status: 'submitted' | 'graded'
+  submitted_at: number
+  reviewed_at: number | null
+}
+
+export type StudentAssignmentStatus = 'not_started' | 'in_progress' | 'practiced' | 'completed' | 'not_submitted' | 'needs_review' | 'graded'
+
+export interface AssignmentDetail extends Assignment {
+  per_student: {
+    student_code: string
+    nickname: string
+    status: StudentAssignmentStatus
+    completed_at: number | null
+    attempts?: number
+    score?: number | null
+    submission: Submission | null
+  }[]
+}
+
+export interface Group {
+  group_id: string
+  name: string
+  members: string[]
+}
+
+export interface CurriculumSubject {
+  subject: string
+  name: string
+  chapters: { chapter: number; name: string; rooms: { room: number; title: string; topic: string | null; completion_detectable: boolean }[] }[]
+}
+
+export interface GenerateInput {
+  subject: 'physics' | 'math'
+  topic: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  count: number
+  question_type: 'short_answer' | 'multiple_choice'
 }

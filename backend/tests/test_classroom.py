@@ -101,7 +101,7 @@ def test_classroom_metrics_and_no_game_points():
     assert st["knowledge_score"] == 18 and st["today_active_sec"] == 60
     assert st["progress"]["rooms_practiced"] == 2 and st["progress"]["rooms_total"] == 11
     assert d["board"]["class_avg_knowledge"] == 18
-    assert d["board"]["today_assignment"]["available"] is False
+    assert d["board"]["today_assignment"]["count"] == 0 and d["board"]["assignment_completion"]["value"] is None
     flat = str(d).lower()
     assert "coin" not in flat and "game_points" not in flat
 

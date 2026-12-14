@@ -10,6 +10,7 @@ signal navigate(id: String)
 const ITEMS := [
 	["map", "gi/treasure-map", "Газрын зураг", "M"],
 	["journal", "gi/spell-book", "Даалгаврын тэмдэглэл", "L"],
+	["assignments", "gi/scroll-unfurled", "Багшийн даалгавар", ""],
 	["character", "gi/wizard-face", "Дүр", "C"],
 	["inventory", "gi/knapsack", "Цүнх ба дэлгүүр", "I"],
 	["progress", "gi/trophy-cup", "Миний явц", ""],

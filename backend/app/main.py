@@ -17,6 +17,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from . import llm
+from .assignments import board_assignment_stats, make_router
 from .classroom import build_classroom, build_student_detail
 from .features import FEATURES, label, make_features
 from .model import StudentModel, TeacherCluster
@@ -309,7 +310,10 @@ def presence_heartbeat(body: HeartbeatIn):
 def classroom(cls: dict = Depends(teacher_class)):
     """Virtual angi: suragch bur (burtgeliin daraallaar), presence, unuudriin hugatsaa, medlegiin onoo, sambar."""
     c = store.class_students(cls["class_code"])
-    return build_classroom(cls, c, store.class_events(cls["class_code"]), store.class_presence(cls["class_code"]))
+    ev = store.class_events(cls["class_code"])
+    out = build_classroom(cls, c, ev, store.class_presence(cls["class_code"]))
+    out["board"].update(board_assignment_stats(store, cls, c, ev, out["server_time"]))
+    return out
 
 
 @app.get("/teacher/classes/{class_code}/students/{student_code}")
@@ -322,3 +326,7 @@ def student_detail(student_code: str, period: str = "all", cls: dict = Depends(t
         raise HTTPException(422, "period: day | week | month | all")
     return build_student_detail(st, store.class_events(cls["class_code"]), store.class_presence(cls["class_code"]),
                                 period=period)
+
+
+# ---------- Teacher Web v2: daalgavar (Phase 3) ----------
+app.include_router(make_router(store, teacher_class))

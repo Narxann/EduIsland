@@ -19,10 +19,12 @@ const SCREENS := {
 	"inventory": preload("res://ui/screens/inventory_screen.gd"),
 	"progress": preload("res://ui/screens/progress_screen.gd"),
 	"settings": preload("res://ui/screens/settings_screen.gd"),
+	# Teacher Web v2 (Phase 3): bagshiin daalgavar
+	"assignments": preload("res://ui/screens/assignments_screen.gd"),
 }
 ## Zuun rail + status haragdah delgetsvvd (bvten orgontoi, 760 bagana bish)
-const RAIL_SCREENS := ["world3d", "journal", "character", "inventory", "progress", "settings"]
-const RAIL_ID := {"journal": "journal", "character": "character", "inventory": "inventory", "progress": "progress", "settings": "settings"}
+const RAIL_SCREENS := ["world3d", "journal", "assignments", "character", "inventory", "progress", "settings"]
+const RAIL_ID := {"journal": "journal", "assignments": "assignments", "character": "character", "inventory": "inventory", "progress": "progress", "settings": "settings"}
 # 3D delgets deed bariin ard hurtel durgene (v2: HUD 3D deer davhtsana)
 const FULL_BLEED := ["world", "island3d", "lab", "world3d"]
 ## Navigatsi (2026-12-11): BUH 3D = B-iin ertonts (world3d). A-iin 3D delgetsuud (delhii zurag,

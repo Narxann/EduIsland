@@ -1,5 +1,17 @@
 // Backend-tei harilcah heseg. Token-iig zuvhun sessionStorage-d hadgalna (tab haahad ustana).
-import type { ClassroomResponse, Period, StudentDetail } from './types'
+import type {
+  Assignment,
+  AssignmentDetail,
+  AssignmentInput,
+  AssignmentQuestion,
+  ClassroomResponse,
+  CurriculumSubject,
+  GenerateInput,
+  Group,
+  Period,
+  StudentDetail,
+  Submission,
+} from './types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
@@ -37,8 +49,25 @@ async function call<T>(path: string, session?: Session, init: RequestInit = {}):
 
 const enc = encodeURIComponent
 
+const cls = (s: Session) => `/teacher/classes/${enc(s.classCode)}`
+const json = (method: string, body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) })
+
 export const api = {
   classroom: (s: Session) => call<ClassroomResponse>(`/teacher/classes/${enc(s.classCode)}/classroom`, s),
   student: (s: Session, studentCode: string, period: Period = 'all') =>
     call<StudentDetail>(`/teacher/classes/${enc(s.classCode)}/students/${enc(studentCode)}?period=${period}`, s),
+  curriculum: (s: Session) => call<CurriculumSubject[]>(`${cls(s)}/curriculum`, s),
+  groups: (s: Session) => call<Group[]>(`${cls(s)}/groups`, s),
+  createGroup: (s: Session, name: string, members: string[]) => call<Group>(`${cls(s)}/groups`, s, json('POST', { name, members })),
+  deleteGroup: (s: Session, id: string) => call<{ ok: boolean }>(`${cls(s)}/groups/${enc(id)}`, s, json('DELETE')),
+  assignments: (s: Session) => call<Assignment[]>(`${cls(s)}/assignments`, s),
+  assignment: (s: Session, id: string) => call<AssignmentDetail>(`${cls(s)}/assignments/${enc(id)}`, s),
+  createAssignment: (s: Session, a: AssignmentInput) => call<Assignment>(`${cls(s)}/assignments`, s, json('POST', a)),
+  updateAssignment: (s: Session, id: string, a: AssignmentInput) => call<Assignment>(`${cls(s)}/assignments/${enc(id)}`, s, json('PUT', a)),
+  publishAssignment: (s: Session, id: string) => call<Assignment>(`${cls(s)}/assignments/${enc(id)}/publish`, s, json('POST', { approved: true })),
+  archiveAssignment: (s: Session, id: string) => call<Assignment>(`${cls(s)}/assignments/${enc(id)}/archive`, s, json('POST')),
+  deleteAssignment: (s: Session, id: string) => call<{ ok: boolean }>(`${cls(s)}/assignments/${enc(id)}`, s, json('DELETE')),
+  review: (s: Session, id: string, student: string, scores: (number | null)[]) =>
+    call<Submission>(`${cls(s)}/assignments/${enc(id)}/submissions/${enc(student)}/review`, s, json('POST', { scores })),
+  generate: (s: Session, g: GenerateInput) => call<{ questions: AssignmentQuestion[] }>(`${cls(s)}/assignments/generate`, s, json('POST', g)),
 }
