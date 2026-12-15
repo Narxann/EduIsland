@@ -18,7 +18,7 @@ AI Changemakers 100x100 Capstone төсөл · C түвшин (ML + GenAI) · 5 
 | Хэсэг | Технологи | Хавтас |
 |---|---|---|
 | Сурагчийн тоглоом (Android + Web) | Godot 4.7 (Compatibility renderer, low-poly 3D), GDScript | `game/` |
-| Багшийн вэб самбар | React + Vite | `web/` |
+| Багшийн вэб (Teacher Web v2) | React + TypeScript + Vite + React Three Fiber | `teacher-web/` |
 | Backend API | FastAPI (Python) | `backend/` |
 | Өгөгдлийн сан | Supabase Postgres | `supabase/` |
 | ML загвар | scikit-learn, Google Colab | `ml/` |

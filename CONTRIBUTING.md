@@ -3,7 +3,7 @@
 ## Хэн юуг хариуцах вэ
 | Хүн | Үндсэн хавтас | Branch |
 |---|---|---|
-| Нараа (архитектур, backend, ML) | `backend/`, `ml/`, `supabase/`, `game/autoload/`, `web/` | `feat/...` |
+| Нараа (архитектур, backend, ML) | `backend/`, `ml/`, `supabase/`, `game/autoload/`, `teacher-web/` | `feat/...` |
 | Гишүүн 1: Математик | `game/content/math/`, математикийн арлын art | `content/math` |
 | Гишүүн 2: Физик | `game/content/physics/`, физикийн арлын art | `content/physics` |
 | Гишүүн 3: Мэдээлэл зүй | `game/content/informatics/` | `content/informatics` |
