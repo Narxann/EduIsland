@@ -42,7 +42,7 @@ Web demo zuvhun shuugch/bagsh komp'yuteroos togloj uzehed. Suragchid APK ashigla
 2. `cd deploy/game-web && npx vercel deploy --prod` -> ehnii udaa project ner `eduisland-play`.
 3. Hemjee: ~85MB (pck ~45MB + wasm ~40MB). Vercel Hobby CLI upload 1 deploy-d 100MB hurtel.
    Asset nemehdee hemjeeg hyanana.
-4. Backend-iin `CORS_ORIGINS`-d `https://eduisland-play.vercel.app` bii (`render.yaml`).
+4. Backend-iin `CORS_ORIGINS`-d `https://eduisland-play.vercel.app` bii, `CORS_ORIGIN_REGEX` ni Vercel-iin deploy burdiin hayagiig (`...-narxanns-projects.vercel.app`) zuvshuurnu (`render.yaml`).
 
 ## Hemjee bagasgah (APK, web)
 `export_presets.cfg`-iin `exclude_filter` ashiglagdahgui asset-uudyg hasna (tatsan bagtsuud, ashiglagdahgui sketchfab, testuud).

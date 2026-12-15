@@ -26,4 +26,6 @@ services:
         value: gemini-2.5-flash-lite
       - key: CORS_ORIGINS        # bagshiin web + togloomyn web demo (taslalaar)
         value: https://eduisland-teacher.vercel.app,https://eduisland-play.vercel.app
+      - key: CORS_ORIGIN_REGEX   # Vercel-iin deploy burdiin hayag (zuvhun manai team)
+        value: ^https://eduisland-(teacher|play)(-[a-z0-9-]+)?-narxanns-projects\.vercel\.app$
       # ALLOW_OPEN_CLASS_CREATE-g production-d HEZEE CH bvv nem

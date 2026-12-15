@@ -30,7 +30,10 @@ load_dotenv()
 app = FastAPI(title="EduIsland API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "*").split(","),
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()],
+    # Vercel deploy burd tusdaa hayag ogdog (eduisland-teacher-<hash>-<team>.vercel.app).
+    # Zuvhun uuriin team-iin hayagiig zuvshuurnu: CORS_ORIGIN_REGEX env-ees
+    allow_origin_regex=os.getenv("CORS_ORIGIN_REGEX") or None,
     allow_methods=["*"],
     allow_headers=["*"],
 )
