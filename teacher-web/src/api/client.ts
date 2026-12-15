@@ -24,6 +24,12 @@ import type {
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
+/** Render-iin unegui server 15 min hereglegdeegui bol untdag (sereh ~1 min).
+ * Web neegdmegts serveriig sereene: bagsh nevtreh hurtel ihenhdee bolchihno. */
+export function warmUpApi(): void {
+  fetch(API_URL + '/health').catch(() => undefined)
+}
+
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
     super(message)

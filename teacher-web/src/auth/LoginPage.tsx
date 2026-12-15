@@ -12,6 +12,7 @@ export function LoginPage({ onAccount, onLegacy }: Props) {
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const [busy, setBusy] = useState(false)
+  const [slow, setSlow] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const submit = async (e: FormEvent) => {
@@ -19,6 +20,8 @@ export function LoginPage({ onAccount, onLegacy }: Props) {
     if (!a.trim() || !b.trim()) return setError(mode === 'account' ? 'Нэвтрэх нэр, нууц үгээ оруулна уу.' : 'Ангийн код болон багшийн түлхүүрээ оруулна уу.')
     setBusy(true)
     setError(null)
+    // 4 sec-ees urt bol server untaj baisan (Render unegui) gej haruulna
+    const t = window.setTimeout(() => setSlow(true), 4000)
     try {
       if (mode === 'account') {
         const r = await api.login(a.trim(), b)
@@ -40,6 +43,8 @@ export function LoginPage({ onAccount, onLegacy }: Props) {
             : 'Алдаа гарлаа',
       )
     } finally {
+      window.clearTimeout(t)
+      setSlow(false)
       setBusy(false)
     }
   }
@@ -71,7 +76,7 @@ export function LoginPage({ onAccount, onLegacy }: Props) {
         </label>
         {error && <div className="notice notice--error" role="alert">{error}</div>}
         <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
-          {busy ? 'Шалгаж байна…' : 'Нэвтрэх'}
+          {busy ? (slow ? 'Сервер асч байна… (1 минут хүртэл)' : 'Шалгаж байна…') : 'Нэвтрэх'}
         </button>
         <p className="muted small">
           {mode === 'account'

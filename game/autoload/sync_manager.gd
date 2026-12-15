@@ -21,7 +21,7 @@ const OUTBOX_PATH := "user://assignment_outbox.json"   # internetgui uyed ilgees
 const ASSIGN_REFRESH_SEC := 60.0
 const HEARTBEAT_SEC := 30.0      # server 90 sek dotor heartbeat ireegui bol offline gej uzne
 const CONFIG_PATH := "user://config.json"
-const DEFAULT_API := "http://127.0.0.1:8000"   # deploy hiisnii daraa Render-iin URL-aar solino
+const DEFAULT_API := "https://eduisland-api.onrender.com"   # Render backend. Local test: user://config.json-d api_base
 const BATCH := 50
 const RETRY_SEC := 30.0
 

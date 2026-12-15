@@ -1,19 +1,29 @@
-# Render.com: New + -> Blueprint -> ene repo. Env-uudiig Render dashboard deer oruulna.
+# Render.com: Dashboard -> New + -> Blueprint -> ene repo -> Apply.
+# Nuuts utguud (sync: false) Render ehleh uyed asuuna. Repo-d HEZEE CH key bichihgui.
 services:
   - type: web
     name: eduisland-api
     runtime: python
     rootDir: backend
-    plan: free
+    plan: free                  # start-up bolohod starter ($7/sar) -> untahgui
+    region: singapore           # Mongol ruu hamgiin oir Render bus
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    autoDeploy: true
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"        # scikit-learn==1.6.1 wheel-tei
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_KEY
-        sync: false
+        sync: false             # sb_secret_... (publishable bish!)
       - key: GEMINI_API_KEY
         sync: false
-      - key: CORS_ORIGINS
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-2.5-flash-lite
+      - key: CORS_ORIGINS        # bagshiin web-iin Vercel hayag (taslalaar olon bolno)
         value: https://eduisland-teacher.vercel.app
+      # ALLOW_OPEN_CLASS_CREATE-g production-d HEZEE CH bvv nem
