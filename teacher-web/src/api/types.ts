@@ -308,3 +308,47 @@ export interface AiReport {
   content: AiReportContent
   stats?: Pick<Dashboard, 'overview' | 'previous' | 'activity_series' | 'subjects' | 'weak_topics' | 'student_count'>
 }
+
+// ---------- Burtgel, admin, elselt (Phase 6) ----------
+export type Role = 'teacher' | 'admin'
+
+export interface User {
+  teacher_id: string
+  username: string
+  display_name: string
+  role: Role
+  active: boolean
+  must_change_password: boolean
+}
+
+export interface ClassInfo {
+  class_code: string
+  name: string
+  grade: number
+}
+
+export type EnrollmentStatus = 'pending' | 'active' | 'rejected' | 'removed'
+
+export interface EnrollmentStudent {
+  student_code: string
+  nickname: string
+  class_code: string
+  status: EnrollmentStatus
+  manual: boolean
+  created_at: number | null
+  requested_at: number | null
+  decided_at: number | null
+  class_name?: string
+}
+
+export interface AdminTeacher extends User {
+  classes: string[]
+  created_at: number
+  temporary_password?: string
+}
+
+export interface AdminClass extends ClassInfo {
+  teacher_ids: string[]
+  counts: Record<EnrollmentStatus, number>
+  join_approval: boolean
+}

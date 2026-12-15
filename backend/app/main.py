@@ -17,6 +17,8 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from . import llm
+from .accounts import Auth, resolve_student
+from .accounts import make_router as accounts_router
 from .assignments import board_assignment_stats, make_router
 from .classroom import build_classroom, build_student_detail
 from .features import FEATURES, label, make_features
@@ -34,6 +36,7 @@ app.add_middleware(
 )
 
 store = make_store()
+auth = Auth(store)
 student_model = StudentModel()
 teacher_cluster = TeacherCluster()
 
@@ -92,12 +95,17 @@ def _hash(token: str) -> str:
 
 
 def teacher_class(class_code: str, authorization: str = Header(default="")) -> dict:
-    """Bagshiin token shalgana: Authorization: Bearer <token>"""
+    """Bagshiin erh shalgana: Authorization: Bearer <token>.
+    Hoyr helber: (1) huuchin angiin tulhuur, (2) bagshiin burtgeliin session (zuvhun uuriin angi).
+    Admin angiin hicheel, daalgavar, dund handahgui."""
     c = store.get_class(class_code.upper())
     token = authorization.removeprefix("Bearer ").strip()
-    if not c or not token or not secrets.compare_digest(c["token_hash"], _hash(token)):
-        raise HTTPException(401, "Ангийн код эсвэл багшийн түлхүүр буруу")
-    return c
+    if c and token and secrets.compare_digest(c["token_hash"], _hash(token)):
+        return c
+    u = auth.user_from_token(token)
+    if c and u and u["role"] == "teacher" and c["class_code"] in auth.classes_of(u["teacher_id"]):
+        return c
+    raise HTTPException(401, "Ангийн код эсвэл багшийн түлхүүр буруу")
 
 
 def _load_avatar(v):
@@ -161,22 +169,21 @@ def sync(body: SyncIn):
     cls = store.get_class(body.class_code.upper())
     if not cls:
         raise HTTPException(404, "Ангийн код олдсонгүй")
-    code = body.student_code
-    if code.startswith("local-") or not code:
-        # anh udaa serverd orj irj baigaa suragch: jinhene kod ugnu
-        code = "S-" + secrets.token_hex(3).upper()
-    store.upsert_student(code, cls["class_code"], body.nickname[:30], _clean_avatar(body.avatar))
+    # anh udaa irj bui suragch: jinhene kod ugnu, elseltiin tuluv (pending/active) togtoono.
+    # Garaar nemsen ijil nertei suragch baival tuund holbono. Suragch neg angid: event tuunii angid hadgalagdana.
+    code, enrollment = resolve_student(store, cls, body.student_code, body.nickname, _clean_avatar(body.avatar))
+    home = (store.get_student(code) or {}).get("class_code") or cls["class_code"]
     rows, accepted = [], []
     for e in body.events:
         eid, typ = e.get("event_id"), e.get("type")
         if not eid or typ not in ("attempt", "help"):
             continue
         payload = {k: v for k, v in e.items() if k not in ("event_id", "type", "ts")}
-        rows.append({"event_id": eid, "student_code": code, "class_code": cls["class_code"],
+        rows.append({"event_id": eid, "student_code": code, "class_code": home,
                      "type": typ, "ts": float(e.get("ts", time.time())), "payload": payload})
         accepted.append(eid)
     store.insert_events(rows)
-    return {"accepted": accepted, "student_code": code}
+    return {"accepted": accepted, "student_code": code, "enrollment": enrollment}
 
 
 @app.post("/teacher/classes")
@@ -340,3 +347,6 @@ app.include_router(_dashboard.make_router(store, teacher_class, student_model))
 from . import ai_assistant as _ai  # noqa: E402
 
 app.include_router(_ai.make_router(store, teacher_class, student_model))
+
+# ---------- Teacher Web v2: burtgel, admin, elselt (Phase 6) ----------
+app.include_router(accounts_router(store, auth))

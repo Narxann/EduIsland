@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { ClassInfo } from '../api/types'
 import { NAV, type Route } from './nav'
 
 interface Props {
@@ -8,10 +9,13 @@ interface Props {
   classCode: string
   isFixture: boolean
   onLogout: () => void
+  userName: string | null
+  classes: ClassInfo[]
+  onSwitchClass: (code: string) => void
   children: ReactNode
 }
 
-export function AppShell({ route, onNavigate, classLabel, classCode, isFixture, onLogout, children }: Props) {
+export function AppShell({ route, onNavigate, classLabel, classCode, isFixture, onLogout, userName, classes, onSwitchClass, children }: Props) {
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -43,8 +47,15 @@ export function AppShell({ route, onNavigate, classLabel, classCode, isFixture, 
         <div className="sidebar__foot">
           {isFixture && <div className="fixture-flag">ТЕСТ FIXTURE · бодит өгөгдөл биш</div>}
           <div className="class-chip">
-            <span className="class-chip__name">{classLabel}</span>
+            {classes.length > 1 ? (
+              <select className="class-switch" value={classCode} onChange={(e) => onSwitchClass(e.target.value)} aria-label="Анги солих">
+                {classes.map((c) => <option key={c.class_code} value={c.class_code}>{c.name} анги</option>)}
+              </select>
+            ) : (
+              <span className="class-chip__name">{classLabel}</span>
+            )}
             <span className="mono">{classCode}</span>
+            {userName && <span className="class-chip__user">{userName}</span>}
           </div>
           <button type="button" className="btn btn--ghost btn--block" onClick={onLogout}>
             Гарах

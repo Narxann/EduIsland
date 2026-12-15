@@ -1,7 +1,8 @@
-import { API_URL } from '../api/client'
+import { API_URL, type Session } from '../api/client'
+import { EnrollmentPanel } from '../features/enrollment/EnrollmentPanel'
 import { useSettings } from '../lib/settings'
 
-export function SettingsPage({ onLogout }: { onLogout: () => void }) {
+export function SettingsPage({ onLogout, session }: { onLogout: () => void; session: Session | null }) {
   const { settings, update } = useSettings()
   return (
     <div className="page">
@@ -33,10 +34,7 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
         </dl>
         <button type="button" className="btn btn--ghost" onClick={onLogout}>Ангиас гарах</button>
       </section>
-      <section className="card">
-        <h3>Админ, ангийн удирдлага</h3>
-        <p className="muted small">Багшийн бүртгэл, олон анги, элсэлтийн хүсэлт 6-р шатанд хэрэгжинэ.</p>
-      </section>
+      {session && <EnrollmentPanel session={session} />}
     </div>
   )
 }

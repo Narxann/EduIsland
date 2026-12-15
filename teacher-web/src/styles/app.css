@@ -416,3 +416,15 @@ h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacin
   .shell { display: block; }
   .main, .page { overflow: visible; height: auto; }
 }
+
+/* ---------- Phase 6: burtgel, admin, elselt ---------- */
+.login--single { grid-template-columns: 1fr; place-items: center; }
+.class-switch { background: transparent; color: #fbf6ea; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 4px 6px; font-weight: 600; }
+.class-switch option { color: var(--ink); }
+.class-chip__user { color: #b9c6c1; font-size: 12px; margin-top: 2px; }
+.enroll h4 { margin: 14px 0 6px; font-size: 13px; }
+.class-code { background: var(--brass-soft); padding: 2px 8px; border-radius: 6px; color: #5c4a26; letter-spacing: 0.04em; }
+.btn-row { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.secret { font-size: 22px; padding: 12px; background: var(--surface-2); border: 1px dashed var(--line-2); border-radius: 8px; text-align: center; user-select: all; }
+.mini-select { height: 28px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); font-size: 12px; }
+.pick-grid--sm { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); max-height: 140px; }

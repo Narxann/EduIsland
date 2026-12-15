@@ -79,7 +79,12 @@ func _refresh() -> void:
 	var items: Array = SyncManager.my_assignments()
 	if items.is_empty():
 		var msg := "Одоогоор багшаас ирсэн даалгавар алга."
-		if not SyncManager.can_fetch_assignments():
+		var enr: String = SyncManager.enrollment()
+		if enr == "pending":
+			msg = "Багш таныг ангид батлахыг хүлээж байна. Батласны дараа даалгавар энд гарна. Дасгалаа хийсээр байгаарай, оноо чинь хадгалагдана."
+		elif enr == "rejected" or enr == "removed":
+			msg = "Багш ангийн бүртгэлийг баталгаажуулаагүй байна. Ангийн кодоо шалгаад багштайгаа ярилцаарай."
+		elif not SyncManager.can_fetch_assignments():
 			msg = "Ангийн кодоо оруулж, нэг дасгал синк хийсний дараа багшийн даалгавар энд гарна."
 		elif SyncManager.assignments_fetched_at() == 0.0:
 			msg = "Интернэттэй үед багшийн даалгаврыг татна."

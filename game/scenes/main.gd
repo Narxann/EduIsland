@@ -57,6 +57,7 @@ func _ready() -> void:
 	theme = load("res://ui/theme/eduisland_theme.tres")
 	add_child(_sky())
 
+	SyncManager.enrollment_changed.connect(_on_enrollment)
 	_content = Control.new()
 	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_content)
@@ -245,6 +246,17 @@ func _build_toast() -> void:
 		tw.tween_property(_toast, "modulate:a", 0.0, 0.25)
 		tw.tween_callback(func(): _toast.visible = false))
 	add_child(_toast_timer)
+
+
+## Angid elseltiin tuluv uurchlugduhud neg udaa medegdene (aiulgah, shiitgeh ugui)
+func _on_enrollment(status: String) -> void:
+	match status:
+		"pending":
+			toast("Ангид элсэх хүсэлт илгээгдлээ. Багш батлахыг хүлээж байна.", 4.0)
+		"active":
+			toast("Багш таныг ангид нэмлээ!", 3.0)
+		"rejected", "removed":
+			toast("Ангийн бүртгэл баталгаажаагүй. Багштайгаа ярилцаарай.", 4.0)
 
 
 func toast(msg: String, sec := 2.6) -> void:

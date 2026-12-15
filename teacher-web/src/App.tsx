@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { Session } from './api/client'
-import { LoginPage } from './auth/LoginPage'
-import { clearSession, loadSession, saveSession } from './auth/session'
+import { api, type Account, type Session } from './api/client'
+import { ChangePasswordPage, LoginPage } from './auth/LoginPage'
+import { clearSession, loadAccount, loadSession, saveAccount, saveSession } from './auth/session'
+import { AdminApp } from './features/admin/AdminApp'
 import { fixtureSize } from './features/classroom/fixtureFlag'
 import { ClassroomPage } from './features/classroom/ClassroomPage'
 import type { DataSource } from './features/classroom/useClassroom'
@@ -17,6 +18,7 @@ import { SettingsPage } from './pages/SettingsPage'
 export function App() {
   const fx = useMemo(() => fixtureSize(), [])
   const [session, setSession] = useState<Session | null>(() => (fx == null ? loadSession() : null))
+  const [account, setAccount] = useState<Account | null>(() => (fx == null ? loadAccount() : null))
   const [route, setRoute] = useState<Route>(routeFromHash)
   const [className, setClassName] = useState('Анги')
   const [assignTargets, setAssignTargets] = useState<string[] | null>(null)
@@ -29,19 +31,74 @@ export function App() {
   }, [])
 
   const logout = useCallback(() => {
+    const tok = loadAccount()?.token
+    if (tok) void api.logout(tok).catch(() => undefined)
     clearSession()
     setSession(null)
+    setAccount(null)
   }, [])
+
+  const applyAccount = useCallback((a: Account, keepClass?: string) => {
+    saveAccount(a)
+    setAccount(a)
+    const code = a.classes.find((c) => c.class_code === keepClass)?.class_code ?? a.classes[0]?.class_code
+    if (a.user.role === 'teacher' && code) {
+      const s: Session = { classCode: code, token: a.token, mode: 'account' }
+      saveSession(s)
+      setSession(s)
+    } else {
+      saveSession(null)
+      setSession(null)
+    }
+  }, [])
+
+  // dahin achaalahad bagshiin session huchintei esehiig shalgana (dusaasan bol garna)
+  useEffect(() => {
+    const a = loadAccount()
+    if (!a || fx != null) return
+    api
+      .me(a.token)
+      .then((m) => applyAccount({ token: a.token, user: m.user, classes: m.classes }, loadSession()?.classCode))
+      .catch(() => logout())
+  }, [fx, logout, applyAccount])
 
   const source: DataSource | null = useMemo(
     () => (fx != null ? { kind: 'fixture', fixtureSize: fx } : session ? { kind: 'api', session } : null),
     [fx, session],
   )
 
+  if (fx == null && account) {
+    if (account.user.must_change_password) {
+      return (
+        <ChangePasswordPage
+          account={account}
+          onLogout={logout}
+          onDone={() => applyAccount({ ...account, user: { ...account.user, must_change_password: false } }, session?.classCode)}
+        />
+      )
+    }
+    if (account.user.role === 'admin') return <AdminApp account={account} onLogout={logout} />
+    if (!account.classes.length) {
+      return (
+        <div className="login login--single">
+          <div className="login__form card">
+            <h2>Анги оноогоогүй байна</h2>
+            <p className="small">{account.user.display_name}, танд одоогоор анги оноогоогүй байна. Сургуулийн админд хандаж ангиа оноолгоно уу.</p>
+            <button type="button" className="btn btn--ghost btn--block" onClick={logout}>Гарах</button>
+          </div>
+        </div>
+      )
+    }
+  }
+
   if (!source) {
     return (
       <LoginPage
-        onLogin={(s) => {
+        onAccount={(a) => {
+          applyAccount(a)
+          window.location.hash = '#/classroom'
+        }}
+        onLegacy={(s) => {
           saveSession(s)
           setSession(s)
           window.location.hash = '#/classroom'
@@ -63,6 +120,13 @@ export function App() {
       classCode={code}
       isFixture={source.kind === 'fixture'}
       onLogout={logout}
+      userName={account?.user.display_name ?? null}
+      classes={account?.classes ?? []}
+      onSwitchClass={(c) => {
+        if (!account) return
+        applyAccount(account, c)
+        window.location.hash = '#/classroom'
+      }}
     >
       {route === 'classroom' && <ClassroomPage
           source={source}
@@ -74,7 +138,7 @@ export function App() {
           }}
         />}
       {route === 'progress' && <ProgressPage source={source} />}
-      {route === 'settings' && <SettingsPage onLogout={logout} />}
+      {route === 'settings' && <SettingsPage onLogout={logout} session={source.kind === 'api' ? source.session ?? null : null} />}
       {route === 'assignments' && <AssignmentsRoute source={source} targets={assignTargets} onConsumed={clearTargets} />}
       {route === 'dashboard' && <DashboardPage session={source.kind === 'api' ? source.session ?? null : null} />}
       {route === 'ai' && <AiPage session={source.kind === 'api' ? source.session ?? null : null} onGenerateAssignment={() => {

@@ -8,6 +8,8 @@ extends Node
 signal status_changed(pending: int, online: bool)
 ## Bagshiin daalgavar (Teacher Web v2, Phase 3) shinechlegdehed
 signal assignments_changed
+## Angid elselt: "pending" (bagsh batlahyg huleej baina), "active", "rejected", "removed"
+signal enrollment_changed(status: String)
 
 const QUEUE_PATH := "user://queue.json"
 const ASSIGN_PATH := "user://assignments.json"         # suragch bureer suuld tatsan daalgavar (offline-d haragdana)
@@ -169,6 +171,15 @@ func _on_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArr
 				o["student_code"] = new_code
 		_save_json(OUTBOX_PATH, outbox)
 		SaveManager.save_profiles()
+	# elseltiin tuluv (server: Phase 6). Huuchin server ilgeedeggui bol "active" gej uzne
+	var enr := str(data.get("enrollment", "active"))
+	var code_now := new_code if new_code != "" else _sending_code
+	for p in GameState.profiles:
+		if p["student_code"] == code_now and str(p.get("enrollment", "active")) != enr:
+			p["enrollment"] = enr
+			SaveManager.save_profiles()
+			if p["id"] == GameState.current_id:
+				enrollment_changed.emit(enr)
 	_save()
 	_set_online(true)
 	if not ok_ids.is_empty():
@@ -203,7 +214,7 @@ func heartbeat(state := "active") -> void:
 	var p := GameState.profile()
 	var code := str(p.get("student_code", ""))
 	var cls := str(p.get("class_code", ""))
-	var ok := cls != "" and code != "" and not code.begins_with("local-")
+	var ok := cls != "" and code != "" and not code.begins_with("local-") and str(p.get("enrollment", "active")) == "active"
 	# profile solison bol umnuh session-iig duusgana
 	if not _session.is_empty() and _session["student_code"] != code:
 		_post_heartbeat(_session, "ended")
@@ -263,7 +274,12 @@ func assignments_fetched_at() -> float:
 func can_fetch_assignments() -> bool:
 	var p := GameState.profile()
 	var code := str(p.get("student_code", ""))
-	return str(p.get("class_code", "")) != "" and code != "" and not code.begins_with("local-")
+	return str(p.get("class_code", "")) != "" and code != "" and not code.begins_with("local-") and enrollment() == "active"
+
+
+## Odoogiin suragchiin angid elseltiin tuluv (sync hiigdeegui bol "active" gej uzne)
+func enrollment() -> String:
+	return str(GameState.profile().get("enrollment", "active"))
 
 
 func try_assignments(force := false) -> void:

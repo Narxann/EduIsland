@@ -44,15 +44,27 @@ class LocalStore:
         create table if not exists class_settings (
             class_code text primary key, grading_enabled int, knowledge_weight real, knowledge_target real,
             approved_at real, updated_at real);
+        create table if not exists teachers (
+            teacher_id text primary key, username text unique, display_name text, password_hash text,
+            role text, active int, must_change_password int, created_at real);
+        create table if not exists auth_sessions (
+            token_hash text primary key, teacher_id text, created_at real, expires_at real);
+        create table if not exists teacher_classes (
+            teacher_id text, class_code text, primary key (teacher_id, class_code));
         create table if not exists ai_reports (
             report_id text primary key, class_code text, kind text, period text, created_at real,
             stats text, content text);
         """)
-        # huuchin db-d avatar bagana baihgui bol nemne
+        # huuchin db-d shine baganuud baihgui bol nemne (umnuh suragchid 'active')
         cols = [r[1] for r in self.db.execute("pragma table_info(students)")]
-        if "avatar" not in cols:
-            self.db.execute("alter table students add column avatar text")
-            self.db.commit()
+        for col, ddl in [("avatar", "text"), ("status", "text default 'active'"), ("manual", "int default 0"),
+                         ("requested_at", "real"), ("decided_at", "real")]:
+            if col not in cols:
+                self.db.execute(f"alter table students add column {col} {ddl}")
+        scols = [r[1] for r in self.db.execute("pragma table_info(class_settings)")]
+        if "join_approval" not in scols:
+            self.db.execute("alter table class_settings add column join_approval int")
+        self.db.commit()
 
     def create_class(self, row: dict) -> None:
         with self.lock:
@@ -84,8 +96,32 @@ class LocalStore:
             self.db.commit()
 
     def class_students(self, code: str) -> list[dict]:
+        """Zuvhun idevhtei (elselt batlagdsan) suragchid. Huleegdej bui, tatgalzsan, hasagdsan suragch orohgui."""
         return [dict(r) for r in self.db.execute(
-            "select * from students where class_code=? order by created_at", (code,))]
+            "select * from students where class_code=? and coalesce(status, 'active')='active' order by created_at", (code,))]
+
+    def class_students_all(self, code: str) -> list[dict]:
+        return [dict(r) for r in self.db.execute("select * from students where class_code=? order by created_at", (code,))]
+
+    def get_student(self, code: str) -> dict | None:
+        r = self.db.execute("select * from students where student_code=?", (code,)).fetchone()
+        return dict(r) if r else None
+
+    def new_student(self, row: dict) -> None:
+        with self.lock:
+            self.db.execute(
+                "insert into students (student_code, class_code, nickname, created_at, avatar, status, manual, requested_at) "
+                "values (?,?,?,?,?,?,?,?)",
+                (row["student_code"], row["class_code"], row["nickname"], time.time(),
+                 json.dumps(row["avatar"]) if row.get("avatar") else None, row["status"], int(row.get("manual", 0)),
+                 row.get("requested_at")))
+            self.db.commit()
+
+    def all_students(self) -> list[dict]:
+        return [dict(r) for r in self.db.execute("select * from students order by created_at")]
+
+    def all_classes(self) -> list[dict]:
+        return [dict(r) for r in self.db.execute("select * from classes order by created_at")]
 
     # ---- erunhii CRUD (daalgavar, buleg). JSON baganuudyg text-eer hadgalna ----
     JSON_COLS = {"members", "questions", "target_ids", "answers", "stats", "content"}
@@ -192,7 +228,25 @@ class SupabaseStore:
             self._post("events", rows, "resolution=ignore-duplicates,return=minimal")
 
     def class_students(self, code: str) -> list[dict]:
+        return self._get("students", {"class_code": f"eq.{code}", "status": "eq.active", "select": "*", "order": "created_at"})
+
+    def class_students_all(self, code: str) -> list[dict]:
         return self._get("students", {"class_code": f"eq.{code}", "select": "*", "order": "created_at"})
+
+    def get_student(self, code: str) -> dict | None:
+        rows = self._get("students", {"student_code": f"eq.{code}", "select": "*"})
+        return rows[0] if rows else None
+
+    def new_student(self, row: dict) -> None:
+        r = {k: row.get(k) for k in ("student_code", "class_code", "nickname", "avatar", "status", "requested_at")}
+        r["manual"] = bool(row.get("manual"))
+        self._post("students", r, "return=minimal")
+
+    def all_students(self) -> list[dict]:
+        return self._get("students", {"select": "*", "order": "created_at", "limit": "5000"})
+
+    def all_classes(self) -> list[dict]:
+        return self._get("classes", {"select": "*", "order": "created_at"})
 
     # ---- erunhii CRUD (PostgREST). jsonb baganuud shuud dict/list ----
     def insert(self, table: str, row: dict) -> None:

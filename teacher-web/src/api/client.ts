@@ -1,6 +1,12 @@
 // Backend-tei harilcah heseg. Token-iig zuvhun sessionStorage-d hadgalna (tab haahad ustana).
 import type {
+  AdminClass,
+  AdminTeacher,
   AiReport,
+  ClassInfo,
+  EnrollmentStatus,
+  EnrollmentStudent,
+  User,
   Assignment,
   AssignmentDetail,
   AssignmentInput,
@@ -27,9 +33,17 @@ export class ApiError extends Error {
 export interface Session {
   classCode: string
   token: string
+  /** account = bagshiin burtgeliin session, legacy = angiin kod + tulhuur */
+  mode?: 'account' | 'legacy'
 }
 
-async function call<T>(path: string, session?: Session, init: RequestInit = {}): Promise<T> {
+export interface Account {
+  token: string
+  user: User
+  classes: ClassInfo[]
+}
+
+async function call<T>(path: string, session?: Pick<Session, 'token'>, init: RequestInit = {}): Promise<T> {
   let res: Response
   try {
     res = await fetch(API_URL + path, {
@@ -80,4 +94,36 @@ export const api = {
   aiMakeReport: (s: Session, period: Period, kind: 'weekly' | 'manual') => call<AiReport>(`${cls(s)}/ai/report`, s, json('POST', { period, kind })),
   aiAsk: (s: Session, question: string, period: Period, history: { role: 'teacher' | 'assistant'; text: string }[]) =>
     call<{ answer: string; redacted: boolean }>(`${cls(s)}/ai/ask`, s, json('POST', { question, period, history })),
+  // ---- burtgel ----
+  login: (username: string, password: string) =>
+    call<{ token: string; expires_at: number; user: User }>('/auth/login', undefined, json('POST', { username, password })),
+  me: (token: string) => call<{ user: User; classes: ClassInfo[] }>('/auth/me', { token }),
+  logout: (token: string) => call<{ ok: boolean }>('/auth/logout', { token }, json('POST')),
+  changePassword: (token: string, old_password: string, new_password: string) =>
+    call<{ ok: boolean }>('/auth/password', { token }, json('POST', { old_password, new_password })),
+  // ---- elselt (bagsh) ----
+  enrollment: (s: Session) => call<{ join_approval: boolean; students: EnrollmentStudent[] }>(`${cls(s)}/enrollment`, s),
+  decide: (s: Session, student: string, status: Exclude<EnrollmentStatus, 'pending'>) =>
+    call<EnrollmentStudent>(`${cls(s)}/enrollment/${enc(student)}`, s, json('POST', { status })),
+  addStudent: (s: Session, nickname: string) => call<EnrollmentStudent>(`${cls(s)}/students`, s, json('POST', { nickname })),
+  setJoinApproval: (s: Session, v: boolean) => call<{ join_approval: boolean }>(`${cls(s)}/join-approval`, s, json('PUT', { join_approval: v })),
+  // ---- admin ----
+  adminTeachers: (token: string) => call<AdminTeacher[]>('/admin/teachers', { token }),
+  adminCreateTeacher: (token: string, username: string, display_name: string, role: 'teacher' | 'admin') =>
+    call<AdminTeacher>('/admin/teachers', { token }, json('POST', { username, display_name, role })),
+  adminPatchTeacher: (token: string, id: string, p: { display_name?: string; active?: boolean; reset_password?: boolean }) =>
+    call<AdminTeacher>(`/admin/teachers/${enc(id)}`, { token }, json('PATCH', p)),
+  adminClasses: (token: string) => call<AdminClass[]>('/admin/classes', { token }),
+  adminCreateClass: (token: string, name: string, grade: number, teacher_ids: string[]) =>
+    call<AdminClass>('/admin/classes', { token }, json('POST', { name, grade, teacher_ids })),
+  adminClassTeachers: (token: string, code: string, teacher_ids: string[]) =>
+    call<AdminClass>(`/admin/classes/${enc(code)}/teachers`, { token }, json('PUT', { teacher_ids })),
+  adminStudents: (token: string, p: { class_code?: string; status?: string; q?: string }) => {
+    const qs = new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][]).toString()
+    return call<EnrollmentStudent[]>(`/admin/students${qs ? `?${qs}` : ''}`, { token })
+  },
+  adminStudentStatus: (token: string, code: string, status: Exclude<EnrollmentStatus, 'pending'>) =>
+    call<EnrollmentStudent>(`/admin/students/${enc(code)}/status`, { token }, json('POST', { status })),
+  adminTransfer: (token: string, code: string, class_code: string) =>
+    call<EnrollmentStudent>(`/admin/students/${enc(code)}/transfer`, { token }, json('POST', { class_code })),
 }
