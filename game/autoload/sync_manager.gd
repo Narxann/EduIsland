@@ -12,6 +12,10 @@ signal assignments_changed
 signal enrollment_changed(status: String)
 
 const QUEUE_PATH := "user://queue.json"
+# server "ene angi/suragch buruu" (4xx) gej butsaasan event-uud. Ustgahgui, tusad ni hadgalna
+const PARKED_PATH := "user://queue_parked.json"
+# dahin ilgeeh utgagui aldaanuud: 400 buruu ugugdul, 404 angi alga, 409, 422
+const PARK_CODES := [400, 404, 409, 422]
 const ASSIGN_PATH := "user://assignments.json"         # suragch bureer suuld tatsan daalgavar (offline-d haragdana)
 const OUTBOX_PATH := "user://assignment_outbox.json"   # internetgui uyed ilgeesen hariult
 const ASSIGN_REFRESH_SEC := 60.0
@@ -23,6 +27,7 @@ const RETRY_SEC := 30.0
 
 var api_base := DEFAULT_API
 var queue: Array = []
+var parked: Array = []        # gatssan event-uud, apk neeh burt neg udaa dahin oroldono
 var online := false
 var _busy := false
 var _sending_code := ""
@@ -47,6 +52,12 @@ func _ready() -> void:
 	var d = _read(QUEUE_PATH)
 	if d is Array:
 		queue = d
+	# umnuh udaa gatssan event-uudyg dahin neg oroldono (bagsh angiig dahin uusgesen gh met)
+	var pk = _read(PARKED_PATH)
+	if pk is Array and not pk.is_empty():
+		queue.append_array(pk)
+		_save_json(PARKED_PATH, [])
+		_save()
 	_http = HTTPRequest.new()
 	_http.timeout = 15.0
 	add_child(_http)
@@ -149,6 +160,25 @@ func try_sync() -> void:
 
 func _on_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 	_busy = false
+	if result == HTTPRequest.RESULT_SUCCESS and PARK_CODES.has(code):
+		# server holbogdson ch ene suragchiin event-uudyg huleej avahgui baina.
+		# Umnu ni ene event daraallyn ehend gatsaj, busad suragchiin sync-iig buten zogsoodog baisan.
+		# Odoo tedgeeriig parked ruu zuuj, uldsen daraallyg urgeljluulne.
+		var bad_code := _sending_code
+		var bad_class := ""
+		for e in queue:
+			if e["student_code"] == bad_code and str(e.get("class_code", "")) != "":
+				bad_class = str(e["class_code"])
+				break
+		var stuck := queue.filter(func(e): return e["student_code"] == bad_code and str(e.get("class_code", "")) == bad_class)
+		parked.append_array(stuck)
+		queue = queue.filter(func(e): return not (e["student_code"] == bad_code and str(e.get("class_code", "")) == bad_class))
+		_save_json(PARKED_PATH, parked)
+		_save()
+		push_warning("SyncManager: %d event parked (server %d)" % [stuck.size(), code])
+		_set_online(true)
+		try_sync()
+		return
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		_set_online(false)
 		return

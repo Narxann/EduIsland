@@ -9,3 +9,5 @@ os.environ["SQLITE_PATH"] = ":memory:"
 os.environ["SUPABASE_URL"] = ""
 os.environ["SUPABASE_SERVICE_KEY"] = ""
 os.environ["GEMINI_API_KEY"] = ""
+# huuchin testuud /teacher/classes-g nevtrelgui duuddag tul testd l neene
+os.environ["ALLOW_OPEN_CLASS_CREATE"] = "1"

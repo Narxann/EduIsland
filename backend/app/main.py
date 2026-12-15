@@ -187,8 +187,17 @@ def sync(body: SyncIn):
 
 
 @app.post("/teacher/classes")
-def create_class(body: ClassIn):
-    """Bagsh angi uusgene. Token-iig NEG L UDAA haruulna, bagsh hadgalna."""
+def create_class(body: ClassIn, authorization: str = Header(default="")):
+    """Huuchin helberiin angi uusgeh (angiin token butsaana, NEG L UDAA haruulna).
+    Umnu ni hen ch nevtrelgui duudaj boldog baisan. Odoo zuvhun admin session-oor,
+    esvel local hugjuulelt/testd ALLOW_OPEN_CLASS_CREATE=1 uyed l ajillana.
+    Jinhene angi uusgeh zam ni /admin/classes."""
+    if os.getenv("ALLOW_OPEN_CLASS_CREATE") != "1":
+        u = auth.user_from_token(authorization.removeprefix("Bearer ").strip())
+        if not u:
+            raise HTTPException(401, "Нэвтрэх шаардлагатай")
+        if u["role"] != "admin":
+            raise HTTPException(403, "Зөвхөн админ")
     code = f"{body.grade}{body.name[-1:].upper()}-{secrets.randbelow(9000) + 1000}"
     token = secrets.token_urlsafe(16)
     store.create_class({"class_code": code, "grade": body.grade, "name": body.name,

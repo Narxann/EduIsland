@@ -122,3 +122,14 @@ def test_legacy_class_unchanged_and_login_rate_limit_and_transfer():
     assert client.post(f"/admin/students/{r['student_code']}/status", json={"status": "removed"}, headers=H(adm)).json()["status"] == "removed"
     classes = {c["class_code"]: c for c in client.get("/admin/classes", headers=H(adm)).json()}
     assert classes[new["class_code"]]["counts"]["removed"] == 1
+
+
+def test_legacy_class_create_requires_admin_when_not_dev(monkeypatch):
+    # production-d (flag ugui) nevtrelgui angi uusgej bolohgui
+    monkeypatch.delenv("ALLOW_OPEN_CLASS_CREATE", raising=False)
+    assert client.post("/teacher/classes", json={"name": "8Х"}).status_code == 401
+    adm = make_admin()
+    t, lt = make_teacher(adm, "tuya" + secrets.token_hex(2))
+    assert client.post("/teacher/classes", json={"name": "8Х"}, headers=H(lt["token"])).status_code == 403
+    r = client.post("/teacher/classes", json={"name": "8Х"}, headers=H(adm))
+    assert r.status_code == 200 and r.json()["teacher_token"]
