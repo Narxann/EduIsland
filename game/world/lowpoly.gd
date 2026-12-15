@@ -66,7 +66,7 @@ static func label(text: String, size := 48, col := Color("#1d2733")) -> Label3D:
 
 
 ## Suragchiin dur (v2): 13-14 nasnii huuhdiin bodit hariltsaa (tolgoi jijig), hoodie, tsunh.
-## Gar, hul ni pivot deer: WorldScreen alhah uyed savlana (meta "limbs").
+## Gar, hul ni pivot deer: huuchin WorldScreen (ustgagdsan) alhah uyed savlana (meta "limbs").
 ## av = GameState.avatar(): arsni ungu, us, huvtsas, umssun zuils.
 static func kid(av: Dictionary = {}) -> Node3D:
 	var k := Node3D.new()

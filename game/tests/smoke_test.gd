@@ -128,39 +128,13 @@ func _initialize() -> void:
 	var qz = await open("room", {"subject": "physics", "c": 1, "r": 2, "legacy": true})
 	check(qz.get_script().resource_path.ends_with("quiz.gd"), "fizik 1.2 = quiz")
 
-	# ---------- 3D aral: joystick ----------
+	# ---------- huuchin delgetsiin ner -> shine delgets ----------
 	gs.complete_room("physics", 1, 2, 3)
-	var wm = await open("world", {"legacy": true})
-	check(wm != null, "delhii zurag neegdlee")
-	var iw = await open("island3d", {"subject": "physics", "legacy": true})
-	check(iw._centers.size() == 3 and iw._bridges.size() == 2, "aral: 3 buleg-aral, 2 guur")
-	check(iw.joystick_mode and iw.joy != null, "joystick bii")
-	var c0: Vector3 = iw._centers[0]
-	check(not iw._can_walk(c0 + Vector3(0.5, 0, 0)), "barilgiin dotor orohgui")
-	check(iw._can_walk(c0 + Vector3(4.6, 0, 0)), "aral deer yavna")
-	check(not iw._can_walk(c0 + Vector3(9, 0, 0)), "tenger luu unahgui")
-	iw.player.position = iw._doors[0]
-	iw._update_action()
-	check(iw._act_text == "Лаб руу орох" and iw._act_btn.visible, "haalganii hajuud 'Лаб руу орох' tovch")
-	iw.player.position = c0 + Vector3(4.6, 0, 0)
-	var p0: Vector3 = iw.player.position
-	iw.joy.value = Vector2(0, 1)
-	for i in 10:
-		iw._joy_move(0.05)
-	iw.joy.value = Vector2.ZERO
-	check(iw.player.position.distance_to(p0) > 0.2, "joystick-oor yavna")
-	iw.player.position = iw._doors[0]
-	iw._update_action()
-	iw._act_cb.call()
-	await process_frame
-	await process_frame
-	# 2026-12-11: A-iin 3D lab urgalaas hasagdsan -> navigatsi hub (world3d) ruu ochno
-	check(main.current == "world3d", "'Лаб руу орох' -> hub (world3d), A-iin 3D lab hasagdsan")
-	var lw = await open("lab", {"subject": "physics", "c": 1, "legacy": true})
-	lw.player.position = lw._spos[0] + Vector3(0, 0, 1.3)
-	lw._update_action()
-	check(lw._act_text == "Дасгал эхлэх", "shireenii umnu 'Дасгал эхлэх'")
-	check(not lw._can_walk(lw._spos[0]), "shiree dundaj yavahgui")
+	for n in ["world", "island3d", "lab"]:
+		await open(n, {"subject": "physics"})
+		check(main.current == "world3d", "'%s' -> hub (world3d)" % n)
+	await open("avatar")
+	check(main.current == "character", "'avatar' -> character")
 	print("-- world ok")
 
 	# ---------- delguur ----------

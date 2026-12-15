@@ -1,7 +1,7 @@
 class_name VJoystick
 extends Control
 ## Utsand zoriulsan virtual joystick (zuun dood bulan). value = -1..1 hoorondoh chiglel.
-## Komp'yuter deer WASD/sumnii tovchoor ch yavna (world_screen.gd-d).
+## Komp'yuter deer WASD/sumnii tovchoor ch yavna (world3d-d).
 
 const R := 72.0   # bariuliin yavah radius (px)
 

@@ -7,11 +7,6 @@ extends Control
 
 const SCREENS := {
 	"profile": preload("res://scenes/profile_screen.gd"),
-	"world": preload("res://scenes/world_screen.gd"),
-	"island": preload("res://scenes/island_screen.gd"),
-	"island3d": preload("res://world/island_world.gd"),
-	"lab": preload("res://world/lab_world.gd"),
-	"avatar": preload("res://scenes/avatar_screen.gd"),
 	"world3d": preload("res://world3d/world3d_screen.gd"),   # hevtee 3D ertonts (Akademi + Science District)
 	# UI v2 (2026-12-12) shine delgetsvvd
 	"journal": preload("res://ui/screens/journal_screen.gd"),
@@ -26,10 +21,11 @@ const SCREENS := {
 const RAIL_SCREENS := ["world3d", "journal", "assignments", "character", "inventory", "progress", "settings"]
 const RAIL_ID := {"journal": "journal", "assignments": "assignments", "character": "character", "inventory": "inventory", "progress": "progress", "settings": "settings"}
 # 3D delgets deed bariin ard hurtel durgene (v2: HUD 3D deer davhtsana)
-const FULL_BLEED := ["world", "island3d", "lab", "world3d"]
+const FULL_BLEED := ["world3d"]
 ## Navigatsi (2026-12-11): BUH 3D = B-iin ertonts (world3d). A-iin 3D delgetsuud (delhii zurag,
 ## aral, lab) urgalaas hasagdsan: tednii ruu ochih buh duudlaga hub (world3d) ruu ochno.
-## Test-d huuchin delgetsiig neeh bol args-d "legacy": true.
+## A-iin huuchin 3D delgetsuud 2026-12-15-d ustgagdsan (git tuuhend bii). "legacy": true odoo zuvhun
+## "room"-d: 3D station-tai uruug A-iin minigame-eer neene (test).
 const ROUTES := {"world": "world3d", "island3d": "world3d", "lab": "world3d", "avatar": "character", "island": "journal"}
 const COLUMN_W := 760   # 2D delgets (profile, dasgal, delguur) hevtee delgets deer tovd ene orgontei
 const TOP_H := 84
@@ -298,7 +294,7 @@ func navigate(id: String) -> void:
 
 func show_screen(name: String, args := {}) -> void:
 	_menu.visible = false
-	if ROUTES.has(name) and not args.get("legacy", false):
+	if ROUTES.has(name):
 		# huuchin 3D delgets -> hub. Hicheeliin jagsaalt neegdeh (subject bol)
 		var a2 := {}
 		if args.has("subject"):
