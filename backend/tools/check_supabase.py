@@ -31,7 +31,13 @@ for t, mig in TABLES.items():
         sys.exit(1)
     ok = r.status_code == 200
     bad += not ok
-    print(f"{'OK  ' if ok else 'ALGA'} {t:24} {'' if ok else f'-> migration {mig} ajilluulaagui baij magadgui ({r.status_code})'}")
+    if ok:
+        print(f"OK   {t}")
+    elif r.status_code == 403:
+        print(f"ERHGUI {t:22} -> husnegt bain, gehdee service_role-d erh alga: 0009_service_role_grants.sql ajilluul")
+    else:
+        msg = (r.json().get("message", "") if r.headers.get("content-type", "").startswith("application/json") else "")[:80]
+        print(f"ALGA {t:24} -> migration {mig} ({r.status_code}) {msg}")
 # Phase 6 baganuud
 r = httpx.get(f"{url}/rest/v1/students", headers=h, params={"select": "status,manual", "limit": "1"}, timeout=15)
 print(("OK  " if r.status_code == 200 else "ALGA") + " students.status baganuud" + ("" if r.status_code == 200 else " -> migration 0008"))

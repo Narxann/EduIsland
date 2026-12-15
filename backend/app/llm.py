@@ -6,7 +6,7 @@ import os
 
 import httpx
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 
 class LLMUnavailable(Exception):
