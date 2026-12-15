@@ -24,6 +24,6 @@ services:
         value: gemini-2.5-flash
       - key: GEMINI_FALLBACK_MODEL
         value: gemini-2.5-flash-lite
-      - key: CORS_ORIGINS        # bagshiin web-iin Vercel hayag (taslalaar olon bolno)
-        value: https://eduisland-teacher.vercel.app
+      - key: CORS_ORIGINS        # bagshiin web + togloomyn web demo (taslalaar)
+        value: https://eduisland-teacher.vercel.app,https://eduisland-play.vercel.app
       # ALLOW_OPEN_CLASS_CREATE-g production-d HEZEE CH bvv nem

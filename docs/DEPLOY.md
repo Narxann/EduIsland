@@ -1,0 +1,49 @@
+# EduIsland deploy
+
+| Heseg | Haana | Hayag |
+|---|---|---|
+| Backend (FastAPI) | Render (free, singapore) | https://eduisland-api.onrender.com |
+| Bagshiin web | Vercel | https://eduisland-teacher.vercel.app |
+| Suragchiin togloom | Android APK (utas) | Drive / Telegram / GitHub Releases, daraa ni Play internal testing |
+| Togloomyn web demo | Vercel (zuvhun shuugch, komp'yutert) | https://eduisland-play.vercel.app |
+| Ugugdul | Supabase | (uuriin tusul) |
+
+Key-uudiig HEZEE CH repo-d bichihgui: Render, Vercel dashboard-iin Environment Variables-d l oruulna.
+
+## 1. Backend - Render
+1. render.com -> New -> Blueprint -> `Narxann/EduIsland`, branch `feature/teacher-web-v2` (merge hiisnii daraa `main`).
+2. `render.yaml` unshina. Asuuhad: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (`sb_secret_...`), `GEMINI_API_KEY`.
+3. Shalgah: `https://eduisland-api.onrender.com/health`.
+4. Unegui server 15 min hereglegdeegui bol untdag (sereh ~1 min). Demo-giin umnu `/health`-iig neg neej sereene.
+5. `ALLOW_OPEN_CLASS_CREATE`-g production-d HEZEE CH bvv nem.
+
+## 2. Bagshiin web - Vercel
+1. vercel.com -> Add New -> Project -> ene repo. Root Directory = `teacher-web`, project ner = `eduisland-teacher`.
+2. Environment Variables: `VITE_API_URL=https://eduisland-api.onrender.com`.
+3. Settings -> Git -> Production Branch = `feature/teacher-web-v2` (esvel `main` ruu merge hiine).
+
+## 3. Suragchiin APK (Android)
+Neg udaa: JDK 17 (`brew install openjdk@17`), Android Studio (SDK), Godot -> Editor Settings -> Export -> Android-d zamuudyg zaana,
+Editor -> Manage Export Templates -> Download.
+
+Export: Project -> Export -> **Android** preset (`game/export_presets.cfg`-d belen: arm64 + armv7, Internet zuvshuurul,
+`mn.eduisland.game`) -> Export Project (debug APK pilot-d hangalttai). Ur dun: `build/android/EduIsland.apk` (git-d orohgui).
+
+Utsan deer shuud turshih: Settings -> About phone -> Build number 7 udaa -> Developer options -> USB debugging.
+USB-eer holbood Godot-iin baruun deed buland Android tovch (one-click deploy), esvel `adb install -r build/android/EduIsland.apk`.
+
+Release keystore uusgevel nuuts ugiig repo-d bvv hiine (Editor Settings-d l).
+
+## 4. Togloomyn web demo - Vercel
+Web demo zuvhun shuugch/bagsh komp'yuteroos togloj uzehed. Suragchid APK ashiglana (offline, hemjee).
+
+1. Godot -> Project -> Export -> **Web** -> Export Project (path belen: `deploy/game-web/index.html`).
+   Single-threaded export tul COOP/COEP header hereggui.
+2. `cd deploy/game-web && npx vercel deploy --prod` -> ehnii udaa project ner `eduisland-play`.
+3. Hemjee: ~85MB (pck ~45MB + wasm ~40MB). Vercel Hobby CLI upload 1 deploy-d 100MB hurtel.
+   Asset nemehdee hemjeeg hyanana.
+4. Backend-iin `CORS_ORIGINS`-d `https://eduisland-play.vercel.app` bii (`render.yaml`).
+
+## Hemjee bagasgah (APK, web)
+`export_presets.cfg`-iin `exclude_filter` ashiglagdahgui asset-uudyg hasna (tatsan bagtsuud, ashiglagdahgui sketchfab, testuud).
+Shine asset nemvel kodoos ashiglaj baigaa esehiig shalgaad, ashiglahgui bol exclude-d nem.

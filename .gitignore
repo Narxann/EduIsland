@@ -32,3 +32,9 @@ ml/data/
 !backend/genai_eval/*.csv
 
 .DS_Store
+
+# export ur dun (repo-d oruulahgui)
+build/
+deploy/game-web/*
+!deploy/game-web/vercel.json
+teacher-web/dist/
