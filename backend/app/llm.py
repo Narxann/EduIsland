@@ -3,10 +3,15 @@ GenAI heseg (Gemini API). API key ZUVHUN serverdeer (.env), app dotor hezee ch b
 Suragchiin ner, nuuts neriig LLM ruu ilgeehgui: zuvhun asuult, hariult, statistik.
 """
 import os
+import time
 
 import httpx
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# undsen model achaalaltai (503) uyed oroh nootsiin model
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite")
+# 429/5xx tur zuuriin aldaa, dahin oroldoj bolno
+RETRY_CODES = {429, 500, 502, 503, 504}
 
 
 class LLMUnavailable(Exception):
@@ -17,12 +22,30 @@ def ask(prompt: str, max_tokens: int = 400) -> str:
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise LLMUnavailable("GEMINI_API_KEY tohiruulaagui")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.3},
     }
-    r = httpx.post(url, params={"key": key}, json=body, timeout=30)
+    r = None
+    models = [GEMINI_MODEL] + ([GEMINI_FALLBACK_MODEL] if GEMINI_FALLBACK_MODEL and GEMINI_FALLBACK_MODEL != GEMINI_MODEL else [])
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        cfg = dict(body["generationConfig"])
+        if "2.5-flash" in model:
+            # 2.5 flash "boddog" token zartsuulaad hariult hooson garch boldog tul unturaana
+            cfg["thinkingConfig"] = {"thinkingBudget": 0}
+        for attempt in range(3):
+            try:
+                r = httpx.post(url, params={"key": key}, json={**body, "generationConfig": cfg}, timeout=30)
+            except httpx.HTTPError:
+                r = None
+            if r is not None and r.status_code not in RETRY_CODES:
+                break
+            time.sleep(1 + attempt * 2)  # 1s, 3s, 5s huleene
+        if r is not None and r.status_code == 200:
+            break
+    if r is None:
+        raise LLMUnavailable("Gemini ruu holbogdoj chadsangui")
     if r.status_code != 200:
         raise LLMUnavailable(f"Gemini aldaa {r.status_code}")
     try:
