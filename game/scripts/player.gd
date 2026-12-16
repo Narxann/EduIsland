@@ -101,7 +101,7 @@ func set_character(id: String) -> void:
 	parent.add_child(nm)
 	model = nm
 	body_prefix = CharStyle.body_prefix(id)
-	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	anim = CharStyle.ensure_anim(model)
 	if anim:
 		for n in ["Idle", "Walking_A", "Running_A", "Jump_Idle", "Sit_Chair_Idle"]:
 			if anim.has_animation(n):

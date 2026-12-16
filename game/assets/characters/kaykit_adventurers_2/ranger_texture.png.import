@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7d1xdj41pd1e"
-path="res://.godot/imported/star_body.png-d279594bef7233388e61c8dce66fb533.ctex"
+uid="uid://bfwdgbbom7fxd"
+path="res://.godot/imported/ranger_texture.png-ba31bda604aaca32d685dbe73219dd2c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/eduisland_styles/star_body.png"
-dest_files=["res://.godot/imported/star_body.png-d279594bef7233388e61c8dce66fb533.ctex"]
+source_file="res://assets/characters/kaykit_adventurers_2/ranger_texture.png"
+dest_files=["res://.godot/imported/ranger_texture.png-ba31bda604aaca32d685dbe73219dd2c.ctex"]
 
 [params]
 

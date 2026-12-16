@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbnawjmeqpvir"
-path="res://.godot/imported/star_head.png-2c09fd408124d63bea429463bd77ff1c.ctex"
+uid="uid://5dx8jd6vmn53"
+path="res://.godot/imported/Ranger_ranger_texture.png-d705598b9f2cf9f323244b4eafff6b66.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "cce0a8fd41d7db9bef78ccb560e9500d"
 }
 
 [deps]
 
-source_file="res://assets/characters/eduisland_styles/star_head.png"
-dest_files=["res://.godot/imported/star_head.png-2c09fd408124d63bea429463bd77ff1c.ctex"]
+source_file="res://assets/characters/kaykit_adventurers_2/Ranger_ranger_texture.png"
+dest_files=["res://.godot/imported/Ranger_ranger_texture.png-d705598b9f2cf9f323244b4eafff6b66.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

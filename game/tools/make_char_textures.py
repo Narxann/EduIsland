@@ -64,8 +64,7 @@ def grey_to(hh, ss, vk):
 remap("Rogue_rogue_texture.png", "narnaa_head.png", brown_to(15, 0.42, 0.32))
 remap("Rogue_rogue_texture.png", "narnaa_body.png", green_to(190, 0.55, 0.62))
 # Oddyn sudlaach (emegtei): har vs, nil ongo
-remap("Rogue_rogue_texture.png", "star_head.png", brown_to(230, 0.15, 0.25))
-remap("Rogue_rogue_texture.png", "star_body.png", green_to(258, 0.55, 0.9))
 # Zaluu injener (er): har vs, tsenher hvrem
 remap("Knight_knight_texture.png", "engineer_head.png", blond_to(20, 0.35, 0.3))
 remap("Knight_knight_texture.png", "engineer_body.png", grey_to(205, 0.45, 0.95))
+

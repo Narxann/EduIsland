@@ -5,14 +5,16 @@ extends RefCounted
 
 const KAY := "res://assets/characters/kaykit_adventurers/"
 const DIR := "res://assets/characters/eduisland_styles/"
+const KAY2 := "res://assets/characters/kaykit_adventurers_2/"   # KayKit 2.0 (CC0): animatsi tusdaa failad
 
 ## id -> {base: vndsen glb, hide: nuuh mesh, tex: {mesh-iin togsgol: png}, braids: vsnii ongo}
 const STYLES := {
 	"Narnaa": {"base": "Rogue", "hide": ["Rogue_Cape"],
 		"tex": {"Head": "narnaa_head.png", "Body": "narnaa_body.png", "ArmLeft": "narnaa_body.png", "ArmRight": "narnaa_body.png"},
 		"braids": Color("#2a1e1a")},
-	"Star": {"base": "Rogue", "hide": [],
-		"tex": {"Head": "star_head.png", "Body": "star_body.png", "ArmLeft": "star_body.png", "ArmRight": "star_body.png", "Cape": "star_body.png"}},
+	# KayKit 2.0: oor tsaraitai, oor vstei dvrvvd (1.0-iin dvrvvd bvgd adilhan haragdaj bsan)
+	"Star": {"base": "Mage", "kit": 2, "hide": [], "tex": {}},
+	"Ranger": {"base": "Ranger", "kit": 2, "hide": ["Ranger_Quiver"], "tex": {}},
 	"Engineer": {"base": "Knight", "hide": ["Knight_Helmet", "Knight_Cape"],
 		"tex": {"Head": "engineer_head.png", "Body": "engineer_body.png", "ArmLeft": "engineer_body.png", "ArmRight": "engineer_body.png", "LegLeft": "engineer_body.png", "LegRight": "engineer_body.png"}},
 }
@@ -23,8 +25,40 @@ static func base_of(id: String) -> String:
 	return STYLES[id]["base"] if STYLES.has(id) else id
 
 
+static func is_kit2(id: String) -> bool:
+	return STYLES.has(id) and int(STYLES[id].get("kit", 1)) == 2
+
+
 static func glb_path(id: String) -> String:
-	return KAY + base_of(id) + ".glb"
+	return (KAY2 if is_kit2(id) else KAY) + base_of(id) + ".glb"
+
+
+## KayKit 2.0 dvr animatsigvi irdeg -> Rig_Medium animatsiudiig AnimationPlayer-t nemne.
+## 1.0-iin neruud (Idle, Jump_Start ...) ajillahaar Idle_A -> Idle gej davhar nerlene.
+static var _lib2: AnimationLibrary = null
+
+
+static func ensure_anim(model: Node3D) -> AnimationPlayer:
+	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap:
+		return ap
+	if _lib2 == null:
+		_lib2 = AnimationLibrary.new()
+		for f in ["Rig_Medium_General.glb", "Rig_Medium_MovementBasic.glb"]:
+			var src: Node = load(KAY2 + f).instantiate()
+			var sap := src.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			for n in sap.get_animation_list():
+				_lib2.add_animation(n, sap.get_animation(n))
+			src.free()
+		var alias := {"Idle": "Idle_A", "Cheer": "Use_Item"}
+		for k in alias:
+			if _lib2.has_animation(alias[k]):
+				_lib2.add_animation(k, _lib2.get_animation(alias[k]))
+	ap = AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	model.add_child(ap)
+	ap.add_animation_library("", _lib2)
+	return ap
 
 
 ## Bie-iin mesh-iin ehlel (Rogue_, Knight_ ...)

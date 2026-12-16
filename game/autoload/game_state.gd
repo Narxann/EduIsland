@@ -56,8 +56,9 @@ const CHARACTERS := [
 	{"id": "Rogue_Hooded", "name": "Сүүдрийн судлаач", "rarity": "legendary", "price": 1200},
 	# Shine dvrvvd (KayKit + oor ongo, scripts/char_style.gd). 2 er + 2 emegtei anhnaasaa songogdono.
 	{"id": "Narnaa", "name": "Нарнаа", "rarity": "common", "price": 0},
-	{"id": "Engineer", "name": "Залуу инженер", "rarity": "common", "price": 0},
-	{"id": "Star", "name": "Оддын судлаач", "rarity": "rare", "price": 400},
+	{"id": "Star", "name": "Оддын судлаач", "rarity": "common", "price": 0},
+	{"id": "Ranger", "name": "Тал нутгийн аялагч", "rarity": "common", "price": 0},
+	{"id": "Engineer", "name": "Залуу инженер", "rarity": "common", "price": 200},
 ]
 ## Tsvnhnii ed: "earn" = yamar ajlaar oldoh (yavtsaas tootsno, shine logic bish), "price" = delgvvreer.
 ## tint: dvriin malgai/nomrog-iin ongo (goyol). Bvgd gameplay-d noloohgvi.

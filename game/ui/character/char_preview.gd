@@ -84,7 +84,7 @@ func set_char(char_name: String) -> void:
 			continue
 		mi.visible = n in allow
 	CharStyle.apply(model, char_name)
-	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var ap := CharStyle.ensure_anim(model)
 	if ap and ap.has_animation("Idle"):
 		ap.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
 		ap.play("Idle")
