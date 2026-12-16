@@ -190,6 +190,7 @@ func set_camera_mode(m: int) -> void:
 	_cam_tween.tween_property(camera, "h_offset", 0.9 if m == CamMode.SHOULDER else 0.0, 0.35)
 	# 1st person: 3rd person-iin bie nuugdaj, beeliitei gar haragdana
 	var fp := m == CamMode.FIRST
+	_body_hidden = fp
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.begins_with(body_prefix):
 			mi.visible = not fp
@@ -244,7 +245,24 @@ func play_action(n: String, lock_sec := 0.6) -> void:
 	_action_lock = lock_sec
 
 
+## Dotor orchind (lab) kamer hanad tulj toglogchiin tolgoi ruu orood malgai bvten delgetsiig haadag bsan.
+## Kamer biend heterhii oirtvol bie-iig tvr nuuna (yum barisan bol tvvniig haruulsaar).
+var _body_hidden := false
+func _update_near_camera() -> void:
+	if cam_mode == CamMode.FIRST:
+		return
+	var d := camera.global_position.distance_to(global_position + Vector3(0, 1.4, 0))
+	var hide := d < 1.15
+	if hide == _body_hidden:
+		return
+	_body_hidden = hide
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with(body_prefix):
+			mi.visible = not hide
+
+
 func _physics_process(delta: float) -> void:
+	_update_near_camera()
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 

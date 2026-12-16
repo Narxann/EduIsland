@@ -31,6 +31,20 @@ const SHOP := [
 	{"id": "backpack_gold", "name": "Алтан цүнх", "slot": "back", "price": 80},
 ]
 
+## 3D tuurshiltiin tolov (sambar deer tavisan ed angi, hemjilt) - butsaj irehed hevereeree baina.
+## Zovhon NEMELT talbar: huuchin save-d baihgvi bol hooson.
+var world_state := {}
+
+
+func save_world(key: String, data: Dictionary) -> void:
+	world_state[key] = data
+	SaveManager.save_progress()
+
+
+func load_world(key: String) -> Dictionary:
+	return world_state.get(key, {})
+
+
 # ---------- Dvrvvd ba tsvnh (UI v2, 2026-12-12) ----------
 ## Dvr: Game Points (coin)-oor l neegdene, jinhene mongo BAIHGVI. Zovhon goyol, davuu tal ogohgvi.
 ## unlock_level: tvvnees deesh tvvshind vnegvi neegdene. Mage = vndsen dvr (oorchlohgvi).
@@ -224,6 +238,36 @@ func add_profile(nickname: String, class_code: String) -> String:
 	SaveManager.save_profiles()
 	switch_profile(id)
 	return id
+
+
+## Neg utsaar olon hvvhed toglodog tul 4 orontoi nuuts kod (zaaval bish).
+## Kodiig shuud hadgalahgvi, hash-iig n hadgalna.
+func pin_hash(id: String, pin: String) -> String:
+	return (id + ":" + pin).sha256_text()
+
+
+func set_pin(id: String, pin: String) -> void:
+	for p in profiles:
+		if p["id"] == id:
+			if pin == "":
+				p.erase("pin")
+			else:
+				p["pin"] = pin_hash(id, pin)
+	SaveManager.save_profiles()
+
+
+func has_pin(id: String) -> bool:
+	for p in profiles:
+		if p["id"] == id:
+			return str(p.get("pin", "")) != ""
+	return false
+
+
+func check_pin(id: String, pin: String) -> bool:
+	for p in profiles:
+		if p["id"] == id:
+			return str(p.get("pin", "")) == "" or p["pin"] == pin_hash(id, pin)
+	return false
 
 
 func switch_profile(id: String) -> void:
@@ -426,6 +470,7 @@ func to_dict() -> Dictionary:
 		"done_stations": done_stations,
 		"coins": coins, "knowledge": knowledge, "coins_today": coins_today,
 		"coins_day": coins_day, "progress": progress, "last_subject": last_subject,
+		"world_state": world_state,
 	}
 
 
@@ -438,4 +483,5 @@ func from_dict(d: Dictionary) -> void:
 	coins_day = str(d.get("coins_day", ""))
 	progress = d.get("progress", {})
 	last_subject = str(d.get("last_subject", "physics"))
+	world_state = d.get("world_state", {})
 	changed.emit()

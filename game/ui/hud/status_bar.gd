@@ -6,6 +6,7 @@ extends PanelContainer
 const S := preload("res://ui/theme/ui_style.gd")
 
 signal profile_pressed
+var _nick: Label
 signal bell_pressed
 
 var _gp: Label
@@ -64,6 +65,11 @@ func _ready() -> void:
 	ic.position -= Vector2(15, 15)
 	av.add_child(ic)
 	av.pressed.connect(func(): profile_pressed.emit())
+	# "Hen togloj baigaa n medegdehgvi" -> avatariin hajuud nereer n haruulna
+	_nick = UIB.label("", "Caption")
+	_nick.add_theme_color_override("font_color", S.IVORY)
+	_nick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(_nick)
 	h.add_child(av)
 	GameState.changed.connect(refresh)
 	SyncManager.status_changed.connect(func(_p, _o): refresh())
@@ -94,6 +100,8 @@ func _icon_button(ic: String, tip: String) -> Button:
 
 
 func refresh() -> void:
+	if _nick:
+		_nick.text = str(GameState.profile().get("nickname", ""))
 	_gp.text = str(GameState.coins)
 	_ph.text = str(int(GameState.knowledge_by.get("physics", 0)))
 	_ma.text = str(int(GameState.knowledge_by.get("math", 0)))

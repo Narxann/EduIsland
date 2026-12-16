@@ -39,10 +39,13 @@ static func apply(root: Node) -> Dictionary:
 			if env:
 				env.ssao_enabled = false
 				env.fog_density = 0.0008
-				env.tonemap_exposure = 0.88
+				# zarim hesegt heterhii gereltei, nvd gyalbaj bsan -> bagasgav
+				env.tonemap_exposure = 0.8
 				env.adjustment_enabled = true
-				env.adjustment_saturation = 1.2
-				env.adjustment_contrast = 1.12
+				env.adjustment_saturation = 1.05
+				env.adjustment_contrast = 1.04
+				env.glow_intensity = 0.3
+				env.glow_hdr_threshold = 1.5
 	return stats
 
 
