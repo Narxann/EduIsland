@@ -2,7 +2,7 @@ extends Control
 ## Dvr (Character, UI v2): dvr tomoor (3D) + tsugluulga. Game Points-oor neegdene, jinhene mongo baihgvi.
 
 const S := preload("res://ui/theme/ui_style.gd")
-const ICON := {"Mage": "gi/pointy-hat", "Rogue": "gi/hood", "Knight": "gi/visored-helm", "Barbarian": "gi/barbarian", "Rogue_Hooded": "gi/cowled"}
+const ICON := {"Mage": "gi/pointy-hat", "Rogue": "gi/hood", "Knight": "gi/visored-helm", "Barbarian": "gi/barbarian", "Rogue_Hooded": "gi/cowled", "Narnaa": "gi/light-bulb", "Engineer": "gi/atom", "Star": "gi/round-star"}
 const ROLE := {"Mage": "Таны үндсэн дүр", "Rogue": "Түвшин 3-т нээгдэнэ", "Knight": "Энгийн дүр", "Barbarian": "Ховор дүр", "Rogue_Hooded": "Домогт дүр"}
 
 var main: Node

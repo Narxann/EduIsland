@@ -16,8 +16,8 @@ var _base := {}             # bone -> rest rotation
 
 
 func _ready() -> void:
-	model = load(MAGE.replace("Mage", char_id)).instantiate()
-	var body := char_id.split("_")[0] + "_"
+	model = load(CharStyle.glb_path(char_id)).instantiate()
+	var body := CharStyle.body_prefix(char_id)
 	add_child(model)
 	model.rotation_degrees.y = 180.0
 	var glove := ShaderMaterial.new()
@@ -28,9 +28,12 @@ func _ready() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 4.0   # bone-oor hodolgoson skinned mesh culling-d ustahgui baih
 		if keep:
+			var tex_m := CharStyle.arm_texture(char_id)
 			var m := mi.get_active_material(0) as StandardMaterial3D
 			var g := glove.duplicate() as ShaderMaterial
-			if m:
+			if tex_m:
+				g.set_shader_parameter("tex", tex_m)
+			elif m:
 				g.set_shader_parameter("tex", m.albedo_texture)
 			mi.material_override = g
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer

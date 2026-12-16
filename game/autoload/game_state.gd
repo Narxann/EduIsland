@@ -54,6 +54,10 @@ const CHARACTERS := [
 	{"id": "Knight", "name": "Хамгаалагч", "rarity": "common", "price": 300},
 	{"id": "Barbarian", "name": "Уулын баатар", "rarity": "rare", "price": 500},
 	{"id": "Rogue_Hooded", "name": "Сүүдрийн судлаач", "rarity": "legendary", "price": 1200},
+	# Shine dvrvvd (KayKit + oor ongo, scripts/char_style.gd). 2 er + 2 emegtei anhnaasaa songogdono.
+	{"id": "Narnaa", "name": "Нарнаа", "rarity": "common", "price": 0},
+	{"id": "Engineer", "name": "Залуу инженер", "rarity": "common", "price": 0},
+	{"id": "Star", "name": "Оддын судлаач", "rarity": "rare", "price": 400},
 ]
 ## Tsvnhnii ed: "earn" = yamar ajlaar oldoh (yavtsaas tootsno, shine logic bish), "price" = delgvvreer.
 ## tint: dvriin malgai/nomrog-iin ongo (goyol). Bvgd gameplay-d noloohgvi.
@@ -92,6 +96,9 @@ func char_state(id: String) -> String:
 	if av.get("char", "Mage") == id:
 		return "active"
 	if id == "Mage" or av.get("chars", []).has(id):
+		return "owned"
+	# une 0, tvvshin shaardlagagvi dvr anhnaasaa songogdono (Narnaa, Engineer)
+	if int(c.get("price", -1)) == 0 and not c.has("unlock_level"):
 		return "owned"
 	if c.has("unlock_level"):
 		return "owned" if level() >= int(c["unlock_level"]) else "locked"

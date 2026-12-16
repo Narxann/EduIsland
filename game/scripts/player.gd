@@ -89,7 +89,7 @@ func _hide_props() -> void:
 
 ## UI v2: songoson dvr (KayKit Adventurers, Mage-tei ijil yas/animatsi). Gameplay oorchlogdohgvi.
 func set_character(id: String) -> void:
-	var path := "res://assets/characters/kaykit_adventurers/%s.glb" % id
+	var path := CharStyle.glb_path(id)
 	if not ResourceLoader.exists(path):
 		return
 	var nm: Node3D = load(path).instantiate()
@@ -100,7 +100,7 @@ func set_character(id: String) -> void:
 	model.queue_free()
 	parent.add_child(nm)
 	model = nm
-	body_prefix = id.split("_")[0] + "_"
+	body_prefix = CharStyle.body_prefix(id)
 	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim:
 		for n in ["Idle", "Walking_A", "Running_A", "Jump_Idle", "Sit_Chair_Idle"]:
@@ -108,6 +108,7 @@ func set_character(id: String) -> void:
 				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	current_anim = ""
 	_hide_props()
+	CharStyle.apply(model, id)
 	_hand = _make_hand_slot()
 	if fp_arms:
 		fp_arms.queue_free()
