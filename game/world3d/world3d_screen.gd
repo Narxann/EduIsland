@@ -100,12 +100,12 @@ func _ready() -> void:
 	elif args.has("goto_title"):
 		toast("Зорилго: " + str(args["goto_title"]), 3.0)
 	# optimizer-iig hamgiin suuld: tuurshiltiin ongo, node-uud batch-d orohgui baih
+	# huuchin Akademiin barilga/mod-iig optimizer batch hiihees omno hasna
+	academy = AcademyZone.prepare(scene, self)
 	await get_tree().process_frame
 	WorldOptimizer.apply(scene)
 	# shine Gothic Akademi (optimizer-iin daraa: bake hiigdsen MultiMesh-iig oorchlohgvi)
-	academy = AcademyZone.attach(scene, self)
-	if args.get("spawn", "") == "academy_hall":
-		academy.go_in()
+	academy.attach()
 	if CoachTour.should_show() and main and not args.get("open_map", false):
 		_start_tour()
 
@@ -505,7 +505,7 @@ func travel_to(pos: Vector3) -> void:
 
 
 func zone_name(p: Vector3) -> String:
-	if academy and academy.is_inside(p):
+	if academy and academy.in_area(p):
 		return "Академи"
 	var best := "Академийн арал"
 	var bd := 1e9
