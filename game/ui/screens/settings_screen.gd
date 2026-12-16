@@ -67,6 +67,12 @@ func _ready() -> void:
 		"3D: KayKit Adventurers, Hexagon, City/Furniture — Kay Lousberg (CC0)",
 		"3D: Kenney (CC0)",
 		"Lab models: Mint (CC0); Bunsen Burner — vinish.dev (CC BY 4.0)",
+		"Akademi: Gothic-Like Structures — Loafbrr (CC0); Royal Court, Arcane Academy, Reading Lectern — 3DAssets.dev (CC0)",
+		"Akademi: Fantasy Props MegaKit — Quaternius (CC0); Ornate Column — Stuffin3D (CC0); Tall Glass Display Case — tevy.dev (CC0)",
+		"Akademi: Telescope, Mongolian Man in Deel — Mint (CC0); Solar System Mobile — Innerscene (CC0)",
+		"Akademi: Tiered Fountain, Tuscan Column — vinish.dev (CC BY 4.0)",
+		"\"Ancient Token, Mongolian Ancient Token\" — Enkhjargal, Sketchfab (CC BY 4.0, oorchilson)",
+		"\"Jeweled antique Mongolian silver teapot\" — David Antalek, Sketchfab (CC BY 4.0, oorchilson)",
 		"Sounds: Kenney Interface & Impact Sounds (CC0)",
 	]:
 		var l := UIB.label("• " + t, "Caption", true)

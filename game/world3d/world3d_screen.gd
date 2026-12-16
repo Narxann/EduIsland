@@ -51,6 +51,7 @@ var _cross: Control
 var _nav_col: Control
 var _chip: Control
 var _zone := ""
+var academy: AcademyZone
 var _drag_idx := -1
 
 
@@ -101,6 +102,10 @@ func _ready() -> void:
 	# optimizer-iig hamgiin suuld: tuurshiltiin ongo, node-uud batch-d orohgui baih
 	await get_tree().process_frame
 	WorldOptimizer.apply(scene)
+	# shine Gothic Akademi (optimizer-iin daraa: bake hiigdsen MultiMesh-iig oorchlohgvi)
+	academy = AcademyZone.attach(scene, self)
+	if args.get("spawn", "") == "academy_hall":
+		academy.go_in()
 	if CoachTour.should_show() and main and not args.get("open_map", false):
 		_start_tour()
 
@@ -500,6 +505,8 @@ func travel_to(pos: Vector3) -> void:
 
 
 func zone_name(p: Vector3) -> String:
+	if academy and academy.is_inside(p):
+		return "Академи"
 	var best := "Академийн арал"
 	var bd := 1e9
 	for pl in PLACES:
@@ -520,6 +527,8 @@ func _process(_delta: float) -> void:
 	if player.is_on_floor():
 		last_pos = player.global_position + Vector3(0, 0.3, 0)
 		last_yaw = rad_to_deg(player.cam_pivot.rotation.y)
+	if academy:
+		academy.sync(player.global_position)
 	_pick_interactable()
 	_sign_tick += 1
 	if _sign_tick % 6 == 0:
