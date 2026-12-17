@@ -73,17 +73,18 @@ func _init(char_name := "Mage") -> void:
 func set_char(char_name: String) -> void:
 	if model:
 		model.queue_free()
-	model = load(DIR + char_name + ".glb").instantiate()
+	model = load(CharStyle.glb_path(char_name)).instantiate()
 	vp.add_child(model)
 	# Bolovsrolyn togloom: zevseg (selem, suh, hutga) haruulahgvi. Mage zovhon shidiin savaatai.
 	var allow: Array = ["1H_Wand"] if char_name == "Mage" else []
-	var body := char_name.split("_")[0] + "_"
+	var body := CharStyle.body_prefix(char_name)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var n: String = mi.name
 		if n.begins_with(body):
 			continue
 		mi.visible = n in allow
-	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	CharStyle.apply(model, char_name)
+	var ap := CharStyle.ensure_anim(model)
 	if ap and ap.has_animation("Idle"):
 		ap.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
 		ap.play("Idle")

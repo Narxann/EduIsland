@@ -31,6 +31,20 @@ const SHOP := [
 	{"id": "backpack_gold", "name": "Алтан цүнх", "slot": "back", "price": 80},
 ]
 
+## 3D tuurshiltiin tolov (sambar deer tavisan ed angi, hemjilt) - butsaj irehed hevereeree baina.
+## Zovhon NEMELT talbar: huuchin save-d baihgvi bol hooson.
+var world_state := {}
+
+
+func save_world(key: String, data: Dictionary) -> void:
+	world_state[key] = data
+	SaveManager.save_progress()
+
+
+func load_world(key: String) -> Dictionary:
+	return world_state.get(key, {})
+
+
 # ---------- Dvrvvd ba tsvnh (UI v2, 2026-12-12) ----------
 ## Dvr: Game Points (coin)-oor l neegdene, jinhene mongo BAIHGVI. Zovhon goyol, davuu tal ogohgvi.
 ## unlock_level: tvvnees deesh tvvshind vnegvi neegdene. Mage = vndsen dvr (oorchlohgvi).
@@ -40,6 +54,11 @@ const CHARACTERS := [
 	{"id": "Knight", "name": "Хамгаалагч", "rarity": "common", "price": 300},
 	{"id": "Barbarian", "name": "Уулын баатар", "rarity": "rare", "price": 500},
 	{"id": "Rogue_Hooded", "name": "Сүүдрийн судлаач", "rarity": "legendary", "price": 1200},
+	# Shine dvrvvd (KayKit + oor ongo, scripts/char_style.gd). 2 er + 2 emegtei anhnaasaa songogdono.
+	{"id": "Narnaa", "name": "Нарнаа", "rarity": "common", "price": 0},
+	{"id": "Star", "name": "Оддын судлаач", "rarity": "common", "price": 0},
+	{"id": "Ranger", "name": "Тал нутгийн аялагч", "rarity": "common", "price": 0},
+	{"id": "Engineer", "name": "Залуу инженер", "rarity": "common", "price": 200},
 ]
 ## Tsvnhnii ed: "earn" = yamar ajlaar oldoh (yavtsaas tootsno, shine logic bish), "price" = delgvvreer.
 ## tint: dvriin malgai/nomrog-iin ongo (goyol). Bvgd gameplay-d noloohgvi.
@@ -78,6 +97,9 @@ func char_state(id: String) -> String:
 	if av.get("char", "Mage") == id:
 		return "active"
 	if id == "Mage" or av.get("chars", []).has(id):
+		return "owned"
+	# une 0, tvvshin shaardlagagvi dvr anhnaasaa songogdono (Narnaa, Engineer)
+	if int(c.get("price", -1)) == 0 and not c.has("unlock_level"):
 		return "owned"
 	if c.has("unlock_level"):
 		return "owned" if level() >= int(c["unlock_level"]) else "locked"
@@ -224,6 +246,36 @@ func add_profile(nickname: String, class_code: String) -> String:
 	SaveManager.save_profiles()
 	switch_profile(id)
 	return id
+
+
+## Neg utsaar olon hvvhed toglodog tul 4 orontoi nuuts kod (zaaval bish).
+## Kodiig shuud hadgalahgvi, hash-iig n hadgalna.
+func pin_hash(id: String, pin: String) -> String:
+	return (id + ":" + pin).sha256_text()
+
+
+func set_pin(id: String, pin: String) -> void:
+	for p in profiles:
+		if p["id"] == id:
+			if pin == "":
+				p.erase("pin")
+			else:
+				p["pin"] = pin_hash(id, pin)
+	SaveManager.save_profiles()
+
+
+func has_pin(id: String) -> bool:
+	for p in profiles:
+		if p["id"] == id:
+			return str(p.get("pin", "")) != ""
+	return false
+
+
+func check_pin(id: String, pin: String) -> bool:
+	for p in profiles:
+		if p["id"] == id:
+			return str(p.get("pin", "")) == "" or p["pin"] == pin_hash(id, pin)
+	return false
 
 
 func switch_profile(id: String) -> void:
@@ -426,6 +478,7 @@ func to_dict() -> Dictionary:
 		"done_stations": done_stations,
 		"coins": coins, "knowledge": knowledge, "coins_today": coins_today,
 		"coins_day": coins_day, "progress": progress, "last_subject": last_subject,
+		"world_state": world_state,
 	}
 
 
@@ -438,4 +491,5 @@ func from_dict(d: Dictionary) -> void:
 	coins_day = str(d.get("coins_day", ""))
 	progress = d.get("progress", {})
 	last_subject = str(d.get("last_subject", "physics"))
+	world_state = d.get("world_state", {})
 	changed.emit()

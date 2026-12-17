@@ -89,7 +89,7 @@ func _hide_props() -> void:
 
 ## UI v2: songoson dvr (KayKit Adventurers, Mage-tei ijil yas/animatsi). Gameplay oorchlogdohgvi.
 func set_character(id: String) -> void:
-	var path := "res://assets/characters/kaykit_adventurers/%s.glb" % id
+	var path := CharStyle.glb_path(id)
 	if not ResourceLoader.exists(path):
 		return
 	var nm: Node3D = load(path).instantiate()
@@ -100,14 +100,15 @@ func set_character(id: String) -> void:
 	model.queue_free()
 	parent.add_child(nm)
 	model = nm
-	body_prefix = id.split("_")[0] + "_"
-	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	body_prefix = CharStyle.body_prefix(id)
+	anim = CharStyle.ensure_anim(model)
 	if anim:
 		for n in ["Idle", "Walking_A", "Running_A", "Jump_Idle", "Sit_Chair_Idle"]:
 			if anim.has_animation(n):
 				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	current_anim = ""
 	_hide_props()
+	CharStyle.apply(model, id)
 	_hand = _make_hand_slot()
 	if fp_arms:
 		fp_arms.queue_free()
@@ -190,6 +191,7 @@ func set_camera_mode(m: int) -> void:
 	_cam_tween.tween_property(camera, "h_offset", 0.9 if m == CamMode.SHOULDER else 0.0, 0.35)
 	# 1st person: 3rd person-iin bie nuugdaj, beeliitei gar haragdana
 	var fp := m == CamMode.FIRST
+	_body_hidden = fp
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.begins_with(body_prefix):
 			mi.visible = not fp
@@ -244,7 +246,24 @@ func play_action(n: String, lock_sec := 0.6) -> void:
 	_action_lock = lock_sec
 
 
+## Dotor orchind (lab) kamer hanad tulj toglogchiin tolgoi ruu orood malgai bvten delgetsiig haadag bsan.
+## Kamer biend heterhii oirtvol bie-iig tvr nuuna (yum barisan bol tvvniig haruulsaar).
+var _body_hidden := false
+func _update_near_camera() -> void:
+	if cam_mode == CamMode.FIRST:
+		return
+	var d := camera.global_position.distance_to(global_position + Vector3(0, 1.4, 0))
+	var hide := d < 1.15
+	if hide == _body_hidden:
+		return
+	_body_hidden = hide
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with(body_prefix):
+			mi.visible = not hide
+
+
 func _physics_process(delta: float) -> void:
+	_update_near_camera()
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 

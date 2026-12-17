@@ -321,6 +321,7 @@ func show_screen(name: String, args := {}) -> void:
 	var s: Control = scr.new()
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_topbar.visible = true
+	_topgrad.visible = true
 	var with_rail: bool = RAIL_SCREENS.has(name)
 	rail.visible = with_rail
 	rail.set_active(RAIL_ID.get(name, ""))

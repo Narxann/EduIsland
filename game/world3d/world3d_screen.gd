@@ -51,6 +51,7 @@ var _cross: Control
 var _nav_col: Control
 var _chip: Control
 var _zone := ""
+var academy: AcademyZone
 var _drag_idx := -1
 
 
@@ -78,6 +79,9 @@ func _ready() -> void:
 		if st.has_signal("station_used"):
 			st.station_used.connect(open_station)
 	_apply_character()
+	_thin_trees()
+	_clear_bench_lamps()
+	_find_signs()
 	# map-iin chimeglel (layer 20) togloomyn kamert haragdahgvi
 	player.camera.cull_mask &= ~(1 << (IsoMap.MAP_LAYER - 1))
 	_build_controls()
@@ -96,8 +100,12 @@ func _ready() -> void:
 	elif args.has("goto_title"):
 		toast("Зорилго: " + str(args["goto_title"]), 3.0)
 	# optimizer-iig hamgiin suuld: tuurshiltiin ongo, node-uud batch-d orohgui baih
+	# huuchin Akademiin barilga/mod-iig optimizer batch hiihees omno hasna
+	academy = AcademyZone.prepare(scene, self)
 	await get_tree().process_frame
 	WorldOptimizer.apply(scene)
+	# shine Gothic Akademi (optimizer-iin daraa: bake hiigdsen MultiMesh-iig oorchlohgvi)
+	academy.attach()
 	if CoachTour.should_show() and main and not args.get("open_map", false):
 		_start_tour()
 
@@ -218,8 +226,89 @@ func _on_cam_mode(m: int) -> void:
 	# 1st person = tuurshiltiin horim: HUD-iig tsooruulj delgetsiig cholooloh
 	_nav_col.visible = m != 2
 	_chip.visible = m != 2
-	if main and main.rail:
-		main.rail.visible = m != 2
+	# rail-iig 1-r etgeedt ch haruulna (alga bolood bsan gej sanal irsen)
+
+
+## Mod heterhii olon gesen sanal: 10-aas 4-iig n hasna (collision-toi n hamt, nuuval vl haragdah hana bolno).
+## Togtmol songolt (ner-iin hash) -> vrgeljid ijil mod vldene.
+func _thin_trees() -> void:
+	for t in scene.find_children("*tree*", "Node3D", true, false):
+		if t.get_parent() == null or not (t.get_parent().name in ["Nature", "Trees", "Forest"]):
+			continue
+		if abs(hash(str(t.name) + str(t.position))) % 10 < 4:
+			t.queue_free()
+
+
+## Tsahilgaanii labiin shiree bvr deer tom shireenii chiiden (dekor) bsan,
+## hvvhdiin hiisen helhee, chiidenguudiig halhalj "tuvug" haragduulj bsan -> hasna.
+## (Scene failiig oorchlohgvi, ajillah vyed l hasna.)
+func _clear_bench_lamps() -> void:
+	var lab := scene.find_child("ElectricalEngineeringLab", true, false)
+	if lab == null:
+		return
+	for n in lab.find_children("lamp_table*", "Node3D", true, false):
+		n.queue_free()
+
+
+## Zam zaagch tembdeg ("→ Цахилгааны лаб") billboard tul sum ni urgelj baruun zaadag bsan.
+## Kameriin haragdlaas hamaaruulj sumiig 8 chiglelees songono.
+var _signs: Array = []   # [Label3D, Node3D zorilgo, ner]
+var _sign_tick := 0
+var _hand_chip: PanelContainer
+var _hand_label: Label
+
+
+## "Gart yu barisan ni haragdahgvi" -> dood dund "Гарт: Чийдэн 10 Ом" shoshgo + tavih zaavar
+func _update_hand_chip() -> void:
+	var c: Node = player.carried
+	if _hand_chip == null:
+		_hand_chip = UIB.panel("GlassThin")
+		_hand_chip.name = "HandChip"
+		_hand_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var h := UIB.hbox(10)
+		h.add_child(UIB.icon("gi/knapsack", 26, UIStyle.GOLD))
+		_hand_label = UIB.label("", "Title")
+		h.add_child(_hand_label)
+		_hand_chip.add_child(h)
+		UIB.place(self, _hand_chip, Control.PRESET_CENTER_BOTTOM, Vector2(0, -110))
+	_hand_chip.visible = c != null
+	if c:
+		_hand_label.text = "Гарт: %s · үүр рүү очоод E-ээр тавина" % str(c.get_meta("label", c.name))
+const ARROWS := ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
+
+
+func _find_signs() -> void:
+	var targets := {
+		"Дулааны төв": scene.find_child("ThermalScienceCenter", true, false),
+		"Цахилгааны лаб": scene.find_child("ElectricalEngineeringLab", true, false),
+		"Хөдөлгөөн & Хурд": scene.find_child("MotionSpeedPark", true, false),
+		"Академи": scene.find_child("MagicAcademyIsle", true, false),
+	}
+	for l in scene.find_children("*", "Label3D", true, false):
+		var txt := str((l as Label3D).text)
+		if txt.begins_with("→ "):
+			var nm := txt.substr(2)
+			if targets.get(nm) != null:
+				_signs.append([l, targets[nm], nm])
+
+
+func _update_signs() -> void:
+	if _signs.is_empty() or player == null:
+		return
+	var cam: Camera3D = player.camera
+	var right: Vector3 = cam.global_transform.basis.x
+	var fwd: Vector3 = -cam.global_transform.basis.z
+	fwd.y = 0
+	right.y = 0
+	for sg in _signs:
+		var lbl: Label3D = sg[0]
+		var tgt: Node3D = sg[1]
+		if not is_instance_valid(lbl) or not is_instance_valid(tgt):
+			continue
+		var d: Vector3 = tgt.global_position - lbl.global_position
+		var a := atan2(d.dot(right.normalized()), d.dot(fwd.normalized()))
+		var idx := int(round(a / (PI / 4.0))) % 8
+		lbl.text = ARROWS[(idx + 8) % 8] + " " + str(sg[2])
 
 
 ## Songoson dvr (Mage = vndsen) + goyol ongo. Logic (hodolgoon, animatsi) hevereeree.
@@ -416,6 +505,8 @@ func travel_to(pos: Vector3) -> void:
 
 
 func zone_name(p: Vector3) -> String:
+	if academy and academy.in_area(p):
+		return "Академи"
 	var best := "Академийн арал"
 	var bd := 1e9
 	for pl in PLACES:
@@ -436,7 +527,13 @@ func _process(_delta: float) -> void:
 	if player.is_on_floor():
 		last_pos = player.global_position + Vector3(0, 0.3, 0)
 		last_yaw = rad_to_deg(player.cam_pivot.rotation.y)
+	if academy:
+		academy.sync(player.global_position)
 	_pick_interactable()
+	_sign_tick += 1
+	if _sign_tick % 6 == 0:
+		_update_signs()
+	_update_hand_chip()
 	# bus nutag (top bar)
 	var z := zone_name(player.global_position)
 	if z != _zone:
@@ -455,7 +552,8 @@ func _process(_delta: float) -> void:
 		_obj_arrow.visible = true
 		var cam_fwd: Vector3 = -player.camera.global_transform.basis.z
 		var a := atan2(d.x, d.z) - atan2(cam_fwd.x, cam_fwd.z)
-		_obj_arrow.rotation = -a + PI
+		# sum deesh = kameriin omno. Baruun tald baival tsagiin zvvnii daguu ergene (huuchin +PI ni esreg zaaj bsan)
+		_obj_arrow.rotation = -a
 		_obj_arrow.queue_redraw()
 		if Vector2(d.x, d.z).length() < 4.0 and _beacon.visible:
 			_beacon.visible = false
@@ -466,7 +564,7 @@ func _pick_interactable() -> void:
 	var best_score := 1e9
 	var aim: bool = player.cam_mode != 0
 	var cam: Camera3D = player.camera
-	var fwd := -cam.global_transform.basis.z
+	var fwd: Vector3 = -cam.global_transform.basis.z
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if not n.has_method("can_interact") or not n.can_interact(player):
 			continue

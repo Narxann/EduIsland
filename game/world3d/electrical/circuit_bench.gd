@@ -7,7 +7,7 @@ extends Node3D
 ## Simulyatsi (Omiin huul): I = U / R_niit. Buruu holbolt TANIGDANA:
 ##   huvantsar tsuvaa -> helhee zadgai;  voltmetr tsuvaa -> I ~ 0;  ampermetr zereldee -> bogino holbolt
 ## Ed angiin 3D zagvar: res://assets/lab/models/<kind>.scn (tools/build_lab_models.gd-eer Mint/Vinish-ees beltgesen).
-## Zagvargvi ed angi (rezistor, hemjvvr, plastic) tembdegt tile hevеэрээ.
+## Zagvargvi ed angi (rezistor, hemjvvr, plastic) tembdegt tile hevereeree.
 ## Odoogoor: "tembegtei havtan" (Snap Circuits shig) - doroo tembeg, ner, ongo.
 
 const U := 4.5
@@ -28,7 +28,8 @@ const BENCHES := {
 	"circuit_1": {"parts": ["switch", "r9", "plastic", "ammeter", "voltmeter"], "room": [3, 2]},
 	"circuit_2": {"parts": ["switch", "r5", "r9", "r15", "ammeter", "plastic"], "room": [3, 3]},
 	"circuit_3": {"parts": ["switch", "rx", "ammeter", "voltmeter", "plastic"], "room": [3, 1]},
-	"circuit_4": {"parts": ["switch", "bulb", "ammeter", "plastic"], "room": []},
+	# 4: 2 chiiden - neg chiiden -> zeregtsee 2 chiiden (V vvrend) -> niit gvideliig haritsuulna
+	"circuit_4": {"parts": ["switch", "bulb", "bulb", "ammeter", "plastic"], "room": []},
 }
 # uur: [ner, bairlal (bench local), tsuvaa uu]
 const SOCKETS := [
@@ -47,6 +48,8 @@ var slots := {"A": null, "M": null, "B": null, "V": null}   # uur -> tile (Node3
 var switch_on := false
 var state := {}                 # simulate()-iin ur dun
 var readings: Array = []        # [{R, I}] - circuit_2 hemjilt
+var bulb_readings := {}         # circuit_4: {"one": I, "two": I}
+var _data_label: Label3D        # circuit_2: hemjiltiin hvsnegt (3D)
 var _wires: Array = []
 var _meter_labels := {}
 var _tiles: Array = []
@@ -84,14 +87,22 @@ func _ready() -> void:
 	rx_value = [6.0, 12.0, 18.0][randi() % 3]
 	_build_board()
 	_build_tray()
+	_restore()
 	simulate()
 
 
 # ---------- sambar ----------
 
+const BOARD_COL := {"circuit_1": Color("#e8f1f8"), "circuit_2": Color("#eef6ec"), "circuit_3": Color("#f6efe4"), "circuit_4": Color("#f1ecf7")}
+
+
 func _build_board() -> void:
-	var board := _box(self, Vector3(1.75, 0.03, 0.78), Vector3(0.18, 0.765, -0.2), Color("#eef3f8"))
+	# stants bvr oor ongo: 4 shireeg yalgana (adilhan met sanagdaj bsan). Garchig n stantsiin temdeg deer bii.
+	var board := _box(self, Vector3(1.75, 0.03, 0.78), Vector3(0.18, 0.765, -0.2), BOARD_COL.get(station_id, Color("#eef3f8")))
 	board.name = "Board"
+	if station_id == "circuit_2":
+		_data_label = _label(self, "", Vector3(1.25, 1.2, -0.3), 28)
+		_data_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# tejeel (zuun tal, togtmol)
 	if ResourceLoader.exists(MODEL_DIR + "battery.scn"):
 		# 3 shirheg 1.5 V AA batarei = 4.5 V (huuhed toolj harj bolno)
@@ -153,9 +164,20 @@ func _make_tile(kind: String) -> Node3D:
 	var t := Node3D.new()
 	t.name = "Part_" + kind
 	t.set_meta("kind", kind)
+	t.set_meta("label", info["name"])
 	if kind in ["bulb", "switch"] and ResourceLoader.exists(MODEL_DIR + kind + ".scn"):
-		_box(t, Vector3(0.2, 0.02, 0.13), Vector3(0, 0.01, 0), info["col"])
-		var m := _model(kind, 0.13)
+		_box(t, Vector3(0.2, 0.02, 0.13), Vector3(0, 0.01, 0), Color("#3a4450") if kind == "bulb" else info["col"])
+		if kind == "bulb":
+			# asahad jinhene gerel tusgana (tuvug/hairtsag shig haragdahgui)
+			var lt := OmniLight3D.new()
+			lt.name = "BulbLight"
+			lt.position = Vector3(0, 0.17, 0)
+			lt.omni_range = 1.6
+			lt.light_color = Color("#ffd27a")
+			lt.light_energy = 0.0
+			lt.shadow_enabled = false
+			t.add_child(lt)
+		var m := _model(kind, 0.16 if kind == "bulb" else 0.13)
 		m.name = "Model"
 		m.position.y = 0.02
 		if kind == "switch":
@@ -246,11 +268,18 @@ func simulate() -> Dictionary:
 	if kind_at("V") == "ammeter":
 		s["warn"] = "Богино холболт! Амперметрийг зэрэгцээ биш, ЦУВАА холбодог."
 		s["short"] = true
+	elif kind_at("V") == "bulb" and kind_at("B") == "bulb":
+		pass   # circuit_4: B-tei zeregtsee 2 dahi chiiden (zov)
 	elif kind_at("V") != "" and kind_at("V") != "voltmeter":
-		s["warn"] = "V үүр нь хэмжих багажинд зориулагдсан (вольтметр)."
+		s["warn"] = "V үүрэнд вольтметр, эсвэл B-тэй зэрэгцээ 2 дахь чийдэн тавина."
 	for k in series:
 		if kind_at(k) == "voltmeter":
 			s["warn"] = "Вольтметр цуваа холбогдсон: эсэргүүцэл нь маш их тул гүйдэл бараг гүйхгүй. Вольтметрийг ЗЭРЭГЦЭЭ холбодог."
+	# zeregtsee chiiden: B-iin esergvvtsel 10||10 = 5 Om
+	var parallel := kind_at("V") == "bulb" and kind_at("B") == "bulb"
+	if parallel:
+		r_total += -_r("bulb") + (_r("bulb") * _r("bulb")) / (2.0 * _r("bulb"))
+	s["parallel"] = parallel
 	var closed: bool = missing.is_empty() and r_total < INF and has_switch and switch_on and not s["short"]
 	s["closed"] = closed
 	if closed and r_total > 0.0:
@@ -264,8 +293,26 @@ func simulate() -> Dictionary:
 		if readings.filter(func(x): return x["R"] == r).is_empty():
 			readings.append({"R": r, "I": snappedf(s["I"], 0.01)})
 			AudioManager.play("beep")
+	# circuit_4: neg chiiden ba zeregtsee 2 chiidengiin niit gvidel
+	if closed and station_id == "circuit_4" and kind_at("B") == "bulb" and _slot_of("ammeter") != "":
+		var key := "two" if parallel else "one"
+		if not bulb_readings.has(key):
+			bulb_readings[key] = snappedf(s["I"], 0.01)
+			AudioManager.play("beep")
 	_update_visuals()
 	return s
+
+
+## Neg chiidengeer gvih gvidel (gereltei baidal)
+func _bulb_current(t: Node3D) -> float:
+	var I: float = state.get("I", 0.0)
+	if I <= 0.0:
+		return 0.0
+	var on_b: bool = slots["B"] == t
+	var on_v: bool = slots["V"] == t
+	if state.get("parallel", false) and (on_b or on_v):
+		return I / 2.0
+	return I if on_b else 0.0
 
 
 func _update_visuals() -> void:
@@ -277,11 +324,15 @@ func _update_visuals() -> void:
 		var kind: String = t.get_meta("kind")
 		if kind == "bulb":
 			var mdl: Node = t.find_child("Model", false, false)
+			var bI := _bulb_current(t)
 			if mdl:
-				_set_emission(mdl, clampf(I / 0.45, 0.0, 1.0) * 2.5)
+				_set_emission(mdl, clampf(bI / 0.45, 0.0, 1.0) * 1.6)
+			var bl := t.find_child("BulbLight", false, false) as OmniLight3D
+			if bl:
+				bl.light_energy = clampf(bI / 0.45, 0.0, 1.0) * 1.8
 			var g := t.find_child("Glow", true, false) as MeshInstance3D
 			if g:
-				g.material_override = _glow_mat(Color("#ffd75a"), clampf(I / 0.45, 0.0, 1.0) * 3.0)
+				g.material_override = _glow_mat(Color("#ffd75a"), clampf(bI / 0.45, 0.0, 1.0) * 3.0)
 		if kind == "switch":
 			var lv := t.find_child("Lever", true, false) as Node3D
 			if lv:
@@ -297,6 +348,11 @@ func _update_visuals() -> void:
 		elif vm_in in ["A", "M", "B"]:
 			txt = "U ≈ %.1f В" % U
 		(_meter_labels["voltmeter"] as Label3D).text = txt
+	if _data_label:
+		var txt2 := "Хэмжилтийн хүснэгт\nR (Ом)   I (А)"
+		for r in readings:
+			txt2 += "\n%5d     %.2f" % [int(r["R"]), r["I"]]
+		_data_label.text = txt2
 	var warn: String = state.get("warn", "")
 	_status_label.text = warn if warn != "" else ("Хэлхээ битүү · гүйдэл гүйж байна" if on else "Хэлхээ задгай")
 	_status_label.modulate = Color("#b3261e") if warn != "" else (Color("#2c8a4f") if on else Color("#4a525c"))
@@ -314,6 +370,36 @@ func _slot_of(kind: String) -> String:
 	return ""
 
 
+# ---------- tolov hadgalah (butsaj irehed ed angi toglogchiin tavisan gazart) ----------
+
+func _save() -> void:
+	var sl := {}
+	for k in slots:
+		if slots[k] != null:
+			sl[k] = slots[k].get_meta("kind")
+	GameState.save_world("bench_" + station_id, {"slots": sl, "switch": switch_on, "readings": readings, "rx": rx_value, "bulb_I": bulb_readings})
+
+
+func _restore() -> void:
+	var d := GameState.load_world("bench_" + station_id)
+	if d.is_empty():
+		return
+	rx_value = float(d.get("rx", rx_value))
+	readings = d.get("readings", [])
+	bulb_readings = d.get("bulb_I", {})
+	var used := []
+	var sl: Dictionary = d.get("slots", {})
+	for k in sl:
+		for t in _tiles:
+			if t.get_meta("kind") == sl[k] and not used.has(t):
+				used.append(t)
+				var pos: Vector3 = SOCKETS.filter(func(x): return x[0] == k)[0][1]
+				t.position = pos
+				slots[k] = t
+				break
+	switch_on = bool(d.get("switch", false))
+
+
 # ---------- uildel ----------
 
 func pick_part(player: Node, tile: Node3D) -> void:
@@ -324,6 +410,7 @@ func pick_part(player: Node, tile: Node3D) -> void:
 				switch_on = false
 	player.carry(tile)
 	simulate()
+	_save()
 
 
 func place_part(player: Node, key: String) -> void:
@@ -332,12 +419,14 @@ func place_part(player: Node, key: String) -> void:
 	player.drop_to(self, to_global(pos))
 	slots[key] = tile
 	simulate()
+	_save()
 
 
 func toggle_switch() -> void:
 	switch_on = not switch_on
 	AudioManager.play("toggle")
 	simulate()
+	_save()
 
 
 ## Gartaa barisan ed angiig tavtsan deer ni butsaana
@@ -358,6 +447,9 @@ func reset_board() -> void:
 			t.reparent(self, false)
 		t.position = t.get_meta("home")
 		t.rotation = Vector3.ZERO
+	readings = []
+	bulb_readings = {}
+	_save()
 	simulate()
 
 
@@ -413,7 +505,7 @@ func _todo_text() -> String:
 		"circuit_3":
 			return "Rx-тэй хэлхээ угсарч, амперметрийг цуваа, вольтметрийг зэрэгцээ холбоод унтраалгыг асаа."
 		"circuit_4":
-			return "Чийдэнтэй хэлхээг асаагаад, дараа нь унтраалгыг унтраагаад амперметрийг ажигла."
+			return "1) Нэг чийдэнтэй хэлхээг асааж гүйдлийг хэмж. 2) Хоёр дахь чийдэнг V үүрэнд (зэрэгцээ) тавиад дахин хэмж. (%s)" % ("1 чийдэн ✓" if bulb_readings.has("one") else "1 чийдэн —") + (" · 2 чийдэн ✓" if bulb_readings.has("two") else "")
 	return "Хэлхээг битүүлж (унтраалга асаалттай), амперметр гүйдлийг заах хүртэл угсар."
 
 
@@ -452,9 +544,13 @@ func _question() -> Dictionary:
 				return {"text": "Вольтметр U = %.2f В, амперметр I = %.2f А заалаа. Rx хэд вэ?" % [Ub, I], "opts": o["opts"], "answer": o["answer"],
 					"hints": ["R = U / I.", "Вольтметрийн заалтыг амперметрийн заалтад хуваа.", "%.2f ÷ %.2f" % [Ub, I], "Эсэргүүцлийн нэгж Ом."], "expl": "R = U / I = %.2f / %.2f = %.1f Ом." % [Ub, I, Ub / I]}
 		"circuit_4":
-			if kind_at("B") == "bulb" and _slot_of("ammeter") != "" and _slot_of("switch") != "" and not switch_on and _seen_lit:
-				return {"text": "Унтраалга задгай үед амперметр хэд заав, чийдэн яав?", "opts": ["0 А, чийдэн унтарсан", "0.45 А, чийдэн асаалттай", "4.5 А, чийдэн тод гэрэлтсэн"], "answer": 0,
-					"hints": ["Хэлхээ битүү үед л гүйдэл гүйнэ.", "Унтраалга задгай → хэлхээ тасарсан.", "Амперметрийн заалтыг хар.", "Гүйдэлгүй бол чийдэн асахгүй."], "expl": "Унтраалга хэлхээг тасалдаг: гүйдэл 0 болж чийдэн унтарна."}
+			if bulb_readings.has("one") and bulb_readings.has("two"):
+				var i1: float = bulb_readings["one"]
+				var i2: float = bulb_readings["two"]
+				return {"text": "1 чийдэнтэй үед I = %.2f А, 2 чийдэнг зэрэгцээ холбоход I = %.2f А. Нийт гүйдэл яасан бэ?" % [i1, i2],
+					"opts": ["Ойролцоогоор 2 дахин ихэссэн", "2 дахин багассан", "Өөрчлөгдөөгүй"], "answer": 0 if i2 > i1 * 1.5 else (1 if i2 < i1 * 0.7 else 2),
+					"hints": ["Хоёр хэмжилтээ харьцуул.", "Зэрэгцээ холбоход гүйдэл явах зам нэмэгддэг.", "Нийт эсэргүүцэл: 10 Ом || 10 Ом = 5 Ом.", "I = U / R: R хоёр дахин багасвал I?"],
+					"expl": "Зэрэгцээ холбоход нийт эсэргүүцэл багасна (10 || 10 = 5 Ом), тиймээс нийт гүйдэл ~2 дахин ихэснэ. Чийдэн тус бүрээр өмнөхтэй адил гүйдэл гүйнэ."}
 	return {}
 
 
