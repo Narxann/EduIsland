@@ -18,8 +18,17 @@ func _ready() -> void:
 	main.set_top("EduIsland", "Хэн тоглож байна?",
 		(func(): main.show_screen("world")) if GameState.has_profile() else Callable())
 
+	# nuuts kodyn talbar nemegdsenii daraa "Эхлэх" tovch 720 undurt bagtahgui bolson ->
+	# buh kartyg ScrollContainer dotor hiine (jijig/hevtee utsand doosh guilgej bolno)
+	var sc := ScrollContainer.new()
+	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true   # talbar songohod (garyn tovchloor) haragdah bairlaliin ruu guilgene
+	add_child(sc)
 	var m := UI.margin(24, 8, 24, 24)
-	add_child(m)
+	m.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(m)
 	var col := UI.vbox(20)
 	m.add_child(col)
 
