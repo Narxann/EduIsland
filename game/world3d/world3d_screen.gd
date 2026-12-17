@@ -21,7 +21,6 @@ const PLACES := [
 	["Хөдөлгөөн & Хурд", Vector3(0, 0, -62.4), 17.0],
 	["Дулааны төв", Vector3(-48, 0, -52), 13.0],
 	["Цахилгааны лаб", Vector3(-36, 0, -83.1), 13.0],
-	["Геометрийн хэмжээс", Vector3(-93, 0, -98.7), 20.0],
 ]
 
 static var last_pos := Vector3.ZERO
@@ -52,6 +51,7 @@ var _nav_col: Control
 var _chip: Control
 var _zone := ""
 var academy: AcademyZone
+var math_isle: MathIsland
 var _drag_idx := -1
 
 
@@ -73,6 +73,8 @@ func _ready() -> void:
 	if hud:
 		hud.visible = false   # B-iin HUD-iin orond A-iin top bar
 	player = scene.get_node("Player")
+	# matematikiin aral: _place_player-ees omno (goto/travel shine station-iig oloh)
+	math_isle = MathIsland.build(scene, self)
 	_place_player()
 
 	for st in scene.find_children("Station_*", "", true, false):
@@ -425,6 +427,12 @@ func toast(msg: String, sec := 2.6) -> void:
 
 ## Station-ii yerunhii karta (dugaar, zorilgo, alham)
 func open_station(id: String) -> void:
+	if math_isle and id == "math_bridge":
+		math_isle.open_bridge()
+		return
+	if math_isle and id == "geo_cube":
+		math_isle.open_cube()
+		return
 	var info := StationInfo.get_info(id)
 	var b := card_clear()
 	b.add_child(UIB.label(("СТАНЦ %d · " % info.get("number", 0)) + str(info.get("area", "")).to_upper(), "InkOverline"))
@@ -557,8 +565,11 @@ func travel_to(pos: Vector3) -> void:
 
 
 func zone_name(p: Vector3) -> String:
+	if math_isle and math_isle.contains(p):
+		return "Математикийн арал"
 	if academy and academy.in_area(p):
-		return "Академи"
+		var w: String = academy.museum.where(p) if academy.museum else ""
+		return "Академи · Музей" if w == "museum" else ("Академи · Номын сан" if w == "library" else "Академи")
 	var best := "Академийн арал"
 	var bd := 1e9
 	for pl in PLACES:
