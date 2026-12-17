@@ -170,10 +170,14 @@ func _exit_tree() -> void:
 
 ## B-iin labuudiin delgets deerh TOGTMOL (huuramch) utguudiig arilgana - tuurshilt hiigdeegvi bol "—"
 func _remove_fake_readings() -> void:
-	var fixes := {"T = 24.0 °C\nt = 0 с": "T = — °C\nХэмжилт хийгдээгүй", "U  = 4.5 В": "U = — В", "I  = 0.30 А": "I = — А"}
+	# "U = — В" gej bichihed huuhed "U hasah B" gej unshij bsan -> energiin ugeer
+	var fixes := {"T = 24.0 °C\nt = 0 с": "Температур\nхэмжээгүй байна", "U  = 4.5 В": "Хүчдэл (U)\nхэмжээгүй", "I  = 0.30 А": "Гүйдэл (I)\nхэмжээгүй"}
 	for l in scene.find_children("*", "Label3D", true, false):
 		if fixes.has(l.text):
 			l.text = fixes[l.text]
+		# hanan deerh sambariin bichig araas ni harahad toliin tusgal shig urvuu haragdaj bsan
+		if l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+			l.double_sided = false
 
 
 # ---------- udirdlaga ----------
@@ -425,7 +429,10 @@ func open_station(id: String) -> void:
 	var b := card_clear()
 	b.add_child(UIB.label(("СТАНЦ %d · " % info.get("number", 0)) + str(info.get("area", "")).to_upper(), "InkOverline"))
 	b.add_child(UIB.label(info.get("title", ""), "InkH2"))
-	b.add_child(UI.label("Зорилго: " + info.get("objective", ""), 26, UI.BLUE2, 800))
+	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
+	if info.has("hook"):
+		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
+	b.add_child(UI.label("Зорилго: " + info.get("objective", ""), 22, UI.BLUE2, 800))
 	var i := 1
 	for s in info.get("steps", []):
 		b.add_child(UI.label("%d. %s" % [i, s], 24, UI.INK, 700))

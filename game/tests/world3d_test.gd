@@ -163,7 +163,7 @@ func _motion_tests(w, p) -> void:
 	# Station 2: hartsuulalt
 	ex.open_card("motion_compare")
 	await frames(3)
-	var fastest := "%s налуу (%.0f°)" % ["2.4 м", ex._angle(2.4)]
+	var fastest := "%s (%.0f°)" % ["Шар налуу", ex._angle(2.4)]
 	var k1: int = gs.knowledge_by.get("physics", 0)
 	check(_answer(w, fastest), "Station 2: hartsuulah asuult garlaa")
 	await frames(3)

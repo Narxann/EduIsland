@@ -459,7 +459,10 @@ func open_card() -> void:
 	var b: VBoxContainer = screen.card_clear()
 	var info := StationInfo.get_info(station_id)
 	b.add_child(UI.label("Станц %d · %s" % [info.get("number", 0), info.get("title", "")], 32, UI.INK, 900))
-	b.add_child(UI.label(info.get("objective", ""), 23, UI.BLUE2, 800))
+	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
+	if info.has("hook"):
+		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
+	b.add_child(UI.label(info.get("objective", ""), 20, UI.BLUE2, 700))
 	var i := 1
 	for s in info.get("steps", []):
 		b.add_child(UI.label("%d. %s" % [i, s], 22, UI.INK, 700))

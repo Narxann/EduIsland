@@ -39,8 +39,10 @@ func _ready() -> void:
 	prompt_label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
-func _on_player_near(near: bool) -> void:
-	prompt_label.visible = near
+func _on_player_near(_near: bool) -> void:
+	# review: oirhon uyd station-ii ner HUD tovch deer garch baigaa. 3D garchig ni
+	# hanan deerh sambartai davhtsaj bsan tul nuuj orhiv
+	prompt_label.visible = false
 
 
 func prompt_text(_player: Node) -> String:
