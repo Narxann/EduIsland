@@ -283,15 +283,13 @@ func _show_island(id: String) -> void:
 	_side_box.add_child(UIB.label(isl[5], "Caption", true))
 	if id == "science":
 		var stations := StationInfo.all()
-		var done := 0
-		for sid in stations:
-			if GameState.done_stations.has(sid):
-				done += 1
+		var done := StationInfo.done_ready()
+		var total := StationInfo.ready_ids().size()
 		var ex := UIB.hbox(14)
-		ex.add_child(UIB.ring(float(done) / maxf(1, stations.size()), S.GOLD, 68))
+		ex.add_child(UIB.ring(float(done) / maxf(1, total), S.GOLD, 68))
 		var exv := UIB.vbox(2)
-		exv.add_child(UIB.label("Судалсан", "Caption"))
-		exv.add_child(UIB.label("%d / %d станц" % [done, stations.size()], "Title"))
+		exv.add_child(UIB.label("Нээлттэй станцаас судалсан", "Caption"))
+		exv.add_child(UIB.label("%d / %d станц" % [done, total], "Title"))
 		ex.add_child(exv)
 		_side_box.add_child(ex)
 		_side_box.add_child(UIB.rule(S.LINE))

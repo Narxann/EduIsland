@@ -252,8 +252,11 @@ var _body_hidden := false
 func _update_near_camera() -> void:
 	if cam_mode == CamMode.FIRST:
 		return
-	var d := camera.global_position.distance_to(global_position + Vector3(0, 1.4, 0))
-	var hide := d < 1.15
+	# malgai (Mage) tolgoinoos deesh urt tul tseej ba malgainii oroi hoyuulangaas ni zai hemjine.
+	# 1.15 baihad dulaanii tuvd malgai delgetsiig bvten haaj bsan (review) -> 1.6 bolgov
+	var cp := camera.global_position
+	var d := minf(cp.distance_to(global_position + Vector3(0, 1.4, 0)), cp.distance_to(global_position + Vector3(0, 2.1, 0)))
+	var hide := d < 1.6
 	if hide == _body_hidden:
 		return
 	_body_hidden = hide

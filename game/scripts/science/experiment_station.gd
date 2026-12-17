@@ -15,6 +15,7 @@ signal station_used(station_id: String)
 
 var t := 0.0
 var number := 0
+var ready_status := true
 
 
 func _ready() -> void:
@@ -27,9 +28,15 @@ func _ready() -> void:
 		number = int(meta.get("number", 0))
 		station_title = meta.get("title", station_title)
 		task_text = meta.get("objective", task_text)
+		ready_status = meta.get("status", "ready") == "ready"
 	prompt_label.text = ("%d · %s" % [number, station_title]) if number > 0 else station_title
-	prompt_label.font_size = 64
-	prompt_label.outline_size = 14
+	# review: oiroos tom garchig HUD-tai davhtsaj bsan. Oirhon uyd tovch deer ner ni garna,
+	# tiimees 3D garchigiig jijigruulj, kamer 3.5 m-ees oir bol alga bolgono.
+	prompt_label.font_size = 44
+	prompt_label.outline_size = 12
+	prompt_label.visibility_range_begin = 3.5
+	prompt_label.visibility_range_begin_margin = 1.0
+	prompt_label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 func _on_player_near(near: bool) -> void:
@@ -37,7 +44,12 @@ func _on_player_near(near: bool) -> void:
 
 
 func prompt_text(_player: Node) -> String:
-	return "Станц %d нээх" % number if number > 0 else "Нээх"
+	# garchigiig ni hamt bichne - oirhon 2 station baival huuhed alinh ni gedgiig medne
+	if number <= 0:
+		return "Нээх"
+	if not ready_status:
+		return "Станц %d · %s (удахгүй)" % [number, station_title]
+	return "Станц %d · %s" % [number, station_title]
 
 
 func interact(player: Node) -> void:

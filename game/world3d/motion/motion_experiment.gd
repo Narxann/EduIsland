@@ -388,9 +388,12 @@ func open_card(id: String) -> void:
 		var opts := ["%.2f м/с" % v, "%.2f м/с" % snappedf(r["s"] * r["t"], 0.01), "%.2f м/с" % snappedf(r["t"] / r["s"], 0.01)]
 		var order := [0, 1, 2]
 		order.shuffle()
+		var why_src := [null, "Зам ба хугацааг үржүүлчихлээ. Хурд = зам ÷ хугацаа.", "Хугацааг замд хуваачихлаа. Дээр нь зам, доор нь хугацаа байна."]
 		var shown := []
+		var why := []
 		for o in order:
 			shown.append(opts[o])
+			why.append(why_src[o])
 		var hints := ["Дундаж хурд = туулсан зам ÷ зарцуулсан хугацаа.", "Зам s нь чиний сонгосон зай: %d м." % int(r["s"]), "Хугацаа t нь хүснэгтэд: %.2f с." % r["t"], "%d ÷ %.2f-г бодоод үз." % [int(r["s"]), r["t"]]]
 		session.ask(b, "physics-w3d-motion-v-%d" % pending, "Бөмбөгний дундаж хурд хэд вэ?", shown, order.find(0), hints,
 			"v = %d м ÷ %.2f с ≈ %.2f м/с" % [int(r["s"]), r["t"], v], func(_res):
@@ -402,7 +405,7 @@ func open_card(id: String) -> void:
 				AudioManager.play("success")
 				screen.update_objective()
 				_update_scoreboard()
-		)
+		, why)
 	elif id == "motion_compare":
 		_compare(b)
 	else:
@@ -521,7 +524,13 @@ func _label(parent: Node, text: String, pos: Vector3, size: int, col: Color) -> 
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = size
-	l.pixel_size = 0.006
+	# review: tom 3D bichig deed taliin HUD-tai davhtsaj bsan -> jijigruulj, oir/hol uyd alga bolgono
+	l.pixel_size = 0.0045
+	l.visibility_range_begin = 3.0
+	l.visibility_range_begin_margin = 1.0
+	l.visibility_range_end = 16.0
+	l.visibility_range_end_margin = 4.0
+	l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	l.modulate = col
 	l.outline_modulate = Color(1, 1, 1, 0.9)
 	l.outline_size = 12

@@ -1,5 +1,5 @@
 {
-  "_tailbar": "3D ertontsiin turshiltiin station-uud. number = delgets deer haragdah dugaar. status: ready = buten ajillana, planned = daraagiin shat.",
+  "_tailbar": "3D ertontsiin turshiltiin station-uud. number = delgets deer haragdah dugaar. status: ready = buten ajillana, planned = daraagiin shat (practice = tur zuur hiih 2D dasgal).",
   "stations": {
     "motion_speed": {
       "number": 1,
@@ -37,9 +37,8 @@
       "status": "planned",
       "title": "Халаах туршилт",
       "objective": "Усыг халааж, хугацаанаас хамаарах температурын өөрчлөлтийг ажигла.",
-      "steps": [
-        "Дараагийн шатанд нэмэгдэнэ."
-      ]
+      "steps": [],
+      "practice": {"subject": "physics", "c": 2, "r": 1}
     },
     "thermal_cooling": {
       "number": 4,
@@ -48,9 +47,8 @@
       "status": "planned",
       "title": "Хөргөх туршилт",
       "objective": "Халуун ус хэрхэн хөрдгийг ажигла.",
-      "steps": [
-        "Дараагийн шатанд нэмэгдэнэ."
-      ]
+      "steps": [],
+      "practice": {"subject": "physics", "c": 2, "r": 2}
     },
     "circuit_1": {
       "number": 5,
@@ -115,9 +113,8 @@
       "status": "planned",
       "title": "Кубын хэмжээ",
       "objective": "Ирмэг өөрчлөгдөхөд талбай, эзлэхүүн хэрхэн өөрчлөгдөх вэ?",
-      "steps": [
-        "Дараагийн шатанд нэмэгдэнэ."
-      ]
+      "steps": [],
+      "practice": {"subject": "math", "c": 3, "r": 1}
     },
     "geo_cone": {
       "number": 10,
@@ -126,9 +123,8 @@
       "status": "planned",
       "title": "Цилиндр ба конус",
       "objective": "Ижил r, h-тай цилиндр ба конусын эзлэхүүнийг харьцуул.",
-      "steps": [
-        "Дараагийн шатанд нэмэгдэнэ."
-      ]
+      "steps": [],
+      "practice": {"subject": "math", "c": 3, "r": 1}
     }
   }
 }

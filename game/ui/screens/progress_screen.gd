@@ -98,6 +98,6 @@ func _points_bar() -> Control:
 	h.add_child(lim)
 	var st := UIB.vbox(-2)
 	st.add_child(UIB.label("СТАНЦ", "Overline"))
-	st.add_child(UIB.label("%d дууссан" % GameState.done_stations.size(), "Title"))
+	st.add_child(UIB.label("%d / %d дууссан" % [StationInfo.done_ready(), StationInfo.ready_ids().size()], "Title"))
 	h.add_child(st)
 	return p

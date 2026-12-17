@@ -133,13 +133,35 @@ func _place_player() -> void:
 		target = SPAWNS[sp]
 	elif args.has("goto"):
 		for st in scene.find_children("Station_" + str(args["goto"]), "", true, false):
-			target = st.global_position + Vector3(2.5, 0.3, 2.5)
+			target = _spot_near(st)
 	elif last_pos != Vector3.ZERO:
 		target = last_pos
 		yaw = last_yaw
 	if target != Vector3.ZERO:
 		player.global_position = target
 		player.cam_pivot.rotation.y = deg_to_rad(yaw)
+
+
+## Station-ii hajuud zogsooh gazar. Umnu ni (2.5, 0, 2.5) togtmol bsan tul tsahilgaanii lab-d
+## hajuu station (7) iluu oir bolood "Станц 7" tovch garch, zorilgo "Станц 5"-tai zoruu bsan.
+## 8 chigleliig shalgaj, busad station-aas hamgiin hol baih tsegiig songono.
+func _spot_near(st: Node3D) -> Vector3:
+	var others := []
+	for n in scene.find_children("Station_*", "", true, false):
+		if n != st and n is Node3D:
+			others.append((n as Node3D).global_position)
+	var best := st.global_position + Vector3(2.5, 0.3, 2.5)
+	var best_gap := -1.0
+	for k in 8:
+		var a := TAU * k / 8.0
+		var p := st.global_position + Vector3(cos(a) * 2.2, 0.3, sin(a) * 2.2)
+		var gap := 1e9
+		for o in others:
+			gap = minf(gap, p.distance_to(o))
+		if gap > best_gap:
+			best_gap = gap
+			best = p
+	return best
 
 
 func _exit_tree() -> void:
@@ -409,10 +431,33 @@ func open_station(id: String) -> void:
 		b.add_child(UI.label("%d. %s" % [i, s], 24, UI.INK, 700))
 		i += 1
 	if info.get("status", "") != "ready":
-		b.add_child(UI.label("Энэ туршилтын тоног төхөөрөмж, логик дараагийн шатанд нэмэгдэнэ.", 22, Color("#8a5a00"), 800))
+		_soon_box(b, info)
 	var close := UI.ghost("Хаах", 26)
 	close.pressed.connect(card_close)
 	b.add_child(close)
+
+
+## Belen bish station: huuhdiig hooson orhihgui, ijil sedviin dasgal ruu chigluulne
+func _soon_box(b: VBoxContainer, info: Dictionary) -> void:
+	b.add_child(UI.label("Энэ станцын 3D туршилт удахгүй нээгдэнэ.", 24, Color("#8a5a00"), 800))
+	var pr: Dictionary = info.get("practice", {})
+	if pr.is_empty():
+		return
+	var subj := str(pr["subject"])
+	var c := int(pr["c"])
+	var r := int(pr["r"])
+	var rm := ContentLoader.get_room(subj, c, r)
+	var ttl := "%d.%d %s" % [c, r, rm.get("title", "")]
+	if GameState.room_unlocked(subj, c, r):
+		b.add_child(UI.label("Одоохондоо ижил сэдвийн дасгалыг хийгээрэй:", 22, UI.INK, 700))
+		var go := UI.primary("Дасгал хийх: " + ttl)
+		go.pressed.connect(func():
+			card_close()
+			if main:
+				main.show_screen("room", {"subject": subj, "c": c, "r": r}))
+		b.add_child(go)
+	else:
+		b.add_child(UI.label("Ижил сэдвийн дасгал «%s» өмнөх бүлгээ дуусгавал нээгдэнэ." % ttl, 22, UI.INK, 700))
 
 
 ## Hicheeluud -> journal delgets

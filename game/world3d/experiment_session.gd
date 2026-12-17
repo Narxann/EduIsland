@@ -26,7 +26,8 @@ func _init(scr: Node, subj: String, chapter: int, room: int, textbook := "") -> 
 
 
 ## box-d asuult zurna. Zuv bol on_correct(result_dict) duudagdana.
-func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: int, hints: Array, explanation: String, on_correct: Callable) -> void:
+## why: songolt bureer buruu hariultiin shaltgaan (zuv hariund null). ugvul uria ug garna.
+func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: int, hints: Array, explanation: String, on_correct: Callable, why: Array = []) -> void:
 	wrong = 0
 	hints_used = 0
 	help_sent = false
@@ -55,7 +56,10 @@ func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: 
 			else:
 				wrong += 1
 				b.disabled = true
-				fb.text = ["Дахиад нэг оролдоод үз.", "Томьёогоо санаарай.", "Тайван бодоод үзээрэй."][(wrong - 1) % 3]
+				if i < why.size() and why[i] != null and str(why[i]) != "":
+					fb.text = str(why[i])
+				else:
+					fb.text = ["Дахиад нэг оролдоод үз.", "Томьёогоо санаарай.", "Тайван бодоод үзээрэй."][(wrong - 1) % 3]
 		)
 	box.add_child(fb)
 	var row := HBoxContainer.new()
