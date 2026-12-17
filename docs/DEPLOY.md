@@ -47,3 +47,26 @@ Web demo zuvhun shuugch/bagsh komp'yuteroos togloj uzehed. Suragchid APK ashigla
 ## Hemjee bagasgah (APK, web)
 `export_presets.cfg`-iin `exclude_filter` ashiglagdahgui asset-uudyg hasna (tatsan bagtsuud, ashiglagdahgui sketchfab, testuud).
 Shine asset nemvel kodoos ashiglaj baigaa esehiig shalgaad, ashiglahgui bol exclude-d nem.
+
+## 5. Test suragchid (bagshiin web-iig shalgah)
+Jinhene hvvhedgvigeer bagshiin web-iin uil ajillagaag (virtual angi, online tuluv, dashboard, ersdel, daalgavar)
+shalgahad `backend/tools/simulate_students.py` ashiglana. Togloomtoi yag ijil API-gaar ajillana.
+
+1. Admin -> Ангиуд -> TUSDAA turshiltyn angi uusgene (jish: `Туршилт 8Т`), bagsh onoono (admin ooroo angi harj chadahgui tul `test_bagsh` gh met bagshiin burtgel uusgeed tuund onoono).
+   Jinhene suragchtai angid HEZEE CH bvv ajilluul.
+2. Mac deer (backend/ hawtsaas):
+   ```
+   .venv/bin/python tools/simulate_students.py --class <ANGIIN_KOD> --n 8
+   ```
+   8 "Тест ..." suragch 14 honogiin dasgalyn tuuhtei (sain / dund / sul / ersdeltei) elseh huselt ilgeene.
+3. Bagshiin web -> Тохиргоо -> Элсэлт -> batalna.
+4. Online bolgoh: `.venv/bin/python tools/simulate_students.py --live --minutes 15`
+   (30 sek tutamd heartbeat, shine dasgal, daalgavryn hariult). Ctrl+C -> bugd offline.
+5. Duussanii daraa: `.venv/bin/python tools/simulate_students.py --cleanup` (backend/.env-iin Supabase-aas ustgana).
+   Turshiltyn angiig admin-aas ustgaj bolno.
+
+## 6. Togloomyg hvvhdvvded tvrshvvleh
+- Android APK (3-r heseg) -> Google Drive / Telegram-aar linkeer tarana. Utsan deer "Install unknown apps" zuvshuurul heregtei.
+- Ehleed bagsh/ezen hvvhdiin eceg eh-ees zuvshuurul avna (hvvhed nasand hvreegvi), jinhene ner bish togloomyn ner ashiglana.
+- Ehleed 3-5 hvvhed, 1 anginn kod. Ajiglah: offline -> online sync, bagshiin web-d haragdah, utasny hurd, APK hemjee.
+- Web demo (4-r heseg) zuvhun komp'yuteroos uzehed.
