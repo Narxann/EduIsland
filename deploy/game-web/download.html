@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduIsland татах · Android</title>
+<meta name="description" content="EduIsland — 8-р ангийн физик, математикийг тоглоомоор сурах апп. Интернэтгүй ажиллана.">
+<link rel="icon" href="index.icon.png">
+<style>
+  /* EduIsland ongo: baraan tsenher (navy), altlag (gold), zaan yasan (ivory) */
+  :root { --navy:#0f1d33; --navy2:#16284a; --gold:#e8b64c; --ivory:#f6efe0; --ink:#1d2333; --quiet:#9aa6bd; }
+  * { box-sizing: border-box; }
+  html { background: var(--navy); }
+  body { margin:0; min-height:100vh; font-family: "Nunito", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: radial-gradient(1200px 600px at 20% -10%, #24406f 0%, var(--navy) 55%) no-repeat; color: var(--ivory); }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom: 22px; }
+  header img { width:56px; height:56px; border-radius:14px; }
+  h1 { margin:0; font-size: 30px; letter-spacing: .3px; }
+  .tag { color: var(--gold); font-weight: 800; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .card { background: rgba(255,255,255,.06); border: 1px solid rgba(232,182,76,.35); border-radius: 22px;
+          padding: 22px; margin-bottom: 18px; backdrop-filter: blur(6px); }
+  .lead { font-size: 18px; line-height: 1.5; margin: 0 0 18px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:64px;
+         background: var(--gold); color: var(--ink); font-size: 21px; font-weight: 900; text-decoration:none;
+         border-radius: 16px; box-shadow: 0 6px 0 #b8862a; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #b8862a; }
+  .btn.ghost { background: transparent; color: var(--ivory); border: 2px solid rgba(246,239,224,.4); box-shadow:none; min-height:54px; font-size:18px; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px 18px; color: var(--quiet); font-size: 15px; margin-top: 12px; }
+  ol { padding-left: 22px; margin: 8px 0 0; line-height: 1.6; font-size: 17px; }
+  ol li { margin-bottom: 6px; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  .note { color: var(--quiet); font-size: 15px; line-height: 1.5; margin: 10px 0 0; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  #qr { display:none; text-align:center; }
+  #qr canvas, #qr img { background:#fff; padding:10px; border-radius:12px; }
+  @media (min-width: 900px) { #qr { display:block; } }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+  footer { color: var(--quiet); font-size: 13px; text-align:center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="index.icon.png" alt="" onerror="this.style.display='none'">
+    <div>
+      <div class="tag">8-р анги · Физик, Математик</div>
+      <h1>EduIsland</h1>
+    </div>
+  </header>
+
+  <section class="card">
+    <p class="lead">Тэнгэрт хөвөх арлуудыг мэдлэгээрээ сэргээ. Физик, математикийн даалгаврыг
+      3D туршилтаар хийнэ. <b>Интернэтгүй ажиллана</b> — интернэтэд холбогдоход явц чинь багшид очно.</p>
+    <!-- APK_URL: Vercel-d tavisan eduisland.apk. Hemjee ih bol Google Drive-iin shuud link-eer solino -->
+    <a class="btn" id="dl" href="eduisland.apk" download>⬇ Android апп татах</a>
+    <div class="meta">
+      <span id="ver">Хувилбар 1.0.0</span>
+      <span id="size"></span>
+    </div>
+    <div class="row">
+      <a class="btn ghost" href="./">▶ Хөтөч дээр тоглох (компьютер)</a>
+      <a class="btn ghost" href="#how">Яаж суулгах вэ?</a>
+    </div>
+  </section>
+
+  <section class="card" id="how">
+    <h2>Утсандаа суулгах</h2>
+    <ol>
+      <li>Дээрх <b>«Android апп татах»</b> товчийг дар.</li>
+      <li>Татаж дуусахад файлыг нээ (<i>eduisland.apk</i>).</li>
+      <li>«Тодорхойгүй эх сурвалжаас суулгах» гэж асуувал <b>Тохиргоо → Зөвшөөрөх</b>-ийг сонгоод буцна.</li>
+      <li><b>Суулгах</b> дээр дар. Дууссаны дараа EduIsland-ийг нээнэ.</li>
+      <li>Тоглоомын нэрээ бич, багшаасаа авсан ангийн кодоо оруул.</li>
+    </ol>
+    <p class="note">Апп Play Store-оос биш тул утас анхааруулга гаргадаг — энэ хэвийн. Апп ямар ч төлбөр,
+      худалдан авалтгүй, жинхэнэ нэр, утасны дугаар асуудаггүй.</p>
+  </section>
+
+  <section class="card">
+    <h2>Шинэ хувилбар гарвал</h2>
+    <p class="note" style="margin-top:0">Интернэттэй үед апп дотор «Шинэ хувилбар · Татах» гэж гарна. Энэ хуудаснаас
+      дахин татаж суулгахад <b>явц чинь хадгалагдана</b> (хуучнаа устгах хэрэггүй).</p>
+  </section>
+
+  <section class="card" id="qr">
+    <h2>Утсаараа уншуулж татах</h2>
+    <p class="note" style="margin:0 0 12px">Ангидаа энэ QR кодыг самбар дээр харуулж болно.</p>
+    <div id="qrbox"></div>
+  </section>
+
+  <footer>EduIsland · AI Changemakers 100x100 Capstone · Сурах бичиг: econtent.edu.mn</footer>
+</main>
+
+<script>
+  // APK-iin hemjeeg haruulna (HEAD huselt). Faile baihgvi bol tovchiig "udahgvi" bolgono.
+  (function () {
+    var a = document.getElementById('dl');
+    fetch(a.getAttribute('href'), { method: 'HEAD' }).then(function (r) {
+      var n = Number(r.headers.get('content-length') || 0);
+      if (!r.ok) throw new Error('no apk');
+      if (n) document.getElementById('size').textContent = (n / 1048576).toFixed(0) + ' MB';
+    }).catch(function () {
+      a.textContent = 'Android апп удахгүй';
+      a.removeAttribute('href');
+      a.style.opacity = '.6';
+    });
+  })();
+</script>
+<script src="qrcode.js"></script> <!-- qrcode-generator 1.4.4, MIT (Kazuhiko Arase) -->
+<script>
+  // Kompyuter deer: ene huudasny QR (utsaaraa unshuulna)
+  try {
+    var q = qrcode(0, 'M');
+    q.addData(location.href.split('#')[0]);
+    q.make();
+    document.getElementById('qrbox').innerHTML = q.createImgTag(6, 8);
+  } catch (e) { document.getElementById('qr').style.display = 'none'; }
+</script>
+</body>
+</html>

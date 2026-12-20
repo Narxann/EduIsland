@@ -59,7 +59,12 @@ Web demo zuvhun shuugch/bagsh komp'yuteroos togloj uzehed. Suragchid APK ashigla
 
 1. Godot -> Project -> Export -> **Web** -> Export Project (path belen: `deploy/game-web/index.html`).
    Single-threaded export tul COOP/COEP header hereggui.
+   - Export preset-iin `html/head_include` ni `dl-button.js`-iig achaalna: togloom deer "📱 Android апп татах" tovch.
+   - Android APK-g `deploy/game-web/eduisland.apk` ner-eer huulna (`download.html` -> "Android апп татах").
+     APK 100 MB-aas ih bol Vercel huleen avahgvi baij magadgvi: Google Drive-d tavij, `download.html`-iin
+     `id="dl"` tovchnii `href`-iig Drive-iin link-eer solino.
 2. `cd deploy/game-web && npx vercel deploy --prod` -> ehnii udaa project ner `eduisland-play`.
+   Tatah huudas: https://eduisland-play.vercel.app/download.html (backend `APP_DOWNLOAD_URL`-iin default).
 3. Hemjee: ~85MB (pck ~45MB + wasm ~40MB). Vercel Hobby CLI upload 1 deploy-d 100MB hurtel.
    Asset nemehdee hemjeeg hyanana.
 4. Backend-iin `CORS_ORIGINS`-d `https://eduisland-play.vercel.app` bii, `CORS_ORIGIN_REGEX` ni Vercel-iin deploy burdiin hayagiig (`...-narxanns-projects.vercel.app`) zuvshuurnu (`render.yaml`).

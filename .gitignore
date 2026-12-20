@@ -37,6 +37,9 @@ ml/data/
 build/
 deploy/game-web/*
 !deploy/game-web/vercel.json
+!deploy/game-web/download.html
+!deploy/game-web/dl-button.js
+!deploy/game-web/qrcode.js
 teacher-web/dist/
 
 # test suragchdyn jagsaalt (simulate_students.py)
