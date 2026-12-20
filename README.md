@@ -13,8 +13,8 @@ AI Changemakers 100x100 Capstone төсөл · C түвшин (ML + GenAI)
 | 👩‍🏫 Багшийн вэб | https://eduisland-teacher.vercel.app |
 | ⚙️ Backend API | https://eduisland-api.onrender.com/docs (үнэгүй сервер тул анх нээхэд ~1 мин сэрнэ) |
 
-![Сурагчийн апп](docs/screenshots/game.png)
-![Багшийн самбар](docs/screenshots/teacher.png)
+![Сурагчийн апп: Пифагорын гүүр, кубын хэмжээ, газрын зураг, номын санчийн танилцуулга](docs/screenshots/game.png)
+![Багшийн вэб: виртуал анги (туршилтын 30 сурагч)](docs/screenshots/teacher.png)
 
 ## Асуудал
 - **Сурлагын зөрүү.** PISA 2022-ын математикийн дүнгээр нийслэлийн сурагч 447, аймгийн төвийнх 415, сумынх 392 оноо авсан. Энэ нь сумын сурагч нийслэлийнхээс 2.5–2.8 жилээр хоцорч байна гэсэн үг ([ikon.mn](https://ikon.mn/n/30tr)).
