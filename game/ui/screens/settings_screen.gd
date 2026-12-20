@@ -33,6 +33,29 @@ func _ready() -> void:
 	vol.value_changed.connect(func(x): AudioServer.set_bus_volume_db(0, linear_to_db(maxf(x, 0.001))))
 	snd.add_child(vol)
 	v.add_child(snd)
+	# grafikiin chanar: gatsval "Хөнгөн"
+	var gr := UIB.hbox(8)
+	gr.name = "Graphics"
+	var gl := UIB.label("График", "Body")
+	gl.custom_minimum_size.x = 140
+	gr.add_child(gl)
+	var labels := {"auto": "Авто", "low": "Хөнгөн", "high": "Сайхан"}
+	var btns := {}
+	for m in Graphics.MODES:
+		var gb := UIB.button(labels[m], "Tab")
+		gb.name = m
+		gb.toggle_mode = true
+		gb.button_pressed = Graphics.mode() == m
+		gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gb.pressed.connect(func():
+			Graphics.set_mode(m)
+			for k in btns: btns[k].button_pressed = k == m
+			Graphics.apply_viewport(get_viewport())
+			main.toast("График: %s. Арал руу буцахад бүрэн хэрэгжинэ." % ("утсанд хөнгөн" if m == "auto" else labels[m])))
+		btns[m] = gb
+		gr.add_child(gb)
+	v.add_child(gr)
+	v.add_child(UIB.label("Гацвал «Хөнгөн»-ийг сонго: сүүдэргүй, бага нягтралтай, утас халахгүй.", "Caption", true))
 	v.add_child(UIB.rule(S.LINE))
 	v.add_child(UIB.label("СУРАГЧ", "Overline"))
 	for it in [["gi/wizard-face", "Сурагч солих", func(): main.show_screen("profile")],

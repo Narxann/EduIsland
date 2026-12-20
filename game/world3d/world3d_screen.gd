@@ -108,6 +108,8 @@ func _ready() -> void:
 	WorldOptimizer.apply(scene)
 	# shine Gothic Akademi (optimizer-iin daraa: bake hiigdsen MultiMesh-iig oorchlohgvi)
 	academy.attach()
+	# hongon gorim (utas): suuder, glow, hol gerel untraana (Akademiin daraa: tvvnii gerluud ch orno)
+	Graphics.apply_world(scene)
 	if main and not args.get("open_map", false):
 		if IntroStory.should_show():
 			# anh udaa: ehleed nomiin sanchiin tanilsuulga, daraa ni tovchnuudyn zaavar

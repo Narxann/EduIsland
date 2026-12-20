@@ -135,6 +135,8 @@ func _build() -> void:
 		_env_academy.adjustment_saturation = 1.1
 		_env_academy.adjustment_contrast = 1.05
 		_env_academy.fog_enabled = false
+		if Graphics.is_low():
+			_env_academy.glow_enabled = false
 	academy = load(SCENE).instantiate()
 	academy.name = "GothicAcademy"
 	academy.scale = Vector3.ONE * SCALE

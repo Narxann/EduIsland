@@ -91,6 +91,7 @@ func _ready() -> void:
 	rail.navigate.connect(navigate)
 	_build_menu()
 	_build_toast()
+	Graphics.apply_viewport(get_viewport())   # utas: 3D-g 70% nyagtralaar, 30 FPS
 	SyncManager.update_available.connect(_show_update)
 	if not SyncManager.update_info.is_empty():
 		_show_update(SyncManager.update_info)
