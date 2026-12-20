@@ -2,7 +2,7 @@
 // tarahaas umnu "shalgasan" gej zaaval batalna.
 import { useMemo, useState } from 'react'
 import { api, type Session } from '../../api/client'
-import type { Assignment, AssignmentInput, AssignmentKind, AssignmentQuestion, ClassroomStudent, CurriculumSubject, GenerateInput, Group, TargetKind } from '../../api/types'
+import type { Assignment, AssignmentInput, AssignmentKind, AssignmentQuestion, ClassroomStudent, CurriculumSubject, GenerateInput, Group, TargetKind, TextbookSource } from '../../api/types'
 import { KIND_LABEL, targetText } from './labels'
 
 interface Props {
@@ -43,6 +43,8 @@ export function AssignmentEditor({ session, students, groups, curriculum, initia
   const [checked, setChecked] = useState(false)
   const [gen, setGen] = useState<GenerateInput>({ subject: 'physics', topic: '', difficulty: 'medium', count: 3, question_type: 'short_answer' })
   const [genBusy, setGenBusy] = useState(false)
+  // RAG: AI-d ogson suragh bichgiin huudsuud (bagsh shalgahad)
+  const [genSources, setGenSources] = useState<TextbookSource[]>([])
   const [newGroup, setNewGroup] = useState('')
 
   const sub = curriculum.find((s) => s.subject === subject)
@@ -124,6 +126,7 @@ export function AssignmentEditor({ session, students, groups, curriculum, initia
     try {
       const r = await api.generate(session, { ...gen, topic: gen.topic.trim() })
       setQuestions(r.questions)
+      setGenSources(r.sources ?? [])
       setSource('ai')
       setKind('custom')
       if (!title.trim()) setTitle(gen.topic.trim())
@@ -243,7 +246,13 @@ export function AssignmentEditor({ session, students, groups, curriculum, initia
               </label>
               <button type="button" className="btn btn--ghost align-end" onClick={generate} disabled={genBusy}>{genBusy ? 'Үүсгэж байна…' : 'Ноорог үүсгэх'}</button>
             </div>
-            <p className="muted small">Зөвхөн хичээл, сэдэв, түвшин AI руу очно. Сурагчийн мэдээлэл илгээхгүй. Үүссэн асуултыг доор шалгаж засна.</p>
+            <p className="muted small">Зөвхөн хичээл, сэдэв, түвшин AI руу очно. Сурагчийн мэдээлэл илгээхгүй. AI сурах бичгийн холбогдох хуудсанд тулгуурлан үүсгэнэ. Үүссэн асуултыг доор шалгаж засна.</p>
+            {source === 'ai' && genSources.length > 0 && (
+              <p className="small">
+                <strong>Сурах бичгийн эх сурвалж:</strong>{' '}
+                {genSources.map((x) => `${x.book}, х.${x.page}`).join(' · ')}
+              </p>
+            )}
           </section>
 
           <section className="card form">

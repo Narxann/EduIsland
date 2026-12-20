@@ -137,3 +137,21 @@ def test_ai_generate_returns_drafts_only(monkeypatch):
     monkeypatch.setattr(llm, "ask", down)
     assert client.post(f"/teacher/classes/{code}/assignments/generate", headers=h,
                        json={"subject": "math", "topic": "x+1", "difficulty": "easy", "count": 1, "question_type": "short_answer"}).status_code == 503
+
+
+def test_ai_generate_uses_textbook_rag(monkeypatch):
+    """RAG: sedevt hamaaraltai suragh bichgiin huudas prompt-d orj, eh surwalj butsaana."""
+    code, h, _ = setup_class(1)
+    seen = {}
+
+    def fake_ask(prompt, max_tokens=400):
+        seen["prompt"] = prompt
+        return '[{"text": "Катет 6, 8 бол гипотенуз?", "answer": "10", "score": 1}]'
+    monkeypatch.setattr(llm, "ask", fake_ask)
+    body = {"subject": "math", "topic": "Пифагорын теорем", "difficulty": "medium", "count": 1, "question_type": "short_answer"}
+    r = client.post(f"/teacher/classes/{code}/assignments/generate", headers=h, json=body).json()
+    assert 101 in [s["page"] for s in r["sources"]]                    # Matematik VIII, x.101 Pifagoryn teorem
+    assert "[х.101]" in seen["prompt"] and "Пифагор" in seen["prompt"]
+    # use_rag=False -> suragh bichiggvi (eval-d haritsuulna)
+    r2 = client.post(f"/teacher/classes/{code}/assignments/generate", headers=h, json={**body, "use_rag": False}).json()
+    assert r2["sources"] == [] and "[х." not in seen["prompt"]

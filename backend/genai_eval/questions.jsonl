@@ -1,5 +1,0 @@
-{"id": 1, "subject": "math", "question": "3.476 тоог аравны орон хүртэл тоймлоорой.", "student_answer": "3.4", "correct_answer": "3.5"}
-{"id": 2, "subject": "physics", "question": "Машин 2 цагт 120 км явсан. Дундаж хурд хэд вэ?", "student_answer": "240 км/ц", "correct_answer": "60 км/ц"}
-{"id": 3, "subject": "physics", "question": "72 км/ц хурдыг м/с-ээр илэрхийлбэл?", "student_answer": "7.2 м/с", "correct_answer": "20 м/с"}
-{"id": 4, "subject": "chemistry", "question": "Хүчилтөрөгчийн атомын дугаар хэд вэ?", "student_answer": "16", "correct_answer": "8"}
-{"id": 5, "subject": "informatics", "question": "101₂ хоёртын тоо аравтын тооллоор хэд вэ?", "student_answer": "101", "correct_answer": "5"}

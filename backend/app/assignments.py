@@ -15,7 +15,7 @@ import time
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from . import llm
+from . import llm, rag
 from .classroom import split_events, room_key, today_start, curriculum_rooms
 
 # ---------- schema ----------
@@ -61,6 +61,7 @@ class GenerateIn(BaseModel):
     difficulty: str = Field(pattern="^(easy|medium|hard)$")
     count: int = Field(ge=1, le=10)
     question_type: str = Field(pattern="^(short_answer|multiple_choice)$")
+    use_rag: bool = True   # suragh bichgees hamaaraltai huudsyg prompt-d oruulah (eval-d False-toi haritsuulna)
 
 
 class SubmitIn(BaseModel):
@@ -181,7 +182,7 @@ def _validate(body: AssignmentIn, students: list[dict], groups: dict) -> None:
         raise HTTPException(422, "Бүлэг олдсонгүй")
 
 
-def generate_prompt(b: GenerateIn) -> str:
+def generate_prompt(b: GenerateIn, context: str = "") -> str:
     sub = {"physics": "Физик", "math": "Математик"}[b.subject]
     diff = {"easy": "хөнгөн", "medium": "дунд", "hard": "хүнд"}[b.difficulty]
     kind = ("4 сонголттой тест (options 4 ширхэг, answer нь options-ын аль нэгтэй яг адил)"
@@ -191,6 +192,13 @@ def generate_prompt(b: GenerateIn) -> str:
         f"Хичээл: {sub}. Сэдэв: {b.topic}. Түвшин: {diff}. Асуултын тоо: {b.count}. Төрөл: {kind}.\n"
         'Формат: [{"text": "...", "answer": "...", "options": [...], "score": 1}]. '
         "Монголоор бич. Зөв хариулт нь баталгаатай зөв байх ёстой. Сурагчийн нэр, хувийн мэдээлэл огт бүү оруул."
+        + (
+            "\n\nДоорх нь 8-р ангийн сурах бичгийн холбогдох хуудсууд. Асуултаа эдгээрт байгаа ойлголт, "
+            "томьёо, нэр томьёо, нэгжид тулгуурла (сурах бичгээс илүү түвшний зүйл бүү оруул). "
+            "Сурах бичгийн бодлогыг шууд хуулахгүй, тоог нь өөрчилж шинэ бодлого зохио. "
+            "Хэрэв хуудсууд сэдэвтэй хамааралгүй бол тэдгээрийг үл тооно уу.\n\n" + context
+            if context else ""
+        )
     )
 
 
@@ -404,8 +412,10 @@ def make_router(store, teacher_class) -> APIRouter:
     def generate(body: GenerateIn, cls: dict = Depends(teacher_class)):
         """AI-aar asuultyn NOOROG. Hadgalahgui, tarahgui: bagsh zasaj, batalsny daraa l uusgene.
         Suragchiin ugugdul LLM ruu ilgeehgui (zuvhun hicheel, sedev, tuvshin)."""
+        hits = rag.search(body.subject, body.topic) if body.use_rag else []
         try:
-            return {"questions": parse_generated(llm.ask(generate_prompt(body), max_tokens=1600), body), "source": "ai"}
+            qs = parse_generated(llm.ask(generate_prompt(body, rag.context_block(hits)), max_tokens=1600), body)
+            return {"questions": qs, "source": "ai", "sources": rag.sources(body.subject, hits)}
         except llm.LLMUnavailable as e:
             raise HTTPException(503, f"AI одоогоор ажиллахгүй байна: {e}")
 

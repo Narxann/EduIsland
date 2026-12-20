@@ -20,6 +20,7 @@ import type {
   Period,
   StudentDetail,
   Submission,
+  TextbookSource,
 } from './types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
@@ -92,7 +93,7 @@ export const api = {
   deleteAssignment: (s: Session, id: string) => call<{ ok: boolean }>(`${cls(s)}/assignments/${enc(id)}`, s, json('DELETE')),
   review: (s: Session, id: string, student: string, scores: (number | null)[]) =>
     call<Submission>(`${cls(s)}/assignments/${enc(id)}/submissions/${enc(student)}/review`, s, json('POST', { scores })),
-  generate: (s: Session, g: GenerateInput) => call<{ questions: AssignmentQuestion[] }>(`${cls(s)}/assignments/generate`, s, json('POST', g)),
+  generate: (s: Session, g: GenerateInput) => call<{ questions: AssignmentQuestion[]; sources?: TextbookSource[] }>(`${cls(s)}/assignments/generate`, s, json('POST', g)),
   dashboard: (s: Session, period: Period) => call<Dashboard>(`${cls(s)}/dashboard?period=${period}`, s),
   setGrading: (s: Session, g: { enabled: boolean; weight: number; target: number; approved: boolean }) => call<Grading>(`${cls(s)}/grading`, s, json('PUT', g)),
   aiReports: (s: Session) => call<AiReport[]>(`${cls(s)}/ai/reports`, s),

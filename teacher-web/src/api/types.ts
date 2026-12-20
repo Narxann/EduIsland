@@ -255,6 +255,14 @@ export interface GenerateInput {
   difficulty: 'easy' | 'medium' | 'hard'
   count: number
   question_type: 'short_answer' | 'multiple_choice'
+  use_rag?: boolean
+}
+
+/** RAG: AI daalgavar uusgehed ashiglasan suragh bichgiin huudas */
+export interface TextbookSource {
+  book: string
+  page: number
+  chapter: string
 }
 
 // ---------- Dashboard (Phase 4) ----------
