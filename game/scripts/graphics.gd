@@ -4,14 +4,13 @@ class_name Graphics
 ## user://device.cfg. Tohirgoo -> "Графикийн чанар"-aas solino.
 ##
 ## Hongon gorimd:
-##   - 3D-g delgetsiin 70% nyagtralaar zurna (UI hurts hevereeree)   -> GPU achaalal ~2 dahin buurna
+##   - bvh delgetsiig 1280x720 suuri hemjeegeer zurna (utasny bvten nyagtral bish) -> GPU pixel 3-5 dahin tsoorno
 ##   - narny suuder, glow untarna, oirhon gerluud (omni) holoos untarna
 ##   - jijig yumsiig oirhon zurna, kamer holyg zurahgvi
 ##   - 30 FPS hyazgaar: utas haluun bolj udaashirahgvi, batarei hemnene
 
 const CFG := "user://device.cfg"
 const MODES := ["auto", "low", "high"]
-const LOW_SCALE := 0.7
 const LOW_FAR := 260.0
 
 
@@ -41,12 +40,17 @@ static func is_low() -> bool:
 	return m == "low" or (m == "auto" and is_mobile())
 
 
-## Viewport + FPS (togloom ehlehed, tohirgoo solihod)
+## Delgets + FPS (togloom ehlehed, tohirgoo solihod)
+## ANHAAR: Compatibility renderer-t scaling_3d_scale AJILLADAGGVI (shalgasan, 4.7.2).
+## Orond ni hongon gorimd bvh delgetsiig (UI-tai) 1280x720 suuri hemjeend zuraad utasny
+## delgets ruu tomruulna (content_scale_mode = VIEWPORT). 2400x1080 utsand pixel ~3-5 dahin tsoorno.
 static func apply_viewport(vp: Viewport) -> void:
 	var low := is_low()
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	vp.scaling_3d_scale = LOW_SCALE if low else 1.0
+	var win := vp.get_window()
+	if win:
+		win.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if low else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	Engine.max_fps = 30 if low else 0
+	Engine.physics_ticks_per_second = 30 if low else 60   # 30 FPS-tei taarna, CPU hemnene
 
 
 ## 3D ertonts achaalagdsany daraa (WorldOptimizer-ees duudna)
@@ -74,15 +78,21 @@ static func apply_world(root: Node) -> Dictionary:
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if g.visibility_range_end > 0.0:
 			g.visibility_range_end *= 0.65   # jijig yumsiig ilvv oirhon zurna
-	# vvl: 32 tom vvl (21k gurvaljin, tungalag -> davhar zurna). Hongon gorimd tal ni.
+	# vvl: 40 vvl (tungalag -> davhar zurna) + frame bvrt hodolgono -> hongon gorimd bvr mon nuuna
 	var cl := root.find_child("Clouds", true, false)
 	if cl:
-		var k := 0
-		for c in cl.get_children():
-			if c is Node3D and k % 2 == 1:
-				(c as Node3D).visible = false
-				st["clouds_hidden"] = int(st.get("clouds_hidden", 0)) + 1
-			k += 1
+		(cl as Node3D).visible = false
+		cl.process_mode = Node.PROCESS_MODE_DISABLED
+		st["clouds_hidden"] = cl.get_child_count()
+	# hovdog bolor (15): frame bvrt ergedeg -> zogsooj CPU hemnene
+	for n in root.find_children("*", "", true, false):
+		var sc: Script = n.get_script()
+		if sc and sc.resource_path.ends_with("floating_crystal.gd"):
+			n.set_process(false)
+	# 3D bichig (182 Label3D): zovhon oirhon
+	for n in root.find_children("*", "Label3D", true, false):
+		var l := n as Label3D
+		l.visibility_range_end = minf(l.visibility_range_end if l.visibility_range_end > 0.0 else 999.0, 28.0)
 	for c in root.find_children("*", "Camera3D", true, false):
 		(c as Camera3D).far = minf((c as Camera3D).far, LOW_FAR)
 	return st

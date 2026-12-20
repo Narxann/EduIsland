@@ -41,6 +41,7 @@ var current: Interactable = null
 var motion: MotionExperiment
 var circuits: Array = []
 var map: WorldMapV2
+var streamer: ZoneStreamer   # hongon gorimd hol bvsiig nuuna
 var objective: Dictionary = {}     # {"id", "title", "pos"}
 var _obj_label: Label
 var _obj_dist: Label
@@ -110,6 +111,10 @@ func _ready() -> void:
 	academy.attach()
 	# hongon gorim (utas): suuder, glow, hol gerel untraana (Akademiin daraa: tvvnii gerluud ch orno)
 	Graphics.apply_world(scene)
+	if Graphics.is_low():
+		streamer = ZoneStreamer.create(scene, player)
+		streamer.setup_academy(academy)
+		streamer.update_now()
 	if main and not args.get("open_map", false):
 		if IntroStory.should_show():
 			# anh udaa: ehleed nomiin sanchiin tanilsuulga, daraa ni tovchnuudyn zaavar
@@ -552,6 +557,9 @@ func open_map() -> void:
 		map = WorldMapV2.new()
 		map.screen = self
 		add_child(map)
+		map.visibility_changed.connect(func(): if streamer and not map.visible: streamer.resume())
+	if streamer:
+		streamer.show_all()   # map ene 3D ertontsiig zurna -> bvh bvs haragdah yostoi
 	map.open()
 	AudioManager.play("open", -10.0)
 
