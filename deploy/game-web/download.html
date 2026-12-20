@@ -52,7 +52,6 @@
   <section class="card">
     <p class="lead">Тэнгэрт хөвөх арлуудыг мэдлэгээрээ сэргээ. Физик, математикийн даалгаврыг
       3D туршилтаар хийнэ. <b>Интернэтгүй ажиллана</b> — интернэтэд холбогдоход явц чинь багшид очно.</p>
-    <!-- APK_URL: Vercel-d tavisan eduisland.apk. Hemjee ih bol Google Drive-iin shuud link-eer solino -->
     <a class="btn" id="dl" href="eduisland.apk" download>⬇ Android апп татах</a>
     <div class="meta">
       <span id="ver">Хувилбар 1.0.0</span>
@@ -68,6 +67,7 @@
     <h2>Утсандаа суулгах</h2>
     <ol>
       <li>Дээрх <b>«Android апп татах»</b> товчийг дар.</li>
+      <li id="drive-tip" style="display:none">Google Drive нээгдвэл баруун дээд буланд <b>⬇ Татах</b> дээр дар. «Вирус шалгаж чадсангүй» гэвэл <b>Ямар ч байсан татах</b>-ыг сонго (файл том тул ингэж асуудаг).</li>
       <li>Татаж дуусахад файлыг нээ (<i>eduisland.apk</i>).</li>
       <li>«Тодорхойгүй эх сурвалжаас суулгах» гэж асуувал <b>Тохиргоо → Зөвшөөрөх</b>-ийг сонгоод буцна.</li>
       <li><b>Суулгах</b> дээр дар. Дууссаны дараа EduIsland-ийг нээнэ.</li>
@@ -93,9 +93,24 @@
 </main>
 
 <script>
-  // APK-iin hemjeeg haruulna (HEAD huselt). Faile baihgvi bol tovchiig "udahgvi" bolgono.
+  // ===== ZOVHON ENE 2 MORIIG SOLINO =====
+  // APK 100 MB-aas ih bol Vercel avahgvi -> Google Drive-d tavij "Anyone with the link" bolgood link-iig end:
+  var APK_URL = '';          // jish. 'https://drive.google.com/file/d/XXXX/view'  (hooson = ene hawtsny eduisland.apk)
+  var APK_SIZE = '';         // jish. '180 MB' (Drive-iin hemjeeg ooroo bichne)
+  // =====================================
   (function () {
     var a = document.getElementById('dl');
+    if (APK_URL) {
+      // gadny link (Drive): hemjeeg shalgah bolomjgvi, shuud ashiglana
+      a.href = APK_URL;
+      a.removeAttribute('download');
+      a.target = '_blank';
+      a.rel = 'noopener';
+      if (APK_SIZE) document.getElementById('size').textContent = APK_SIZE;
+      document.getElementById('drive-tip').style.display = 'list-item';
+      return;
+    }
+    // ooriin eduisland.apk: hemjeeg haruulna (HEAD). Faile baihgvi bol tovchiig "udahgvi" bolgono.
     fetch(a.getAttribute('href'), { method: 'HEAD' }).then(function (r) {
       var n = Number(r.headers.get('content-length') || 0);
       if (!r.ok) throw new Error('no apk');
