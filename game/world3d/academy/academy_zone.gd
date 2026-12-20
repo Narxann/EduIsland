@@ -15,6 +15,7 @@ const CLEAR_MAX := Vector2(9.0, 17.5)
 var screen: Node
 var scene: Node3D
 var academy: Node3D
+var museum: Museum
 var inside := false
 var _we: WorldEnvironment
 var _env_island: Environment
@@ -35,6 +36,8 @@ static func prepare(world_scene: Node3D, world_screen: Node) -> AcademyZone:
 ## 2) WorldOptimizer-iin DARAA: shine akademi (bake hiigdsen MultiMesh-iig optimizer oorchlohgvi)
 func attach() -> AcademyZone:
 	_build()
+	if academy:
+		museum = Museum.new(self, screen)
 	return self
 
 

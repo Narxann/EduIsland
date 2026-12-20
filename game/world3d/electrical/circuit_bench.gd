@@ -459,7 +459,10 @@ func open_card() -> void:
 	var b: VBoxContainer = screen.card_clear()
 	var info := StationInfo.get_info(station_id)
 	b.add_child(UI.label("Станц %d · %s" % [info.get("number", 0), info.get("title", "")], 32, UI.INK, 900))
-	b.add_child(UI.label(info.get("objective", ""), 23, UI.BLUE2, 800))
+	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
+	if info.has("hook"):
+		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
+	b.add_child(UI.label(info.get("objective", ""), 20, UI.BLUE2, 700))
 	var i := 1
 	for s in info.get("steps", []):
 		b.add_child(UI.label("%d. %s" % [i, s], 22, UI.INK, 700))
@@ -479,7 +482,7 @@ func open_card() -> void:
 				GameState.complete_room("physics", room[0], room[1], 3 if session.wrong == 0 else 2)
 			GameState.mark_station_done(station_id)
 			AudioManager.play("success")
-			screen.update_objective())
+			screen.update_objective(), q.get("why", []))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	b.add_child(row)
@@ -509,14 +512,18 @@ func _todo_text() -> String:
 	return "Хэлхээг битүүлж (унтраалга асаалттай), амперметр гүйдлийг заах хүртэл угсар."
 
 
-func _opts3(correct: float, a: float, b: float, unit: String) -> Dictionary:
+## why_a, why_b: buruu songolt a, b-giin shaltgaan (huuhded haruulna)
+func _opts3(correct: float, a: float, b: float, unit: String, why_a := "", why_b := "") -> Dictionary:
 	var vals := [correct, a, b]
+	var whys := [null, why_a, why_b]
 	var order := [0, 1, 2]
 	order.shuffle()
 	var opts := []
+	var why := []
 	for o in order:
 		opts.append(("%.2f " % vals[o]) + unit)
-	return {"opts": opts, "answer": order.find(0)}
+		why.append(whys[o])
+	return {"opts": opts, "answer": order.find(0), "why": why}
 
 
 ## Zorilgo biyelsen bol asuult (songoltuud HEMJSEN utgaas bodogdono)
@@ -525,8 +532,10 @@ func _question() -> Dictionary:
 	match station_id:
 		"circuit_1":
 			if state.get("closed", false) and _slot_of("ammeter") != "" and kind_at("B") == "r9":
-				var o := _opts3(snappedf(U / 9.0, 0.01), U * 9.0 / 10.0, 9.0 / U, "А")
-				return {"text": "U = 4.5 В, R = 9 Ом. Амперметр хэд заах ёстой вэ? (Омын хууль)", "opts": o["opts"], "answer": o["answer"],
+				var o := _opts3(snappedf(U / 9.0, 0.01), U * 9.0 / 10.0, 9.0 / U, "А",
+					"Хүчдэл ба эсэргүүцлийг үржүүлж болохгүй. Гүйдэл = хүчдэл ÷ эсэргүүцэл.",
+					"Эсэргүүцлийг хүчдэлд хуваачихлаа. Дээр нь хүчдэл (U), доор нь эсэргүүцэл (R).")
+				return {"text": "U = 4.5 В, R = 9 Ом. Амперметр хэд заах ёстой вэ? (Омын хууль)", "opts": o["opts"], "answer": o["answer"], "why": o["why"],
 					"hints": ["Омын хууль: I = U / R.", "4.5-ыг 9-д хуваа.", "Амперметр цуваа холбогдсон үү?", "Хариу: 0.5 орчим А."], "expl": "I = U / R = 4.5 / 9 = 0.5 А — амперметр ч яг үүнийг заалаа."}
 		"circuit_2":
 			if readings.size() >= 2:
@@ -534,14 +543,17 @@ func _question() -> Dictionary:
 				srt.sort_custom(func(x, y): return x["R"] < y["R"])
 				var dec: bool = srt[-1]["I"] < srt[0]["I"]
 				var opts := ["Гүйдэл багасна", "Гүйдэл ихэснэ", "Өөрчлөгдөхгүй"]
-				return {"text": "Хүчдэл тогтмол (4.5 В). Эсэргүүцэл ихсэхэд гүйдэл яах вэ? (Хэмжилтээ хар)", "opts": opts, "answer": 0 if dec else 1,
+				var why2 := [null, "Хүснэгтээ хар: том эсэргүүцэлтэй үед амперметр бага заасан.", "Хоёр хэмжилтийн гүйдэл өөр байна. Тэгэхээр өөрчлөгдсөн."] if dec else []
+				return {"text": "Хүчдэл тогтмол (4.5 В). Эсэргүүцэл ихсэхэд гүйдэл яах вэ? (Хэмжилтээ хар)", "opts": opts, "answer": 0 if dec else 1, "why": why2,
 					"hints": ["Хүснэгтийн R ба I-г харьцуул.", "I = U / R — хуваагч ихсэхэд?", "%d Ом → %.2f А, %d Ом → %.2f А." % [int(srt[0]["R"]), srt[0]["I"], int(srt[-1]["R"]), srt[-1]["I"]], "Том R → бага I."],
 					"expl": "I = U / R: U тогтмол үед R ихсэх тусам гүйдэл багасна (урвуу хамааралтай)."}
 		"circuit_3":
 			if state.get("closed", false) and kind_at("B") == "rx" and _slot_of("ammeter") in ["A", "M"] and _slot_of("voltmeter") == "V":
 				var Ub: float = state["U_B"]
-				var o := _opts3(snappedf(Ub / I, 0.01), Ub * I, I / Ub, "Ом")
-				return {"text": "Вольтметр U = %.2f В, амперметр I = %.2f А заалаа. Rx хэд вэ?" % [Ub, I], "opts": o["opts"], "answer": o["answer"],
+				var o := _opts3(snappedf(Ub / I, 0.01), Ub * I, I / Ub, "Ом",
+					"Хүчдэл ба гүйдлийг үржүүлчихлээ. Эсэргүүцэл = хүчдэл ÷ гүйдэл.",
+					"Гүйдлийг хүчдэлд хуваачихлаа. Дээр нь вольтметрийн заалт (U) байна.")
+				return {"text": "Вольтметр U = %.2f В, амперметр I = %.2f А заалаа. Rx хэд вэ?" % [Ub, I], "opts": o["opts"], "answer": o["answer"], "why": o["why"],
 					"hints": ["R = U / I.", "Вольтметрийн заалтыг амперметрийн заалтад хуваа.", "%.2f ÷ %.2f" % [Ub, I], "Эсэргүүцлийн нэгж Ом."], "expl": "R = U / I = %.2f / %.2f = %.1f Ом." % [Ub, I, Ub / I]}
 		"circuit_4":
 			if bulb_readings.has("one") and bulb_readings.has("two"):

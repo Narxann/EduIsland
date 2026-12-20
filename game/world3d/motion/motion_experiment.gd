@@ -11,9 +11,9 @@ extends Node3D
 ## Station 2: ijil zaid 2+ naluu hemjsen bol "ali naluu deer hurdan be" asuult.
 
 const LANES := [
-	{"z": -6.0, "h": 1.0, "col": Color("#e8645a"), "name": "1.0 м"},
-	{"z": 0.0, "h": 1.6, "col": Color("#4a8fe7"), "name": "1.6 м"},
-	{"z": 6.0, "h": 2.4, "col": Color("#f2c14e"), "name": "2.4 м"},
+	{"z": -6.0, "h": 1.0, "col": Color("#e8645a"), "name": "Улаан налуу"},
+	{"z": 0.0, "h": 1.6, "col": Color("#4a8fe7"), "name": "Цэнхэр налуу"},
+	{"z": 6.0, "h": 2.4, "col": Color("#f2c14e"), "name": "Шар налуу"},
 ]
 const X_TOP := -10.0       # naluugiin oroi
 const X_BOTTOM := -6.0     # naluugiin ul = 0 m (ehleh medregch)
@@ -159,9 +159,11 @@ func _build_lane(i: int) -> void:
 	# ondor hemjeh bagana + untsug
 	var pole := _mesh(lane, BoxMesh.new(), _mat(Color("#2f6fde")), Vector3(X_TOP, h / 2, -0.95))
 	(pole.mesh as BoxMesh).size = Vector3(0.08, h, 0.08)
-	_label(lane, "Налуу %d · h = %.1f м · %.0f°" % [i + 1, h, _angle(h)], Vector3(-11.0, h + 1.6, 0), 52, col.darkened(0.45))
+	# review: "Налуу 1 · h = 1.0 м · 14°" gesen bichig huuhdiig toogoor dvvrgej bsan.
+	# ongoor ni nerlej, ondor/ontsgiig kart deer l haruulna
+	_label(lane, LANES[i]["name"], Vector3(-11.0, h + 1.6, 0), 40, col.darkened(0.45))
 	# ehleh medregch (0 m)
-	_gate(lane, X_BOTTOM, Color("#2fd0ff"), "0 м · эхлэх мэдрэгч")
+	_gate(lane, X_BOTTOM, Color("#2fd0ff"), "Эхлэл")
 	# barianii haalga (zai songoh) - Interactable
 	var g := _gate(lane, X_BOTTOM + finish_s[i], Color("#ffffff"), "")
 	_gates.append(g)
@@ -176,7 +178,7 @@ func _build_lane(i: int) -> void:
 	gcs.position.y = 1.0
 	gi.add_child(gcs)
 	g.add_child(gi)
-	var ll := _label(g, "s = %d м" % int(finish_s[i]), Vector3(0, 2.1, 0), 60, Color("#1d2733"))
+	var ll := _label(g, "Барианы шугам · %d м" % int(finish_s[i]), Vector3(0, 2.1, 0), 40, Color("#1d2733"))
 	_lane_labels.append(ll)
 	# naluugiin oroi: bombog tavih / sullah
 	var rp := ReleasePoint.new()
@@ -204,7 +206,7 @@ func _gate(parent: Node3D, x: float, col: Color, text: String) -> Node3D:
 	var top := _mesh(g, BoxMesh.new(), _mat(Color("#dfe7f2")), Vector3(0, 1.22, 0))
 	(top.mesh as BoxMesh).size = Vector3(0.14, 0.1, 1.8)
 	if text != "":
-		_label(g, text, Vector3(0, 1.6, 0), 40, Color("#1d2733"))
+		_label(g, text, Vector3(0, 1.6, 0), 34, Color("#1d2733"))
 	return g
 
 
@@ -360,7 +362,7 @@ func _record(t: float) -> void:
 	pending = results.size() - 1
 	_update_scoreboard()
 	if screen:
-		screen.toast("Хэмжлээ: s = %d м, t = %.2f с" % [int(r["s"]), r["t"]], 3.0)
+		screen.toast("Хэмжлээ: %d метрийг %.2f секундэд" % [int(r["s"]), r["t"]], 3.0)
 		open_card("motion_speed")
 
 
@@ -368,10 +370,10 @@ func _update_scoreboard() -> void:
 	if _score_label == null:
 		return
 	if results.is_empty():
-		_score_label.text = "Зам: 4 / 8 / 12 м   ·   Хугацаа: хэмжээгүй\nДундаж хурд  v = s / t"
+		_score_label.text = "Бөмбөгөө налуу дээр тавиад сулла\nХугацаа: хэмжээгүй байна"
 	else:
 		var r: Dictionary = results[-1]
-		_score_label.text = "Сүүлд: налуу %s · s = %d м · t = %.2f с\nДундаж хурд  v = s / t" % [LANES[r["lane"]]["name"], int(r["s"]), r["t"]]
+		_score_label.text = "Сүүлд: %s · %d м · %.2f с\nХурд = зам ÷ хугацаа" % [LANES[r["lane"]]["name"], int(r["s"]), r["t"]]
 
 
 # ---------- karta (hvsnegt, asuult) ----------
@@ -380,18 +382,26 @@ func open_card(id: String) -> void:
 	var b: VBoxContainer = screen.card_clear()
 	var info := StationInfo.get_info(id)
 	b.add_child(UI.label("Станц %d · %s" % [info.get("number", 0), info.get("title", "")], 32, UI.INK, 900))
-	b.add_child(UI.label(info.get("objective", ""), 23, UI.BLUE2, 800))
+	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
+	if info.has("hook"):
+		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
+	b.add_child(UI.label(info.get("objective", ""), 20, UI.BLUE2, 700))
 	if id == "motion_speed" and pending >= 0:
-		_table(b)
 		var r: Dictionary = results[pending]
+		# review: "№ налуу s t v" hvsnegtiin orond energiin ugtsuur bichne
+		b.add_child(UI.label("Чиний хэмжилт: бөмбөг %s дээрээс өнхөрч %d метр замыг %.2f секундэд туулсан." % [LANES[r["lane"]]["name"].to_lower(), int(r["s"]), r["t"]], 23, UI.INK, 800))
+		b.add_child(UI.label("Хурд = зам ÷ хугацаа = %d ÷ %.2f" % [int(r["s"]), r["t"]], 23, UI.BLUE2, 900))
 		var v := snappedf(r["s"] / r["t"], 0.01)
 		var opts := ["%.2f м/с" % v, "%.2f м/с" % snappedf(r["s"] * r["t"], 0.01), "%.2f м/с" % snappedf(r["t"] / r["s"], 0.01)]
 		var order := [0, 1, 2]
 		order.shuffle()
+		var why_src := [null, "Зам ба хугацааг үржүүлчихлээ. Хурд = зам ÷ хугацаа.", "Хугацааг замд хуваачихлаа. Дээр нь зам, доор нь хугацаа байна."]
 		var shown := []
+		var why := []
 		for o in order:
 			shown.append(opts[o])
-		var hints := ["Дундаж хурд = туулсан зам ÷ зарцуулсан хугацаа.", "Зам s нь чиний сонгосон зай: %d м." % int(r["s"]), "Хугацаа t нь хүснэгтэд: %.2f с." % r["t"], "%d ÷ %.2f-г бодоод үз." % [int(r["s"]), r["t"]]]
+			why.append(why_src[o])
+		var hints := ["Дундаж хурд = туулсан зам ÷ зарцуулсан хугацаа.", "Зам нь барианы шугам хүртэлх зай: %d м." % int(r["s"]), "Хугацаа нь самбар дээр: %.2f с." % r["t"], "%d ÷ %.2f-г бодоод үз. 1 секундэд хэдэн метр явсныг олно." % [int(r["s"]), r["t"]]]
 		session.ask(b, "physics-w3d-motion-v-%d" % pending, "Бөмбөгний дундаж хурд хэд вэ?", shown, order.find(0), hints,
 			"v = %d м ÷ %.2f с ≈ %.2f м/с" % [int(r["s"]), r["t"], v], func(_res):
 				results[pending]["v"] = v
@@ -402,7 +412,7 @@ func open_card(id: String) -> void:
 				AudioManager.play("success")
 				screen.update_objective()
 				_update_scoreboard()
-		)
+		, why)
 	elif id == "motion_compare":
 		_compare(b)
 	else:
@@ -433,11 +443,11 @@ func _table(b: VBoxContainer) -> void:
 	if results.is_empty():
 		b.add_child(UI.label("Хэмжилт хийгдээгүй байна.", 22, UI.QUIET, 700))
 		return
-	b.add_child(UI.label("№   налуу        s        t          v", 22, UI.QUIET, 900, false))
+	b.add_child(UI.label("Чиний хэмжилтүүд", 22, UI.QUIET, 900, false))
 	for i in results.size():
 		var r: Dictionary = results[i]
-		var v := "?" if r["v"] < 0 else "%.2f м/с" % r["v"]
-		b.add_child(UI.label("%d.   %s (%.0f°)   %d м   %.2f с   %s" % [i + 1, LANES[r["lane"]]["name"], r["angle"], int(r["s"]), r["t"], v], 22, UI.INK, 800, false))
+		var v := "хурд бодоогүй" if r["v"] < 0 else "хурд %.2f м/с" % r["v"]
+		b.add_child(UI.label("%d. %s (%.0f°): %d м-ийг %.2f с-д → %s" % [i + 1, LANES[r["lane"]]["name"], r["angle"], int(r["s"]), r["t"], v], 22, UI.INK, 800, true))
 
 
 func _compare(b: VBoxContainer) -> void:
@@ -466,8 +476,8 @@ func _compare(b: VBoxContainer) -> void:
 			fastest = l
 	var opts := []
 	for l in lanes:
-		opts.append("%s налуу (%.0f°)" % [LANES[l]["name"], _angle(LANES[l]["h"])])
-	var hints := ["Хүснэгтийн v баганыг хар.", "%d м зайд хэмжсэн мөрүүдийг л харьцуул." % use_s, "Хамгийн их v аль налуу дээр байна?", "Өндөр налуу → бөмбөг илүү их хурд авна."]
+		opts.append("%s (%.0f°)" % [LANES[l]["name"], _angle(LANES[l]["h"])])
+	var hints := ["Дээрх хэмжилтүүдийн «хурд»-ыг хар.", "Зөвхөн %d м зайд хэмжсэн мөрүүдийг харьцуул." % use_s, "Хамгийн их хурд аль налуу дээр гарсан бэ?", "Өндөр налуу → бөмбөг илүү их хурд авна."]
 	session.ask(b, "physics-w3d-motion-compare", "%d м зайд аль налуу дээр дундаж хурд хамгийн их байсан бэ?" % use_s, opts, lanes.find(fastest), hints,
 		"Налуу өндөр байх тусам бөмбөг доош ирэхдээ илүү их хурд авдаг (боломжит энерги → кинетик энерги).", func(_r):
 			GameState.mark_station_done("motion_compare")
@@ -521,7 +531,13 @@ func _label(parent: Node, text: String, pos: Vector3, size: int, col: Color) -> 
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = size
-	l.pixel_size = 0.006
+	# review: tom 3D bichig deed taliin HUD-tai davhtsaj bsan -> jijigruulj, oir/hol uyd alga bolgono
+	l.pixel_size = 0.0045
+	l.visibility_range_begin = 3.0
+	l.visibility_range_begin_margin = 1.0
+	l.visibility_range_end = 16.0
+	l.visibility_range_end_margin = 4.0
+	l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	l.modulate = col
 	l.outline_modulate = Color(1, 1, 1, 0.9)
 	l.outline_size = 12
@@ -553,7 +569,7 @@ class ReleasePoint extends Interactable:
 
 	func prompt_text(player: Node) -> String:
 		if player.carried == ex.ball and ex.ball_state == S.CARRIED:
-			return "Бөмбөг тавих (%s налуу)" % LANES[lane]["name"]
+			return "Бөмбөг тавих (%s)" % LANES[lane]["name"].to_lower()
 		if ex.ball_state == S.PLACED and ex.ball_lane == lane:
 			return "Суллах"
 		return ""

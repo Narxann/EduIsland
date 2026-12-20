@@ -73,7 +73,9 @@
           "name": "Геометр",
           "semester": "2-р улирал",
           "rooms": [
-            "ch3_r1.json"
+            "ch3_r1.json",
+            "ch3_r2.json",
+            "ch3_r3.json"
           ]
         }
       ]

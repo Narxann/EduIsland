@@ -402,7 +402,7 @@ func _apply(st: Dictionary, id: String) -> void:
 		if q.is_empty():
 			add_finish_button()
 		else:
-			ask_question(str(q["text"]), q["options"], int(q["answer"]), str(q.get("explanation", "")), add_finish_button)
+			ask_question(str(q["text"]), q["options"], int(q["answer"]), str(q.get("explanation", "")), add_finish_button, "", q.get("why", []))
 
 
 # ---------- tuslah ----------

@@ -393,7 +393,7 @@ func _on_finish(b: Node) -> void:
 		if q.is_empty():
 			add_finish_button()
 		else:
-			ask_question(str(q.get("text", "")), q.get("options", []), int(q.get("answer", 0)), str(q.get("explanation", "")), _after_q1)
+			ask_question(str(q.get("text", "")), q.get("options", []), int(q.get("answer", 0)), str(q.get("explanation", "")), _after_q1, "", q.get("why", []))
 
 
 func _after_q1() -> void:
@@ -401,7 +401,7 @@ func _after_q1() -> void:
 	if q2.is_empty():
 		add_finish_button()
 	else:
-		ask_question(str(q2.get("text", "")), q2.get("options", []), int(q2.get("answer", 0)), str(q2.get("explanation", "")), add_finish_button)
+		ask_question(str(q2.get("text", "")), q2.get("options", []), int(q2.get("answer", 0)), str(q2.get("explanation", "")), add_finish_button, "", q2.get("why", []))
 
 
 func _add_row(a: int, t: float) -> void:

@@ -17,7 +17,7 @@ var main: Node
 var args := {}
 
 const HINT_AFTER := 3
-const CHEER := ["Дахиад нэг оролдоод үз.", "Бараг л болчихлоо!", "Алдах бол сурахын нэг хэсэг.", "Тайван бодоод үзээрэй."]
+const CHEER := ["Дахиад нэг оролдоод үз.", "Алхам алхмаар бодоод үз.", "Алдах бол сурахын нэг хэсэг.", "Тайван бодоод үзээрэй."]
 
 var subject := ""
 var c := 1
@@ -156,8 +156,12 @@ func step_done(explanation := "") -> Dictionary:
 
 
 ## Turshiltiin daraah shalgah asuult (buh togloomd ijil). Zuv bol step_done() + on_done.
-func ask_question(text: String, options: Array, answer: int, explanation: String, on_done: Callable, wrong_msg := "") -> void:
+## why: songolt bureer buruu hariultiin shaltgaan (content-iin "why"). songoltuudiig holij haruulna -
+## tegehgui bol zuv hariu urgelj ehend baigaag huuhed tsejilchihne.
+func ask_question(text: String, options: Array, answer: int, explanation: String, on_done: Callable, wrong_msg := "", why: Array = []) -> void:
 	begin_step()
+	var order := range(options.size())
+	order.shuffle()
 	var q := UI.label(text, 30, Color.WHITE if dark else UI.INK, 900)
 	tray_box.add_child(q)
 	tray_box.move_child(q, 1)
@@ -167,18 +171,21 @@ func ask_question(text: String, options: Array, answer: int, explanation: String
 	grid.add_theme_constant_override("v_separation", 12)
 	tray_box.add_child(grid)
 	tray_box.move_child(grid, 2)
-	for i in options.size():
+	for i in order:
 		var b := _btn(str(options[i]), 28)
 		b.add_theme_font_override("font", UI.font(900))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 100
 		b.pressed.connect(func():
 			if i != answer:
+				var msg := wrong_msg
+				if i < why.size() and why[i] != null and str(why[i]) != "":
+					msg = str(why[i])
 				var bg := Color(0.45, 0.3, 0.05, 0.6) if dark else Color("#fff8e6")
 				UI.set_ghost_style(b, bg, Color("#f0c36b"))
 				b.add_theme_stylebox_override("disabled", UI.box_style(bg, 28, Color("#f0c36b"), 4))
 				b.disabled = true
-				mistake(wrong_msg)
+				mistake(msg)
 				return
 			for x in grid.get_children():
 				x.disabled = true

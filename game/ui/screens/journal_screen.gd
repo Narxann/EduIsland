@@ -221,20 +221,23 @@ func _build_right() -> void:
 	_right.add_child(rw)
 	_right.add_child(UIB.spacer())
 	var bs := UIB.hbox(10)
-	if rm.has("world3d_station"):
-		var go3d := UIB.button("3D станц руу очих", "InkGhost", "gi/compass")
-		go3d.name = "Go3D"
-		go3d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		go3d.pressed.connect(func(): main.show_screen("world3d", {"goto": rm["world3d_station"]}))
-		bs.add_child(go3d)
-	var start := UIB.button("Дахин хийх" if st["done"] else ("Эхлэх" if unlocked else "Түгжээтэй"), "Primary", "lucide/chevron-right" if unlocked else "lucide/lock")
+	# review: umnu "3D станц руу очих" ba "Эхлэх" hoyr tovch bsan, hoyulaa ijil gazar ochdog.
+	# huuhed alin ni toologdohiig medehgui bsan tul NEG undsen tovch uldeev.
+	var is3d := rm.has("world3d_station")
+	var label := "Дахин хийх" if st["done"] else ("Эхлэх" if unlocked else "Түгжээтэй")
+	if is3d and unlocked and not st["done"]:
+		label = "Эхлэх · 3D станц руу очих"
+	var start := UIB.button(label, "Primary", ("gi/compass" if is3d else "lucide/chevron-right") if unlocked else "lucide/lock")
 	start.name = "Start"
 	start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	start.disabled = not unlocked
 	start.pressed.connect(func():
 		GameState.last_subject = subject
-		main.show_screen("room", {"subject": subject, "c": c, "r": r}))
+		if is3d:
+			main.show_screen("world3d", {"goto": rm["world3d_station"]})
+		else:
+			main.show_screen("room", {"subject": subject, "c": c, "r": r}))
 	bs.add_child(start)
 	_right.add_child(bs)
 

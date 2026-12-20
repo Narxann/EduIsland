@@ -163,7 +163,7 @@ func _motion_tests(w, p) -> void:
 	# Station 2: hartsuulalt
 	ex.open_card("motion_compare")
 	await frames(3)
-	var fastest := "%s налуу (%.0f°)" % ["2.4 м", ex._angle(2.4)]
+	var fastest := "%s (%.0f°)" % ["Шар налуу", ex._angle(2.4)]
 	var k1: int = gs.knowledge_by.get("physics", 0)
 	check(_answer(w, fastest), "Station 2: hartsuulah asuult garlaa")
 	await frames(3)
@@ -257,10 +257,15 @@ func _nav_tests(w, p) -> void:
 	w.map._show_station("circuit_1")
 	await frames(2)
 	check(w.map._side.find_child("Travel", true, false) != null and w.map._side.find_child("Guide", true, false) != null, "stants songohod sidebar: Zam zaah / Shuud ochih")
-	w.map._show_island("math")
+	# matematikiin aral 2026-12-17-nd neegdsen -> tvgjeetei aral = shidiin aral
+	w.map._show_island("magic")
 	await frames(2)
 	var enter = w.map._side.find_child("Enter", true, false)
 	check(enter != null and enter.disabled, "tvgjeetei aral: Удахгүй (idevhgvi)")
+	w.map._show_island("math")
+	await frames(2)
+	var enter_m = w.map._side.find_child("Enter", true, false)
+	check(enter_m != null and not enter_m.disabled, "matematikiin aral neelttei")
 	var dest := Vector3(-48, 0, -40)
 	w.travel_to(dest)
 	await frames(50)

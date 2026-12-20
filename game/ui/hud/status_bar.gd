@@ -29,9 +29,9 @@ func _ready() -> void:
 	var h := UIB.hbox(16)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(h)
-	_gp = _stat(h, "gi/two-coins", S.GOLD, "Game Points")
-	_ph = _stat(h, "gi/atom", S.EMERALD, "Физикийн мэдлэг")
-	_ma = _stat(h, "gi/abacus", S.KNOW["math"]["col"], "Математикийн мэдлэг")
+	_gp = _stat(h, "gi/two-coins", S.GOLD, "Game Points", "GP")
+	_ph = _stat(h, "gi/atom", S.EMERALD, "Физикийн мэдлэг", "Физик")
+	_ma = _stat(h, "gi/abacus", S.KNOW["math"]["col"], "Математикийн мэдлэг", "Мат")
 	var sep := ColorRect.new()
 	sep.color = S.LINE
 	sep.custom_minimum_size = Vector2(1, 26)
@@ -76,13 +76,20 @@ func _ready() -> void:
 	refresh()
 
 
-func _stat(h: HBoxContainer, ic: String, col: Color, tip: String) -> Label:
+## short: toonii hajuud jijig ner. Utas deer tooltip ajilladaggui tul "0 0 0" ali ni yu gedeg medegdehgui bsan
+func _stat(h: HBoxContainer, ic: String, col: Color, tip: String, short := "") -> Label:
 	var x := UIB.hbox(6)
 	x.tooltip_text = tip
 	x.mouse_filter = Control.MOUSE_FILTER_PASS
 	x.add_child(UIB.icon(ic, 24, col))
 	var l := UIB.label("0", "Number")
 	x.add_child(l)
+	if short != "":
+		var sl := UIB.label(short, "Caption")
+		sl.add_theme_font_size_override("font_size", 13)
+		sl.add_theme_color_override("font_color", Color(col, 0.9))
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		x.add_child(sl)
 	h.add_child(x)
 	return l
 

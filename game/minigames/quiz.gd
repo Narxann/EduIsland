@@ -74,12 +74,15 @@ func _build_mcq(q: Dictionary) -> void:
 	grid.add_theme_constant_override("v_separation", 14)
 	tray_box.add_child(grid)
 	_opts = grid
-	for i in n:
+	# songoltiin bairiig holino (zuv hariu urgelj neg bairand bailgahgui)
+	var order := range(n)
+	order.shuffle()
+	for i in order:
 		var b := UI.ghost(str(q["choices"][i]), 34)
 		b.add_theme_font_override("font", UI.font(900))
 		b.custom_minimum_size.y = 112
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func(): _check(i == int(q["answer"]), b))
+		b.pressed.connect(func(): _check(i == int(q["answer"]), b, _why(q, i)))
 		grid.add_child(b)
 
 
@@ -102,7 +105,8 @@ func _build_number(q: Dictionary) -> void:
 			main.toast("Тоогоор бичээрэй.")
 			return
 		var tol := float(q.get("tolerance", 0))
-		_check(absf(txt.to_float() - float(q["answer"])) <= tol + 0.000001, null))
+		var v := txt.to_float()
+		_check(absf(v - float(q["answer"])) <= tol + 0.000001, null, _number_why(q, v)))
 	h.add_child(b)
 
 
@@ -131,7 +135,26 @@ func _build_order(q: Dictionary) -> void:
 		v.add_child(b)
 
 
-func _check(ok: bool, btn: Button) -> void:
+## buruu songoltiin shaltgaan (content-iin "why" massiv). baihgui bol "" -> uria ug garna
+func _why(q: Dictionary, i: int) -> String:
+	var w: Array = q.get("why", [])
+	if i < w.size() and w[i] != null:
+		return str(w[i])
+	return ""
+
+
+## too bichih asuultad tugeemel aldaa ("common") esvel oirhon hariug taniulna
+func _number_why(q: Dictionary, v: float) -> String:
+	for c in q.get("common", []):
+		if absf(v - float(c["value"])) < 0.000001:
+			return str(c["why"])
+	var ans := float(q["answer"])
+	if ans != 0.0 and absf(v - ans) / absf(ans) <= 0.1:
+		return "Бараг л болчихлоо! Тооцоогоо дахин нэг шалгаарай."
+	return ""
+
+
+func _check(ok: bool, btn: Button, why := "") -> void:
 	if ok:
 		_on_correct()
 		return
@@ -140,7 +163,7 @@ func _check(ok: bool, btn: Button) -> void:
 		UI.set_ghost_style(btn, Color("#fff8e6"), Color("#f0c36b"))
 		btn.add_theme_stylebox_override("disabled", UI.box_style(Color("#fff8e6"), 28, Color("#f0c36b"), 4))
 		btn.disabled = true
-	mistake()
+	mistake(why)
 
 
 func _on_correct() -> void:

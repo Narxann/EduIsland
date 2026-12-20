@@ -1,0 +1,73 @@
+{
+  "_tailbar": "Akademiin muzei. pos = akademiin dotood (lab) koordinat (x, z). Text-iig zasahad kod oorchlohgui. source = ezh survalj (zaaval).",
+  "sections": {
+    "space": {"name": "САНСАР", "x": -7.2},
+    "heritage": {"name": "МОНГОЛ ӨВ", "x": -18.6}
+  },
+  "exhibits": [
+    {
+      "id": "solar", "n": 1, "section": "space", "pos": [-10, -3.4],
+      "title": "Нарны аймгийн загвар",
+      "text": "Нарыг тойрон 8 гариг эргэдэг: Буд, Сугар, Дэлхий, Ангараг, Бархасбадь, Санчир, Тэнгэрийн ван, Далайн ван.",
+      "fact": "Плутоныг 2006 он хүртэл 9 дэх гариг гэж үздэг байсан. Тэр жил Олон улсын одон орны холбоо (IAU) гаригийн тодорхойлолт баталж, Плутоныг одой гариг гэж ангилсан.",
+      "source": "IAU, хэвлэлийн мэдээ iau0603 (2006)",
+      "url": "https://www.iau.org/news/pressreleases/detail/iau0603/"
+    },
+    {
+      "id": "telescope", "n": 2, "section": "space", "pos": [-15, -3.4],
+      "title": "Хугарлын дуран",
+      "text": "Шилэн линзээр гэрлийг хугалж, алс холын биетийг ойртуулж харуулдаг багаж.",
+      "fact": "Галилео Галилей 1609 онд дурангийн тухай сонсоод удалгүй өөрөө хийсэн. Түүгээрээ Сарны уул, Бархасбадийн 4 дагуулыг нээсэн.",
+      "source": "APS News, «May 1609: Galileo First Hears About the Telescope» (2001)",
+      "url": "https://www.aps.org/apsnews/2001/05/this-month-in-physics-history"
+    },
+    {
+      "id": "orrery", "n": 3, "section": "space", "pos": [-10, 3.4],
+      "title": "Оррери",
+      "text": "Гаригууд Нарыг хэрхэн тойрдгийг араа, бариулаар хөдөлгөж харуулдаг механик загвар.",
+      "fact": "1700-аад оны эхээр Лондонд Жон Роули анхны орреригоо Оррерийн гүн Чарльз Бойлд зориулж хийсэн. Багажийн нэр тэндээс гаралтай.",
+      "source": "Science Museum Group, «Orrery made by John Rowley for the Earl of Orrery»",
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co56970/orrery-made-for-the-earl-of-orrery-demonstration-models-orreries-planetaria-models"
+    },
+    {
+      "id": "stars", "n": 4, "section": "space", "pos": [-15, 3.4],
+      "title": "Одны самбар",
+      "text": "Шөнийн тэнгэрийн оддыг дүрс болгон бүлэглэсэн одны ордуудын зураг.",
+      "fact": "Олон улсын одон орны холбоо 1922 онд Ромд болсон анхны чуулганаараа тэнгэрийг бүхэлд нь хамарсан 88 одны ордыг баталсан.",
+      "source": "IAU, «The Constellations»",
+      "url": "https://www.iau.org/Iau/Science/What-we-do/The-Constellations.aspx"
+    },
+    {
+      "id": "deel", "n": 5, "section": "heritage", "pos": [-28, 0],
+      "title": "Монгол дээл",
+      "text": "Монголчуудын уламжлалт хувцас: урт дээл, бүс, малгай, гуталтай хослол. Угсаатан бүр өөрийн хэв маяг, хээ чимэглэлтэй.",
+      "fact": "Дээлийг цаг агаарт тааруулан өмсдөг тул нүүдэлчдийн амьдралд маш тохиромжтой.",
+      "source": "UNESCO Archives, «Culture of the Mongol Deel»",
+      "url": "https://www.unesco.org/archives/multimedia/document-2200"
+    },
+    {
+      "id": "teapot", "n": 6, "section": "heritage", "pos": [-23, -3.4],
+      "title": "Мөнгөн цайны сав",
+      "text": "Монгол дархчууд мөнгө, зэс, гуулиар цайны сав, домбо зэрэг эдлэлийг хээ угалзтай урлаж ирсэн.",
+      "fact": "Домбо бол сүүтэй цай хийж хадгалдаг Монголын уламжлалт сав юм. Монголчууд эртнээс хэрэглэж ирсэн.",
+      "source": "Занабазарын нэрэмжит Дүрслэх урлагийн музей, «Dombo» (Google Arts & Culture)",
+      "url": "https://artsandculture.google.com/asset/dombo-unknown-artist/2QEVUTXP1ZdZAw",
+      "model": "3D загвар: David Antalek, CC BY 4.0"
+    },
+    {
+      "id": "gerege", "n": 7, "section": "heritage", "pos": [-23, 3.4],
+      "title": "Эртний гэрэгэ",
+      "text": "Их Монгол Улсын үед элч, түшмэдийн биедээ авч явдаг, эрх олгосон хавтан.",
+      "fact": "13–14-р зуунд аялагч, элч нар гэрэгийг өртөөний замд паспорт мэт ашигладаг байсан.",
+      "source": "НҮБ-ын бэлгийн цуглуулга, «Geregee or Golden Paiza of Chinggis Khan»",
+      "url": "https://www.un.org/ungifts/node/406",
+      "model": "3D загвар: Enkhjargal, CC BY 4.0"
+    }
+  ],
+  "librarian_tips": [
+    "Сайн уу! Музейд 7 үзмэр бий. Бүгдийг нь үзээд дугаарыг нь цуглуулаарай.",
+    "Математикийн аралд Пифагорын гүүр эвдэрсэн байгаа. Чи засаж чадах уу?",
+    "Даалгавар дээр гацвал Тэмдэглэлээ нээгээд, сурах бичгийн хуудсыг нь хараарай.",
+    "Удахгүй энэ номын сангаас ном татаж аваад, интернэтгүй үед ч уншдаг болно."
+  ]
+}

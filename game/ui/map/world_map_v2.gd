@@ -11,7 +11,7 @@ const ISLANDS := [
 	["science", "Шинжлэх ухааны арал", "gi/atom", Vector3(-30, 14, -60), "open", "Хөдөлгөөн, дулаан, цахилгааны нууцыг туршилтаар тайлдаг арал. Станц бүр шинэ мэдлэг нээнэ."],
 	["academy", "Академи", "gi/stone-tower", Vector3(-12, 12, 0), "open", "Шидтэн суралцагчдын төв. Эндээс бүх арал руу гүүр, портал гардаг."],
 	["start", "Эхлэх арал", "gi/compass", Vector3(60, 6, 0), "done", "Аялал эхэлсэн жижиг арал."],
-	["math", "Математикийн арал", "gi/abacus", Vector3(70, 10, -150), "locked", "Тоо, хэмжээ, дүрсийн хууль үйлчилдэг манантай арал. Удахгүй нээгдэнэ."],
+	["math", "Математикийн арал", "gi/abacus", Vector3(-93, 6, -153), "open", "Дүрсийн хууль үйлчилдэг арал. Эхлээд Пифагорын гүүрийг засаж байж орно."],
 	["magic", "Шидийн арал", "gi/crystal-ball", Vector3(-150, 12, 10), "locked", "Хими, бодисын хувиргалт нуугдаж буй арал. Удахгүй."],
 	["adventure", "Адал явдлын арал", "gi/ancient-ruins", Vector3(85, 8, 60), "locked", "Эртний балгасын тайлагдаагүй оньсого. Удахгүй."],
 	["portal", "Нууцлаг портал", "gi/magic-portal", Vector3(-125, 24, -140), "locked", "Хаашаа хөтөлдөгийг хэн ч мэдэхгүй... Бүх арлыг судалсан хүнд нээгдэнэ гэдэг."],
@@ -21,6 +21,12 @@ const AREA := {
 	"Thermal Science Center": ["Дулааны төв", "gi/lantern-flame"],
 	"Electrical Lab": ["Цахилгааны лаб", "gi/rune-stone"],
 	"Geometry Dimension": ["Геометрийн хэмжээс", "gi/pencil-ruler"],
+	"Pythagoras Bridge": ["Пифагорын гүүр", "gi/abacus"],
+}
+## Aral bvriin bvsvvd (gazriin zurgiin sidebar)
+const ISLAND_AREAS := {
+	"science": ["Motion & Speed Park", "Thermal Science Center", "Electrical Lab"],
+	"math": ["Pythagoras Bridge", "Geometry Dimension"],
 }
 const STATION_ZOOM := 130.0   # tvvnees oir bol stantsuudyn dugaar haragdana
 
@@ -281,23 +287,33 @@ func _show_island(id: String) -> void:
 	_side_box.add_child(hd)
 	_side_box.add_child(UIB.label(isl[1], "H1"))
 	_side_box.add_child(UIB.label(isl[5], "Caption", true))
-	if id == "science":
+	if ISLAND_AREAS.has(id):
 		var stations := StationInfo.all()
+		# zovhon ene araliin belen station-uudiig toolno
 		var done := 0
-		for sid in stations:
-			if GameState.done_stations.has(sid):
-				done += 1
+		var total := 0
+		for sid in StationInfo.ready_ids():
+			if ISLAND_AREAS[id].has(stations[sid].get("area", "")):
+				total += 1
+				if GameState.done_stations.has(sid):
+					done += 1
 		var ex := UIB.hbox(14)
-		ex.add_child(UIB.ring(float(done) / maxf(1, stations.size()), S.GOLD, 68))
+		ex.add_child(UIB.ring(float(done) / maxf(1, total), S.GOLD, 68))
 		var exv := UIB.vbox(2)
-		exv.add_child(UIB.label("Судалсан", "Caption"))
-		exv.add_child(UIB.label("%d / %d станц" % [done, stations.size()], "Title"))
+		exv.add_child(UIB.label("Нээлттэй станцаас судалсан", "Caption"))
+		exv.add_child(UIB.label("%d / %d станц" % [done, total], "Title"))
 		ex.add_child(exv)
 		_side_box.add_child(ex)
 		_side_box.add_child(UIB.rule(S.LINE))
 		_side_box.add_child(UIB.label("БҮСҮҮД", "Overline"))
-		for area in AREA:
+		for area in ISLAND_AREAS[id]:
 			_side_box.add_child(_area_row(area, stations))
+	elif id == "academy" and screen.academy and screen.academy.museum:
+		_side_box.add_child(UIB.rule(S.LINE))
+		_side_box.add_child(UIB.label("ДОТОР НЬ", "Overline"))
+		var mu: Museum = screen.academy.museum
+		_side_box.add_child(_place_row("Музей", "gi/ancient-ruins", "%d / %d үзмэр" % [Museum.seen_ids().size(), Museum.total()], mu.to_world(Museum.MUSEUM_DOOR)))
+		_side_box.add_child(_place_row("Номын сан", "gi/spell-book", "Номын санч", mu.to_world(Museum.LIBRARY_DOOR)))
 	elif locked:
 		var mys := UIB.hbox(10)
 		mys.add_child(UIB.icon("gi/padlock", 26, Color("#cfc6ea")))
@@ -316,7 +332,7 @@ func _show_island(id: String) -> void:
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	b.disabled = locked
 	b.pressed.connect(func():
-		var spawn := {"science": Vector3(-21, 0.3, -40), "academy": Vector3(12, 0.3, 0), "start": Vector3(60, 0.3, 0)}
+		var spawn := {"science": Vector3(-21, 0.3, -40), "academy": Vector3(12, 0.3, 0), "start": Vector3(60, 0.3, 0), "math": Vector3(-93, 0.3, -122)}
 		if spawn.has(id):
 			screen.travel_to(spawn[id])
 		close_map())
@@ -324,6 +340,34 @@ func _show_island(id: String) -> void:
 	bs.add_child(b)
 	_foot.add_child(bs)
 	_place_markers()
+
+
+## Akademiin dotorh gazar (muzei, nomiin san): darahad zam zaana
+func _place_row(title: String, ic: String, info: String, pos: Vector3) -> Control:
+	var b := Button.new()
+	b.name = "Place_" + title
+	b.theme_type_variation = "Tab"
+	b.custom_minimum_size.y = 44
+	var h := UIB.hbox(10)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 8
+	h.offset_right = -8
+	b.add_child(h)
+	var icn := UIB.icon(ic, 24, S.IVORY)
+	icn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(icn)
+	var l := UIB.label(title, "Body")
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	var il := UIB.label(info, "Caption")
+	il.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(il)
+	b.pressed.connect(func():
+		screen.set_objective({"id": "place_" + title, "title": "Академи · " + title, "pos": pos})
+		close_map())
+	return b
 
 
 func _area_row(area: String, stations: Dictionary) -> Control:

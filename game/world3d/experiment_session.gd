@@ -26,7 +26,9 @@ func _init(scr: Node, subj: String, chapter: int, room: int, textbook := "") -> 
 
 
 ## box-d asuult zurna. Zuv bol on_correct(result_dict) duudagdana.
-func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: int, hints: Array, explanation: String, on_correct: Callable) -> void:
+## why: songolt bureer buruu hariultiin shaltgaan (zuv hariund null). ugvul uria ug garna.
+## on_pick(i): songolt bvr deer (zuv, buruu ali ali) duudagdana - jishee ni 3D-eer turshij haruulah
+func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: int, hints: Array, explanation: String, on_correct: Callable, why: Array = [], on_pick := Callable()) -> void:
 	wrong = 0
 	hints_used = 0
 	help_sent = false
@@ -43,6 +45,8 @@ func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: 
 		opts.add_child(b)
 		btns.append(b)
 		b.pressed.connect(func():
+			if on_pick.is_valid():
+				on_pick.call(i)
 			if i == answer:
 				for x in btns:
 					x.disabled = true
@@ -55,7 +59,10 @@ func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: 
 			else:
 				wrong += 1
 				b.disabled = true
-				fb.text = ["Дахиад нэг оролдоод үз.", "Томьёогоо санаарай.", "Тайван бодоод үзээрэй."][(wrong - 1) % 3]
+				if i < why.size() and why[i] != null and str(why[i]) != "":
+					fb.text = str(why[i])
+				else:
+					fb.text = ["Дахиад нэг оролдоод үз.", "Томьёогоо санаарай.", "Тайван бодоод үзээрэй."][(wrong - 1) % 3]
 		)
 	box.add_child(fb)
 	var row := HBoxContainer.new()

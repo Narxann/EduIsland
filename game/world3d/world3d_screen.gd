@@ -21,7 +21,6 @@ const PLACES := [
 	["Хөдөлгөөн & Хурд", Vector3(0, 0, -62.4), 17.0],
 	["Дулааны төв", Vector3(-48, 0, -52), 13.0],
 	["Цахилгааны лаб", Vector3(-36, 0, -83.1), 13.0],
-	["Геометрийн хэмжээс", Vector3(-93, 0, -98.7), 20.0],
 ]
 
 static var last_pos := Vector3.ZERO
@@ -52,6 +51,7 @@ var _nav_col: Control
 var _chip: Control
 var _zone := ""
 var academy: AcademyZone
+var math_isle: MathIsland
 var _drag_idx := -1
 
 
@@ -73,6 +73,8 @@ func _ready() -> void:
 	if hud:
 		hud.visible = false   # B-iin HUD-iin orond A-iin top bar
 	player = scene.get_node("Player")
+	# matematikiin aral: _place_player-ees omno (goto/travel shine station-iig oloh)
+	math_isle = MathIsland.build(scene, self)
 	_place_player()
 
 	for st in scene.find_children("Station_*", "", true, false):
@@ -133,7 +135,7 @@ func _place_player() -> void:
 		target = SPAWNS[sp]
 	elif args.has("goto"):
 		for st in scene.find_children("Station_" + str(args["goto"]), "", true, false):
-			target = st.global_position + Vector3(2.5, 0.3, 2.5)
+			target = _spot_near(st)
 	elif last_pos != Vector3.ZERO:
 		target = last_pos
 		yaw = last_yaw
@@ -142,16 +144,42 @@ func _place_player() -> void:
 		player.cam_pivot.rotation.y = deg_to_rad(yaw)
 
 
+## Station-ii hajuud zogsooh gazar. Umnu ni (2.5, 0, 2.5) togtmol bsan tul tsahilgaanii lab-d
+## hajuu station (7) iluu oir bolood "Станц 7" tovch garch, zorilgo "Станц 5"-tai zoruu bsan.
+## 8 chigleliig shalgaj, busad station-aas hamgiin hol baih tsegiig songono.
+func _spot_near(st: Node3D) -> Vector3:
+	var others := []
+	for n in scene.find_children("Station_*", "", true, false):
+		if n != st and n is Node3D:
+			others.append((n as Node3D).global_position)
+	var best := st.global_position + Vector3(2.5, 0.3, 2.5)
+	var best_gap := -1.0
+	for k in 8:
+		var a := TAU * k / 8.0
+		var p := st.global_position + Vector3(cos(a) * 2.2, 0.3, sin(a) * 2.2)
+		var gap := 1e9
+		for o in others:
+			gap = minf(gap, p.distance_to(o))
+		if gap > best_gap:
+			best_gap = gap
+			best = p
+	return best
+
+
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## B-iin labuudiin delgets deerh TOGTMOL (huuramch) utguudiig arilgana - tuurshilt hiigdeegvi bol "—"
 func _remove_fake_readings() -> void:
-	var fixes := {"T = 24.0 °C\nt = 0 с": "T = — °C\nХэмжилт хийгдээгүй", "U  = 4.5 В": "U = — В", "I  = 0.30 А": "I = — А"}
+	# "U = — В" gej bichihed huuhed "U hasah B" gej unshij bsan -> energiin ugeer
+	var fixes := {"T = 24.0 °C\nt = 0 с": "Температур\nхэмжээгүй байна", "U  = 4.5 В": "Хүчдэл (U)\nхэмжээгүй", "I  = 0.30 А": "Гүйдэл (I)\nхэмжээгүй"}
 	for l in scene.find_children("*", "Label3D", true, false):
 		if fixes.has(l.text):
 			l.text = fixes[l.text]
+		# hanan deerh sambariin bichig araas ni harahad toliin tusgal shig urvuu haragdaj bsan
+		if l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+			l.double_sided = false
 
 
 # ---------- udirdlaga ----------
@@ -399,20 +427,52 @@ func toast(msg: String, sec := 2.6) -> void:
 
 ## Station-ii yerunhii karta (dugaar, zorilgo, alham)
 func open_station(id: String) -> void:
+	if math_isle and id == "math_bridge":
+		math_isle.open_bridge()
+		return
+	if math_isle and id == "geo_cube":
+		math_isle.open_cube()
+		return
 	var info := StationInfo.get_info(id)
 	var b := card_clear()
 	b.add_child(UIB.label(("СТАНЦ %d · " % info.get("number", 0)) + str(info.get("area", "")).to_upper(), "InkOverline"))
 	b.add_child(UIB.label(info.get("title", ""), "InkH2"))
-	b.add_child(UI.label("Зорилго: " + info.get("objective", ""), 26, UI.BLUE2, 800))
+	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
+	if info.has("hook"):
+		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
+	b.add_child(UI.label("Зорилго: " + info.get("objective", ""), 22, UI.BLUE2, 800))
 	var i := 1
 	for s in info.get("steps", []):
 		b.add_child(UI.label("%d. %s" % [i, s], 24, UI.INK, 700))
 		i += 1
 	if info.get("status", "") != "ready":
-		b.add_child(UI.label("Энэ туршилтын тоног төхөөрөмж, логик дараагийн шатанд нэмэгдэнэ.", 22, Color("#8a5a00"), 800))
+		_soon_box(b, info)
 	var close := UI.ghost("Хаах", 26)
 	close.pressed.connect(card_close)
 	b.add_child(close)
+
+
+## Belen bish station: huuhdiig hooson orhihgui, ijil sedviin dasgal ruu chigluulne
+func _soon_box(b: VBoxContainer, info: Dictionary) -> void:
+	b.add_child(UI.label("Энэ станцын 3D туршилт удахгүй нээгдэнэ.", 24, Color("#8a5a00"), 800))
+	var pr: Dictionary = info.get("practice", {})
+	if pr.is_empty():
+		return
+	var subj := str(pr["subject"])
+	var c := int(pr["c"])
+	var r := int(pr["r"])
+	var rm := ContentLoader.get_room(subj, c, r)
+	var ttl := "%d.%d %s" % [c, r, rm.get("title", "")]
+	if GameState.room_unlocked(subj, c, r):
+		b.add_child(UI.label("Одоохондоо ижил сэдвийн дасгалыг хийгээрэй:", 22, UI.INK, 700))
+		var go := UI.primary("Дасгал хийх: " + ttl)
+		go.pressed.connect(func():
+			card_close()
+			if main:
+				main.show_screen("room", {"subject": subj, "c": c, "r": r}))
+		b.add_child(go)
+	else:
+		b.add_child(UI.label("Ижил сэдвийн дасгал «%s» өмнөх бүлгээ дуусгавал нээгдэнэ." % ttl, 22, UI.INK, 700))
 
 
 ## Hicheeluud -> journal delgets
@@ -505,8 +565,11 @@ func travel_to(pos: Vector3) -> void:
 
 
 func zone_name(p: Vector3) -> String:
+	if math_isle and math_isle.contains(p):
+		return "Математикийн арал"
 	if academy and academy.in_area(p):
-		return "Академи"
+		var w: String = academy.museum.where(p) if academy.museum else ""
+		return "Академи · Музей" if w == "museum" else ("Академи · Номын сан" if w == "library" else "Академи")
 	var best := "Академийн арал"
 	var bd := 1e9
 	for pl in PLACES:

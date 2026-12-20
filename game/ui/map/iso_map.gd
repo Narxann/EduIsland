@@ -116,7 +116,6 @@ func add_decor(root3d: Node3D) -> void:
 	decor.name = "MapOnlyDecor"
 	root3d.add_child(decor)
 	var mystery := [
-		["math", Vector3(70, -6, -150), Color("#796C9C")],
 		["magic", Vector3(-150, -4, 10), Color("#5d4f86")],
 		["adventure", Vector3(85, -8, 60), Color("#3d6f6a")],
 	]
