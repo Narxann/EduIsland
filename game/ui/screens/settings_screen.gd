@@ -37,6 +37,7 @@ func _ready() -> void:
 	v.add_child(UIB.label("СУРАГЧ", "Overline"))
 	for it in [["gi/wizard-face", "Сурагч солих", func(): main.show_screen("profile")],
 			["lucide/refresh-cw", "Одоо синк хийх · " + main.sync_text(), func(): SyncManager.try_sync(); main.toast(main.sync_text())],
+			["gi/spell-book", "Танилцуулгыг дахин үзэх", func(): var it := IntroStory.new(); it.replay = true; main.add_child(it)],
 			["gi/teacher", "Багшаар нэвтрэх (вэб)", func(): OS.shell_open(main.TEACHER_WEB_URL)]]:
 		var b := UIB.button(it[1], "Ghost", it[0])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT

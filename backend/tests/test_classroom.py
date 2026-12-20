@@ -99,7 +99,7 @@ def test_classroom_metrics_and_no_game_points():
     d = client.get(f"/teacher/classes/{code}/classroom", headers=h).json()
     st = d["students"][0]
     assert st["knowledge_score"] == 18 and st["today_active_sec"] == 60
-    assert st["progress"]["rooms_practiced"] == 2 and st["progress"]["rooms_total"] == 11
+    assert st["progress"]["rooms_practiced"] == 2 and st["progress"]["rooms_total"] == 13  # mat 3.2, 3.3 nemegdsen
     assert d["board"]["class_avg_knowledge"] == 18
     assert d["board"]["today_assignment"]["count"] == 0 and d["board"]["assignment_completion"]["value"] is None
     flat = str(d).lower()

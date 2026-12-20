@@ -91,6 +91,9 @@ func _ready() -> void:
 	rail.navigate.connect(navigate)
 	_build_menu()
 	_build_toast()
+	SyncManager.update_available.connect(_show_update)
+	if not SyncManager.update_info.is_empty():
+		_show_update(SyncManager.update_info)
 	GameState.changed.connect(_refresh)
 	SyncManager.status_changed.connect(func(_p, _o): _refresh())
 	_refresh()
@@ -331,6 +334,11 @@ func show_screen(name: String, args := {}) -> void:
 		s.offset_left = 108
 		s.offset_right = -20
 		s.offset_bottom = -16
+	elif name == "profile":
+		# profile: 2 bagana (hevtee utsand doosh guilgehgvi) -> bvten orgon
+		s.offset_top = TOP_H
+		s.offset_left = 32
+		s.offset_right = -32
 	elif not FULL_BLEED.has(name):
 		s.offset_top = TOP_H
 		# hevtee delgets: 2D delgetsiig dund ni COLUMN_W orgontei bagana bolgono
@@ -342,3 +350,33 @@ func show_screen(name: String, args := {}) -> void:
 	s.set("args", args)
 	current = name
 	_content.add_child(s)
+
+
+# ---------- shine huvilbar ----------
+
+## Shine APK garsan bol dood tald jijig medegdel: "Tatah" -> tatah huudas (Vercel). "Daraa" -> haana.
+func _show_update(info: Dictionary) -> void:
+	if find_child("UpdateBanner", false, false):
+		return
+	var p := UIB.panel("Glass")
+	p.name = "UpdateBanner"
+	var h := UIB.hbox(12)
+	p.add_child(h)
+	h.add_child(UIB.icon("lucide/arrow-up", 26, UIStyle.GOLD))
+	var v := UIB.vbox(0)
+	v.add_child(UIB.label("Шинэ хувилбар %s гарлаа" % info.get("version_name", ""), "Title"))
+	var notes := str(info.get("notes", ""))
+	v.add_child(UIB.label(notes if notes != "" else "Татаад суулгахад явц чинь хадгалагдана.", "Caption"))
+	h.add_child(v)
+	var later := UIB.button("Дараа", "Tab")
+	later.pressed.connect(p.queue_free)
+	h.add_child(later)
+	var get := UIB.button("Татах", "Primary")
+	get.name = "Download"
+	get.pressed.connect(func(): OS.shell_open(str(info.get("url", ""))))
+	h.add_child(get)
+	add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.offset_bottom = -20

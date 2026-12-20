@@ -32,7 +32,27 @@ Export: Project -> Export -> **Android** preset (`game/export_presets.cfg`-d bel
 Utsan deer shuud turshih: Settings -> About phone -> Build number 7 udaa -> Developer options -> USB debugging.
 USB-eer holbood Godot-iin baruun deed buland Android tovch (one-click deploy), esvel `adb install -r build/android/EduIsland.apk`.
 
-Release keystore uusgevel nuuts ugiig repo-d bvv hiine (Editor Settings-d l).
+### 3.1 Release keystore (NEG L UDAA, hvvhdvvded tarakhaas umnu)
+Shine huvilbar suulgahad Android ijil keystore-oor gariin vseg zursan APK-g l "shinechlel" gej
+avna. Oor keystore bol "App not installed" gej aldaa ogno, suragchiin yavts (user://) ustana.
+Tiimees neg keystore uusgeed HEZEE CH bvv gee, repo-d bvv hiine.
+
+```bash
+# Mac Terminal (JDK 17 dotor keytool bii)
+keytool -genkeypair -v -keystore ~/eduisland-release.keystore -alias eduisland \
+  -keyalg RSA -keysize 2048 -validity 10000
+# nuuts vg asuuna -> 2 udaa ijil vg. Nuuts vg + keystore file-iig Google Drive / USB-d noots bolgo.
+```
+Godot -> Project -> Export -> Android -> Keystore:
+`Release` = `~/eduisland-release.keystore` (bvten zam), `Release User` = `eduisland`, `Release Password` = nuuts vg.
+"Export With Debug"-iin chagtyg avch Export Project. (Nuuts vg `.godot/export_credentials.cfg`-d hadgalagdana, git-d orohgvi.)
+
+### 3.2 Shine huvilbar gargah (ved bvr)
+1. `game/autoload/sync_manager.gd`: `APP_VERSION_CODE` +1, `APP_VERSION_NAME` (jish. 1.0.1).
+2. `game/export_presets.cfg`: `version/code`, `version/name`-iig IJIL bolgo (`tests/update_test.gd` shalgana).
+3. Release keystore-oor APK gargaj `deploy/game-web/eduisland.apk` bolgoj Vercel-d deploy.
+4. Render -> Environment: `APP_LATEST_CODE`, `APP_LATEST_NAME` (+ `APP_LATEST_NOTES`)-iig shine utgaar.
+   Hutsiin huvilbartai utas internet-tei neehed "Шинэ хувилбар · Татах" garna (`GET /app/version`).
 
 ## 4. Togloomyn web demo - Vercel
 Web demo zuvhun shuugch/bagsh komp'yuteroos togloj uzehed. Suragchid APK ashiglana (offline, hemjee).

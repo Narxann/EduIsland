@@ -156,6 +156,18 @@ def health():
     return {"ok": True, "model": student_model.name, "features": FEATURES}
 
 
+@app.get("/app/version")
+def app_version():
+    """Togloomyn hamgiin suuliin APK. Shine APK tavisny daraa Render-iin Environment-d
+    APP_LATEST_CODE-g 1-eer nemne (export_presets.cfg-iin version/code-toi ijil)."""
+    return {
+        "version_code": int(os.getenv("APP_LATEST_CODE", "2")),
+        "version_name": os.getenv("APP_LATEST_NAME", "1.0.0"),
+        "url": os.getenv("APP_DOWNLOAD_URL", "https://eduisland-play.vercel.app/download.html"),
+        "notes": os.getenv("APP_LATEST_NOTES", ""),
+    }
+
+
 @app.post("/predict")
 def predict(body: PredictIn):
     """Suragch daraagiin asuultad (skill_id) anh udaa zuv hariulah magadlal."""

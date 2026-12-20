@@ -108,8 +108,15 @@ func _ready() -> void:
 	WorldOptimizer.apply(scene)
 	# shine Gothic Akademi (optimizer-iin daraa: bake hiigdsen MultiMesh-iig oorchlohgvi)
 	academy.attach()
-	if CoachTour.should_show() and main and not args.get("open_map", false):
-		_start_tour()
+	if main and not args.get("open_map", false):
+		if IntroStory.should_show():
+			# anh udaa: ehleed nomiin sanchiin tanilsuulga, daraa ni tovchnuudyn zaavar
+			var intro := IntroStory.new()
+			intro.finished.connect(func(): if is_inside_tree() and CoachTour.should_show(): _start_tour())
+			main.add_child(intro)
+			tree_exiting.connect(func(): if is_instance_valid(intro): intro.queue_free())
+		elif CoachTour.should_show():
+			_start_tour()
 
 
 ## Anhnii udaagiin zaavar: zorilgo -> zuun tses -> vildliin tovch

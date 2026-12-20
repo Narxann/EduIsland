@@ -10,6 +10,8 @@ signal status_changed(pending: int, online: bool)
 signal assignments_changed
 ## Angid elselt: "pending" (bagsh batlahyg huleej baina), "active", "rejected", "removed"
 signal enrollment_changed(status: String)
+## Shine APK garsan (info = {"version_code", "version_name", "url", "notes"})
+signal update_available(info: Dictionary)
 
 const QUEUE_PATH := "user://queue.json"
 # server "ene angi/suragch buruu" (4xx) gej butsaasan event-uud. Ustgahgui, tusad ni hadgalna
@@ -24,6 +26,9 @@ const CONFIG_PATH := "user://config.json"
 const DEFAULT_API := "https://eduisland-api.onrender.com"   # Render backend. Local test: user://config.json-d api_base
 const BATCH := 50
 const RETRY_SEC := 30.0
+## Ene APK-iin huvilbar. export_presets.cfg-iin version/code, version/name-tei IJIL baih yostoi.
+const APP_VERSION_CODE := 2
+const APP_VERSION_NAME := "1.0.0"
 
 var api_base := DEFAULT_API
 var queue: Array = []
@@ -45,6 +50,9 @@ var _hhttp: HTTPRequest
 var _htimer: Timer
 var _session := {}           # {"id", "student_code", "class_code"} - togloom neelt/profile bureer shine
 var _paused := false
+# ---- shine huvilbar shalgah ----
+var _uhttp: HTTPRequest
+var update_info := {}        # hooson = shine huvilbar baihgvi
 
 
 func _ready() -> void:
@@ -89,6 +97,11 @@ func _ready() -> void:
 		try_assignments())
 	add_child(_timer)
 	call_deferred("try_sync")
+	_uhttp = HTTPRequest.new()
+	_uhttp.timeout = 10.0
+	add_child(_uhttp)
+	_uhttp.request_completed.connect(_on_version)
+	call_deferred("check_update")
 
 
 func pending() -> int:
@@ -408,3 +421,31 @@ func _read(path: String):
 	if not FileAccess.file_exists(path):
 		return null
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+# ---------- shine huvilbar ----------
+# APK-g Play Store-oos gadna suulgasan tul Android chimeegvi shinechilj chadahgvi.
+# Internet baival server-ees suuliin huvilbaryg asuugaad, shine bol "Tatah" tovch haruulna.
+# Suragch ooroo suulgana. Neg keystore-oor gariin vseg zursan bol ugugdul hevereeree vldene.
+
+func check_update() -> void:
+	if OS.has_feature("web") or OS.has_feature("editor"):
+		return   # web demo vrgelj shine, editor-t shalgah heregtei
+	if _uhttp.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	_uhttp.request(api_base + "/app/version")
+
+
+func _on_version(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		return   # offline - daraa dahin (togloom dahin neehed)
+	var d = JSON.parse_string(body.get_string_from_utf8())
+	if d is Dictionary:
+		handle_version(d)
+
+
+## Test-d ch duudna
+func handle_version(d: Dictionary) -> void:
+	if int(d.get("version_code", 0)) > APP_VERSION_CODE and str(d.get("url", "")) != "":
+		update_info = d
+		update_available.emit(d)

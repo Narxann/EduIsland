@@ -21,8 +21,16 @@ func _initialize() -> void:
 	root.add_child(main)
 	await frames(8)
 	check(main.current == "world3d" and main.rail.visible, "hub: rail haragdana")
+	# anh udaa: ehleed nomiin sanchiin tanilsuulga (4 kart), daraa ni tovchnuudyn zaavar
+	var intro = main.find_child("IntroStory", false, false)
+	check(intro != null and main.find_child("CoachTour", false, false) == null, "anhnii udaa: nomiin sanchiin tanilsuulga garna (zaavar hvleene)")
+	if intro:
+		for k in 4:
+			intro.next()
+			await frames(2)
+		check(gs.avatar().get("intro_done", false) and main.find_child("IntroStory", false, false) == null, "tanilsuulga duusahad alga bolno")
 	var tour = main.find_child("CoachTour", false, false)
-	check(tour != null, "anhnii udaa: 4 alhamt zaavar garna")
+	check(tour != null, "tanilsuulgyn daraa: 4 alhamt zaavar garna")
 	if tour:
 		for k in 4:
 			tour.next()
