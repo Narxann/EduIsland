@@ -26,7 +26,9 @@ func _init(world: World3D, render_size := Vector2i(1280, 720)) -> void:
 	vp = SubViewport.new()
 	vp.world_3d = world
 	vp.size = render_size
-	vp.msaa_3d = Viewport.MSAA_2X
+	# utsan deer (Android GLES3) MSAA-tai SubViewport gvniig (depth) aldaj, arlyn doodh heseg
+	# deed talyg darj haragddag bsan -> utsan deer MSAA-gvi
+	vp.msaa_3d = Viewport.MSAA_DISABLED if Graphics.is_mobile() else Viewport.MSAA_2X
 	add_child(vp)
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL

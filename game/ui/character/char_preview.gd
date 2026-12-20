@@ -16,7 +16,9 @@ func _init(char_name := "Mage") -> void:
 	vp = SubViewport.new()
 	vp.own_world_3d = true
 	vp.transparent_bg = true
-	vp.msaa_3d = Viewport.MSAA_2X
+	# utsan deer (Android GLES3) MSAA-tai SubViewport gvniig (depth) aldaj, arlyn doodh heseg
+	# deed talyg darj haragddag bsan -> utsan deer MSAA-gvi
+	vp.msaa_3d = Viewport.MSAA_DISABLED if Graphics.is_mobile() else Viewport.MSAA_2X
 	add_child(vp)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
