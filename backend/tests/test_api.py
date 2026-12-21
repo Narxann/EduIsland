@@ -72,3 +72,20 @@ def test_full_flow():
 def test_sync_unknown_class():
     r = client.post("/sync", json={"student_code": "local-2", "class_code": "XX-0000", "events": []})
     assert r.status_code == 404
+
+def test_student_ml_clustering():
+    payload = {
+        "total_questions": 14,
+        "accuracy": 0.65,
+        "avg_time": 45.0,
+        "avg_attempts": 1.5,
+        "hint_rate": 0.1,
+        "avg_hints": 0.3,
+    }
+    r = client.post("/student/ml", json=payload)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["status"] == "success"
+    assert isinstance(body["cluster_id"], int)
+    assert isinstance(body["cluster_name"], str) and body["cluster_name"]
+
