@@ -31,7 +31,9 @@ AI Changemakers 100x100 Capstone төсөл · C түвшин (ML + GenAI)
 | ML загвар | scikit-learn, Google Colab | `ml/` |
 | GenAI | Gemini API: багшийн AI тайлан, багш–AI чат, сурах бичигт тулгуурласан дасгал үүсгэх (RAG) | `backend/app/ai_assistant.py`, `assignments.py`, `rag.py` |
 
-Архитектурын зураг: [docs/architecture.md](docs/architecture.md)
+![Системийн архитектур](docs/architecture.png)
+
+Дэлгэрэнгүй: [docs/architecture.md](docs/architecture.md)
 
 ### Сурагчийн тоглоом
 - **Агуулга (MVP).** Физик: Хөдөлгөөн, Дулаан, Цахилгаан. Математик: Тэгшитгэл, Харьцаа ба пропорц, Геометр. Нийт 13 даалгавар (`game/content/`), сурах бичгийн хуудастай уялдсан. Хими, Мэдээлэл зүй нь "дараагийн шат".

@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Noto Sans', 'Segoe UI', Arial, sans-serif"><defs><marker id="a-0E7C86" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0E7C86"/></marker><marker id="a-5B6778" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5B6778"/></marker><marker id="a-5A6577" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5A6577"/></marker><marker id="a-6B4FBB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6B4FBB"/></marker><marker id="a-2F8F5B" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2F8F5B"/></marker><marker id="a-1F3A5F" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1F3A5F"/></marker><marker id="a-16202E" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#16202E"/></marker><marker id="a-B7791F" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B7791F"/></marker><marker id="a-B5523B" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B5523B"/></marker></defs><rect width="1920" height="1080" fill="#F6F4EF"/>
+<text x="40" y="58" font-size="34" font-weight="800" fill="#16202E">EduIsland — Системийн архитектур</text>
+<text x="40" y="88" font-size="17" fill="#5A6577">Offline сурагчийн тоглоом  ·  Багшийн вэб  ·  FastAPI backend (ML + GenAI/RAG)  ·  Supabase</text>
+<rect x="1160" y="46" width="16" height="16" rx="4" fill="#0E7C86"/>
+<text x="1182" y="60" font-size="15" font-weight="600" fill="#16202E">Сурагч</text>
+<rect x="1260" y="46" width="16" height="16" rx="4" fill="#B5523B"/>
+<text x="1282" y="60" font-size="15" font-weight="600" fill="#16202E">Багш</text>
+<rect x="1344" y="46" width="16" height="16" rx="4" fill="#1F3A5F"/>
+<text x="1366" y="60" font-size="15" font-weight="600" fill="#16202E">Backend</text>
+<rect x="1448" y="46" width="16" height="16" rx="4" fill="#6B4FBB"/>
+<text x="1470" y="60" font-size="15" font-weight="600" fill="#16202E">ML</text>
+<rect x="1512" y="46" width="16" height="16" rx="4" fill="#B7791F"/>
+<text x="1534" y="60" font-size="15" font-weight="600" fill="#16202E">GenAI/RAG</text>
+<rect x="1636" y="46" width="16" height="16" rx="4" fill="#2F8F5B"/>
+<text x="1658" y="60" font-size="15" font-weight="600" fill="#16202E">Өгөгдөл</text>
+<rect x="1736" y="46" width="16" height="16" rx="4" fill="#5B6778"/>
+<text x="1758" y="60" font-size="15" font-weight="600" fill="#16202E">Гадны</text>
+<rect x="40" y="120" width="500" height="600" rx="16" fill="#FFFFFF" stroke="#0E7C86" stroke-width="2.5"/>
+<path d="M40 136 a16 16 0 0 1 16 -16 h468 a16 16 0 0 1 16 16 v30 h-500 z" fill="#0E7C86"/>
+<text x="56" y="151" font-size="22" font-weight="800" fill="#fff">1  Сурагчийн апп</text>
+<text x="526" y="150" font-size="15" font-weight="600" fill="#ffffffcc" text-anchor="end">Godot 4.7.2 · GDScript</text>
+<rect x="60" y="168" width="460" height="62" rx="10" fill="#0E7C8614" stroke="#0E7C86" stroke-width="1.5"/>
+<text x="72" y="192" font-size="17" font-weight="700" fill="#0E7C86">Хаана ажиллах</text>
+<text x="72" y="215" font-size="14.5" font-weight="400" fill="#16202E">Android APK (хуучин утас)  ·  Web demo (Vercel)</text>
+<rect x="60" y="240" width="460" height="84" rx="10" fill="#0E7C8614" stroke="#0E7C86" stroke-width="1.5"/>
+<text x="72" y="264" font-size="17" font-weight="700" fill="#0E7C86">3D ертөнц + 13 даалгавар</text>
+<text x="72" y="287" font-size="14.5" font-weight="400" fill="#16202E">Физик: хурд, дулаан, цахилгаан · Мат: тэгшитгэл,</text>
+<text x="72" y="308" font-size="14.5" font-weight="400" fill="#16202E">пропорц, геометр · 8 гараар хийдэг 3D станц (JSON)</text>
+<rect x="60" y="334" width="460" height="84" rx="10" fill="#0E7C8614" stroke="#0E7C86" stroke-width="1.5"/>
+<text x="72" y="358" font-size="17" font-weight="700" fill="#0E7C86">Offline-first хадгалалт (user://)</text>
+<text x="72" y="381" font-size="14.5" font-weight="400" fill="#16202E">Оролдлого бүр → event (event_id) → дараалал</text>
+<text x="72" y="402" font-size="14.5" font-weight="400" fill="#16202E">Интернэт орж ирэхэд илгээнэ, давхардахгүй</text>
+<rect x="60" y="428" width="460" height="84" rx="10" fill="#0E7C8614" stroke="#0E7C86" stroke-width="1.5"/>
+<text x="72" y="452" font-size="17" font-weight="700" fill="#0E7C86">Хуваалцдаг утас · хувийн мэдээлэл</text>
+<text x="72" y="475" font-size="14.5" font-weight="400" fill="#16202E">Олон profile + 4 оронтой нууц код</text>
+<text x="72" y="496" font-size="14.5" font-weight="400" fill="#16202E">Жинхэнэ нэр биш: тоглоомын нэр + ангийн код</text>
+<rect x="60" y="522" width="460" height="84" rx="10" fill="#0E7C8614" stroke="#0E7C86" stroke-width="1.5"/>
+<text x="72" y="546" font-size="17" font-weight="700" fill="#0E7C86">Ёс зүйтэй gamification</text>
+<text x="72" y="569" font-size="14.5" font-weight="400" fill="#16202E">3 алдвал зөвлөмж · «Багшаас асуух» · алгасахгүй</text>
+<text x="72" y="590" font-size="14.5" font-weight="400" fill="#16202E">Худалдан авалт, gacha, гэмшүүлэх механизм байхгүй</text>
+<rect x="60" y="616" width="460" height="84" rx="10" fill="#0E7C8614" stroke="#0E7C86" stroke-width="1.5"/>
+<text x="72" y="640" font-size="17" font-weight="700" fill="#0E7C86">Хуучин утсанд</text>
+<text x="72" y="663" font-size="14.5" font-weight="400" fill="#16202E">Хөнгөн график горим (сүүдэргүй, 30 FPS)</text>
+<text x="72" y="684" font-size="14.5" font-weight="400" fill="#16202E">Шинэ хувилбар шалгах → APK татах хуудас</text>
+<rect x="660" y="120" width="600" height="700" rx="16" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="2.5"/>
+<path d="M660 136 a16 16 0 0 1 16 -16 h568 a16 16 0 0 1 16 16 v30 h-600 z" fill="#1F3A5F"/>
+<text x="676" y="151" font-size="22" font-weight="800" fill="#fff">2  Backend API</text>
+<text x="1246" y="150" font-size="15" font-weight="600" fill="#ffffffcc" text-anchor="end">FastAPI · Render (Singapore)</text>
+<rect x="680" y="168" width="560" height="84" rx="10" fill="#1F3A5F14" stroke="#1F3A5F" stroke-width="1.5"/>
+<text x="692" y="192" font-size="17" font-weight="700" fill="#1F3A5F">REST endpoint-ууд</text>
+<text x="692" y="215" font-size="14.5" font-weight="400" fill="#16202E">/sync · /presence/heartbeat  ← тоглоом</text>
+<text x="692" y="236" font-size="14.5" font-weight="400" fill="#16202E">/teacher/* · /assignments/generate · /ai/*  ← багш</text>
+<rect x="680" y="266" width="560" height="208" rx="12" fill="#6B4FBB0d" stroke="#6B4FBB" stroke-width="2"/>
+<text x="696" y="292" font-size="19" font-weight="800" fill="#6B4FBB">ML — өөрсдийн сургасан загвар</text>
+<rect x="696" y="304" width="528" height="62" rx="10" fill="#6B4FBB14" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="708" y="328" font-size="17" font-weight="700" fill="#6B4FBB">10 feature (features.py)</text>
+<text x="708" y="351" font-size="14.5" font-weight="400" fill="#16202E">өмнөх оролдлого, зөв хувь, сүүлийн 3, hint, хугацаа, түвшин</text>
+<rect x="696" y="376" width="258" height="84" rx="10" fill="#6B4FBB14" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="708" y="400" font-size="17" font-weight="700" fill="#6B4FBB">HistGradientBoosting</text>
+<text x="708" y="423" font-size="14.5" font-weight="400" fill="#16202E">Анх удаа зөв бодох магадлал</text>
+<text x="708" y="444" font-size="14.5" font-weight="400" fill="#16202E">AUC 0.745 (baseline 0.720)</text>
+<rect x="966" y="376" width="258" height="84" rx="10" fill="#6B4FBB14" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="978" y="400" font-size="17" font-weight="700" fill="#6B4FBB">KMeans (3 бүлэг)</text>
+<text x="978" y="423" font-size="14.5" font-weight="400" fill="#16202E">улаан / шар / ногоон</text>
+<text x="978" y="444" font-size="14.5" font-weight="400" fill="#16202E">эрсдэл: таамаг дундаж &lt; 0.5</text>
+<rect x="680" y="490" width="560" height="314" rx="12" fill="#B7791F0d" stroke="#B7791F" stroke-width="2"/>
+<text x="696" y="516" font-size="19" font-weight="800" fill="#B7791F">GenAI — Gemini (llm.py)</text>
+<rect x="696" y="528" width="258" height="84" rx="10" fill="#B7791F14" stroke="#B7791F" stroke-width="1.5"/>
+<text x="708" y="552" font-size="17" font-weight="700" fill="#B7791F">AI тайлан</text>
+<text x="708" y="575" font-size="14.5" font-weight="400" fill="#16202E">Нэгтгэсэн статистик →</text>
+<text x="708" y="596" font-size="14.5" font-weight="400" fill="#16202E">дүгнэлт + багшид 2–4 алхам</text>
+<rect x="966" y="528" width="258" height="84" rx="10" fill="#B7791F14" stroke="#B7791F" stroke-width="1.5"/>
+<text x="978" y="552" font-size="17" font-weight="700" fill="#B7791F">AI туслах чат</text>
+<text x="978" y="575" font-size="14.5" font-weight="400" fill="#16202E">Тоо зохиохгүй, нэр өгөхгүй,</text>
+<text x="978" y="596" font-size="14.5" font-weight="400" fill="#16202E">дүн өөрчлөх хүсэлт → багш</text>
+<rect x="696" y="624" width="528" height="166" rx="10" fill="#B7791F14" stroke="#B7791F" stroke-width="1.5"/>
+<text x="708" y="648" font-size="17" font-weight="700" fill="#B7791F">Дасгал үүсгэх + RAG (rag.py)</text>
+<text x="708" y="671" font-size="14.5" font-weight="400" fill="#16202E">1) Сэдэв → сурах бичгийн 492 хэсгээс хайна (TF-IDF n-gram)</text>
+<text x="708" y="692" font-size="14.5" font-weight="400" fill="#16202E">2) Хамгийн ойр 3 хуудсыг prompt-д хийнэ</text>
+<text x="708" y="713" font-size="14.5" font-weight="400" fill="#16202E">3) Gemini ноорог → багш шалгаж батална → сурагчид</text>
+<text x="708" y="734" font-size="14.5" font-weight="400" fill="#16202E">4) Эх сурвалж харуулна: «Математик VIII (2019), х.101»</text>
+<text x="708" y="755" font-size="14.5" font-weight="400" fill="#16202E">Үнэлгээ: 20 тест → 19/20 (95%)</text>
+<rect x="1380" y="120" width="500" height="460" rx="16" fill="#FFFFFF" stroke="#B5523B" stroke-width="2.5"/>
+<path d="M1380 136 a16 16 0 0 1 16 -16 h468 a16 16 0 0 1 16 16 v30 h-500 z" fill="#B5523B"/>
+<text x="1396" y="151" font-size="22" font-weight="800" fill="#fff">3  Багшийн вэб</text>
+<text x="1866" y="150" font-size="15" font-weight="600" fill="#ffffffcc" text-anchor="end">React + Three.js · Vercel</text>
+<rect x="1400" y="168" width="460" height="84" rx="10" fill="#B5523B14" stroke="#B5523B" stroke-width="1.5"/>
+<text x="1412" y="192" font-size="17" font-weight="700" fill="#B5523B">3D виртуал анги</text>
+<text x="1412" y="215" font-size="14.5" font-weight="400" fill="#16202E">Сурагч бүр ширээндээ: ногоон / шар / улаан,</text>
+<text x="1412" y="236" font-size="14.5" font-weight="400" fill="#16202E">online тэмдэг, тусламж хүссэн «?»</text>
+<rect x="1400" y="262" width="460" height="84" rx="10" fill="#B5523B14" stroke="#B5523B" stroke-width="1.5"/>
+<text x="1412" y="286" font-size="17" font-weight="700" fill="#B5523B">Хянах самбар</text>
+<text x="1412" y="309" font-size="14.5" font-weight="400" fill="#16202E">Идэвх, эхний оролдлогоор зөв %, сул сэдэв</text>
+<text x="1412" y="330" font-size="14.5" font-weight="400" fill="#16202E">(сурах бичгийн хуудастай), эрсдэлтэй сурагч</text>
+<rect x="1400" y="356" width="460" height="84" rx="10" fill="#B5523B14" stroke="#B5523B" stroke-width="1.5"/>
+<text x="1412" y="380" font-size="17" font-weight="700" fill="#B5523B">Даалгавар</text>
+<text x="1412" y="403" font-size="14.5" font-weight="400" fill="#16202E">Гараар эсвэл AI ноорог (эх сурвалжтай)</text>
+<text x="1412" y="424" font-size="14.5" font-weight="400" fill="#16202E">→ шалгаж засаад анги / бүлэгт тараана</text>
+<rect x="1400" y="450" width="460" height="110" rx="10" fill="#B5523B14" stroke="#B5523B" stroke-width="1.5"/>
+<text x="1412" y="474" font-size="17" font-weight="700" fill="#B5523B">AI туслах · Админ</text>
+<text x="1412" y="497" font-size="14.5" font-weight="400" fill="#16202E">AI тайлан, багш–AI чат</text>
+<text x="1412" y="518" font-size="14.5" font-weight="400" fill="#16202E">Админ: багш, анги, элсэлт удирдана</text>
+<text x="1412" y="539" font-size="14.5" font-weight="400" fill="#16202E">Нэвтрэх: нэр + нууц үг (session token)</text>
+<rect x="660" y="860" width="600" height="180" rx="16" fill="#FFFFFF" stroke="#2F8F5B" stroke-width="2.5"/>
+<path d="M660 876 a16 16 0 0 1 16 -16 h568 a16 16 0 0 1 16 16 v30 h-600 z" fill="#2F8F5B"/>
+<text x="676" y="891" font-size="22" font-weight="800" fill="#fff">4  Өгөгдлийн сан</text>
+<text x="1246" y="890" font-size="15" font-weight="600" fill="#ffffffcc" text-anchor="end">Supabase Postgres</text>
+<rect x="680" y="908" width="560" height="116" rx="10" fill="#2F8F5B14" stroke="#2F8F5B" stroke-width="1.5"/>
+<text x="692" y="932" font-size="17" font-weight="700" fill="#2F8F5B">Хүснэгтүүд (migration 0001–0009)</text>
+<text x="692" y="955" font-size="14.5" font-weight="400" fill="#16202E">classes · students · events · presence · teachers · teacher_classes</text>
+<text x="692" y="976" font-size="14.5" font-weight="400" fill="#16202E">assignments · submissions · class_settings · ai_reports</text>
+<text x="692" y="997" font-size="14.5" font-weight="400" fill="#16202E">Сурагчийн нэр, сургууль хадгалахгүй · багшийн түлхүүр hash</text>
+<rect x="40" y="760" width="500" height="280" rx="16" fill="#FFFFFF" stroke="#6B4FBB" stroke-width="2.5"/>
+<path d="M40 776 a16 16 0 0 1 16 -16 h468 a16 16 0 0 1 16 16 v30 h-500 z" fill="#6B4FBB"/>
+<text x="56" y="791" font-size="22" font-weight="800" fill="#fff">5  ML сургалт (offline)</text>
+<text x="526" y="790" font-size="15" font-weight="600" fill="#ffffffcc" text-anchor="end">Google Colab</text>
+<rect x="60" y="808" width="460" height="62" rx="10" fill="#6B4FBB14" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="72" y="832" font-size="17" font-weight="700" fill="#6B4FBB">Junyi Academy датасет (Kaggle)</text>
+<text x="72" y="855" font-size="14.5" font-weight="400" fill="#16202E">16.2 сая оролдлого · 8-р ангийн сэдвээр тааруулсан</text>
+<rect x="60" y="880" width="460" height="62" rx="10" fill="#6B4FBB14" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="72" y="904" font-size="17" font-weight="700" fill="#6B4FBB">Сурагчаар хуваасан train/test</text>
+<text x="72" y="927" font-size="14.5" font-weight="400" fill="#16202E">LogReg 0.739 · RF 0.744 · HGB 0.745 (AUC)</text>
+<rect x="60" y="950" width="460" height="80" rx="10" fill="#6B4FBB14" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="72" y="974" font-size="17" font-weight="700" fill="#6B4FBB">joblib → backend/models/</text>
+<text x="72" y="997" font-size="14.5" font-weight="400" fill="#16202E">student_model.joblib · teacher_cluster.joblib</text>
+<text x="72" y="1018" font-size="14.5" font-weight="400" fill="#16202E">Дараа нь: монгол сурагчдын өгөгдлөөр дахин сургана</text>
+<rect x="1380" y="620" width="500" height="130" rx="16" fill="#FFFFFF" stroke="#5B6778" stroke-width="2.5"/>
+<path d="M1380 636 a16 16 0 0 1 16 -16 h468 a16 16 0 0 1 16 16 v30 h-500 z" fill="#5B6778"/>
+<text x="1396" y="651" font-size="22" font-weight="800" fill="#fff">6  Гадны AI</text>
+<text x="1866" y="650" font-size="15" font-weight="600" fill="#ffffffcc" text-anchor="end">API key зөвхөн серверт</text>
+<rect x="1400" y="668" width="460" height="66" rx="10" fill="#5B677814" stroke="#5B6778" stroke-width="1.5"/>
+<text x="1412" y="692" font-size="17" font-weight="700" fill="#5B6778">Google Gemini API</text>
+<text x="1412" y="715" font-size="14.5" font-weight="400" fill="#16202E">Зөвхөн нэгтгэсэн статистик / сэдэв очно (нэр биш)</text>
+<rect x="1380" y="790" width="500" height="250" rx="16" fill="#FFFFFF" stroke="#5B6778" stroke-width="2.5"/>
+<path d="M1380 806 a16 16 0 0 1 16 -16 h468 a16 16 0 0 1 16 16 v30 h-500 z" fill="#5B6778"/>
+<text x="1396" y="821" font-size="22" font-weight="800" fill="#fff">7  Түгээлт</text>
+<text x="1866" y="820" font-size="15" font-weight="600" fill="#ffffffcc" text-anchor="end">Vercel</text>
+<rect x="1400" y="838" width="460" height="62" rx="10" fill="#5B677814" stroke="#5B6778" stroke-width="1.5"/>
+<text x="1412" y="862" font-size="17" font-weight="700" fill="#5B6778">eduisland-play.vercel.app</text>
+<text x="1412" y="885" font-size="14.5" font-weight="400" fill="#16202E">Web demo + «Android апп татах» хуудас, QR</text>
+<rect x="1400" y="910" width="460" height="62" rx="10" fill="#5B677814" stroke="#5B6778" stroke-width="1.5"/>
+<text x="1412" y="934" font-size="17" font-weight="700" fill="#5B6778">Шинэчлэлт</text>
+<text x="1412" y="957" font-size="14.5" font-weight="400" fill="#16202E">Апп → GET /app/version → «Шинэ хувилбар · Татах»</text>
+<rect x="1400" y="982" width="460" height="46" rx="10" fill="#5B677814" stroke="#5B6778" stroke-width="1.5"/>
+<text x="1412" y="1006" font-size="17" font-weight="700" fill="#5B6778">eduisland-teacher.vercel.app  ·  багшийн вэб</text>
+<line x1="540" y1="200" x2="660" y2="200" stroke="#0E7C86" stroke-width="2.5" marker-end="url(#a-0E7C86)" marker-start="url(#a-0E7C86)"/>
+<text x="600" y="228" font-size="14" font-weight="700" fill="#0E7C86" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">HTTPS</text>
+<text x="600" y="246" font-size="14" font-weight="700" fill="#0E7C86" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">events ·</text>
+<text x="600" y="264" font-size="14" font-weight="700" fill="#0E7C86" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">heartbeat</text>
+<text x="600" y="282" font-size="14" font-weight="700" fill="#0E7C86" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">(онлайн</text>
+<text x="600" y="300" font-size="14" font-weight="700" fill="#0E7C86" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">үед)</text>
+<line x1="1380" y1="200" x2="1260" y2="200" stroke="#B5523B" stroke-width="2.5" marker-end="url(#a-B5523B)" marker-start="url(#a-B5523B)"/>
+<text x="1320" y="228" font-size="14" font-weight="700" fill="#B5523B" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">REST</text>
+<text x="1320" y="246" font-size="14" font-weight="700" fill="#B5523B" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">+ token</text>
+<line x1="960" y1="820" x2="960" y2="860" stroke="#2F8F5B" stroke-width="2.5" marker-end="url(#a-2F8F5B)" marker-start="url(#a-2F8F5B)"/>
+<text x="972" y="846" font-size="14" font-weight="700" fill="#2F8F5B">SQL (service key)</text>
+<line x1="1240" y1="700" x2="1380" y2="700" stroke="#B7791F" stroke-width="2.5" marker-end="url(#a-B7791F)"/>
+<text x="1310" y="690" font-size="14" font-weight="700" fill="#B7791F" text-anchor="middle" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">prompt / хариу</text>
+<line x1="540" y1="990" x2="660" y2="430" stroke="#6B4FBB" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#a-6B4FBB)"/>
+<text x="575" y="720" font-size="14" font-weight="700" fill="#6B4FBB" text-anchor="start" paint-order="stroke" stroke="#F6F4EF" stroke-width="5">сургасан загвар</text></svg>
