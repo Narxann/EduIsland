@@ -25,7 +25,11 @@ import type {
   TextbookSource,
 } from './types'
 
-export const API_URL: string = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+const configuredApiUrl: string | undefined = import.meta.env.VITE_API_URL
+// Huuchin Render URL-iig shine live service URL-ээр солино.
+export const API_URL: string = !configuredApiUrl || configuredApiUrl === 'https://eduisland-api.onrender.com'
+  ? 'https://eduisland-api-2dhu.onrender.com'
+  : configuredApiUrl
 
 /** Render-iin unegui server 15 min hereglegdeegui bol untdag (sereh ~1 min).
  * Web neegdmegts serveriig sereene: bagsh nevtreh hurtel ihenhdee bolchihno. */
