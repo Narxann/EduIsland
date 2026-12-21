@@ -196,6 +196,56 @@ def student_ml(body: StudentMLIn):
     return predict_cluster(body.model_dump())
 
 
+# ---------- demo API: presentation-only sample data ----------
+
+DEMO_STUDENTS = {
+    "1": {
+        "student_id": "1", "name": "Сурагч 1", "topic": "Алгебр",
+        "cluster": "Needs Support", "accuracy": 38, "total_questions": 16,
+        "avg_time": 78,
+        "advice": "Алгебрын суурь ойлголтоо бататгах хэрэгтэй. Эхлээд нэг хувьсагчтай тэгшитгэл бодож, дараа нь хаалт задлах дасгал руу шилжээрэй.",
+        "plan": ["Энгийн тэгшитгэл бодох", "Хаалт задлах", "Алдаатай бодлогоо дахин ажиллах"],
+    },
+    "2": {
+        "student_id": "2", "name": "Сурагч 2", "topic": "Геометр",
+        "cluster": "Average", "accuracy": 72, "total_questions": 25,
+        "avg_time": 46,
+        "advice": "Геометрийн үндсэн ойлголтуудыг сайн эзэмшиж байна. Тойрог, шүргэгчийн бодлогоор мэдлэгээ ахиулаарай.",
+        "plan": ["Тойргийн үндсэн шинж чанар", "Шүргэгчийн бодлого", "Холимог дасгал"],
+    },
+    "3": {
+        "student_id": "3", "name": "Сурагч 3", "topic": "Харьцаа",
+        "cluster": "Advanced", "accuracy": 94, "total_questions": 32,
+        "avg_time": 29,
+        "advice": "Мэдлэгийн түвшин өндөр байна. Илүү олон алхамтай, ахисан түвшний бодлого ажиллаж өөрийгөө сорих боломжтой.",
+        "plan": ["Нарийн төвөгтэй харьцаа", "Олон алхамтай бодлого", "Ахисан түвшний сорил"],
+    },
+}
+
+
+@app.get("/demo/students")
+def demo_students():
+    """Presentation demo only; returns fixed sample students, not live ML predictions."""
+    return {
+        "demo": True,
+        "message": "Жишээ өгөгдөл — бодит сурагчийн мэдээлэл биш.",
+        "students": list(DEMO_STUDENTS.values()),
+    }
+
+
+@app.get("/demo/students/{student_id}")
+def demo_student(student_id: str):
+    """Return one fixed sample student for the presentation demo."""
+    student = DEMO_STUDENTS.get(student_id)
+    if not student:
+        raise HTTPException(404, "Demo сурагч олдсонгүй. 1, 2, 3 утгыг ашиглана уу.")
+    return {
+        "demo": True,
+        "message": "Жишээ өгөгдөл — бодит ML inference биш.",
+        "student": student,
+    }
+
+
 @app.post("/sync")
 def sync(body: SyncIn):
     """App-aas offline queue irne. event_id davhardval toolohgui (dahin ilgeesen ch zugeer)."""
