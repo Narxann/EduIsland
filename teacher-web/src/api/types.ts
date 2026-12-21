@@ -261,7 +261,7 @@ export interface GenerateInput {
 /** RAG: AI daalgavar uusgehed ashiglasan suragh bichgiin huudas */
 export interface TextbookSource {
   book: string
-  page: number
+  page: number | null
   chapter: string
 }
 
@@ -359,4 +359,66 @@ export interface AdminClass extends ClassInfo {
   teacher_ids: string[]
   counts: Record<EnrollmentStatus, number>
   join_approval: boolean
+}
+
+// ---- eeljit hicheeliin tuluvluguu ----
+export interface LessonItem {
+  id: string
+  no: number
+  code: string | null
+  objective: string
+  textbook_pages: number[]
+  week: number | null
+}
+
+export interface LessonUnit {
+  id: string
+  name: string
+  area: string
+  term: string
+  hours: number
+  lessons: LessonItem[]
+}
+
+export interface LessonCatalog {
+  subject: string
+  grade: number
+  source: { year_plan: string; guide: string; textbook: string }
+  units: LessonUnit[]
+}
+
+export type LessonTaskLevel = 'knowledge' | 'application' | 'thinking'
+
+export interface LessonTask {
+  text: string
+  answer: string
+  source: string
+}
+
+export interface LessonStage {
+  name: string
+  minutes: number
+  teacher: string
+  student: string
+  notes: string
+}
+
+export interface LessonPlan {
+  subject: string
+  grade: number
+  unit: string
+  lesson_no: number
+  code: string
+  objective: string
+  topic: string
+  minutes: number
+  goal: string
+  method: string
+  materials: string
+  stages: LessonStage[]
+  tasks: Partial<Record<LessonTaskLevel, LessonTask[]>>
+  independent: string
+  homework: string
+  criteria: string[]
+  sources: { book: string; page: number }[]
 }
