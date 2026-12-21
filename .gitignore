@@ -10,7 +10,7 @@ __pycache__/
 .venv/
 venv/
 *.db
-backend/models/*.joblib
+# backend/models/*.joblib -> 2026-12-21: Render deploy-d heregtei tul repo-d hadgalna (private repo)
 backend/genai_eval/results.csv
 .pytest_cache/
 
