@@ -9,6 +9,7 @@ import os
 import secrets
 import time
 from collections import defaultdict
+from .student_clustering import predict_cluster
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
