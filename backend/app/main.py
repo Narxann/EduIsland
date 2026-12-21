@@ -197,15 +197,6 @@ def student_ml(body: StudentMLIn):
 
 
 @app.post("/sync")
-
-
-@app.post("/student/ml")
-def student_ml(body: StudentMLIn):
-    return predict_cluster(body.model_dump())
-    
-
-
-@app.post("/sync")
 def sync(body: SyncIn):
     """App-aas offline queue irne. event_id davhardval toolohgui (dahin ilgeesen ch zugeer)."""
     cls = store.get_class(body.class_code.upper())
