@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduIsland AI — ML Demo</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fb}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1080px;margin:auto;padding:36px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+.brand{font-size:13px;font-weight:800;letter-spacing:.14em;color:#5264ce}.status{font-size:12px;padding:7px 11px;border-radius:99px;background:#e6f7ed;color:#187443}
+h1{font-size:clamp(28px,5vw,42px);margin:8px 0;color:#172033}h2{font-size:19px;margin:0 0 16px}
+.sub{color:#68738a;max-width:680px;line-height:1.65}.panel{background:white;border:1px solid #e5e9f2;border-radius:18px;padding:22px;margin-top:20px;box-shadow:0 8px 30px #25335a0a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.student{border:1px solid #e8ebf3;border-radius:14px;padding:17px}.student h3{margin:0 0 6px}.tag{display:inline-block;font-size:12px;padding:5px 9px;border-radius:99px;background:#eef0ff;color:#4855b5}.metric{display:flex;justify-content:space-between;margin:13px 0;color:#667085;font-size:13px}.advice{font-size:13px;line-height:1.55;color:#3f4b60;margin-top:12px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}label{display:block;font-size:12px;color:#657087;margin-bottom:7px}input{width:100%;padding:11px 12px;border:1px solid #dce1ec;border-radius:10px;font:inherit;color:#172033}
+button{border:0;border-radius:11px;background:#4e5ed1;color:white;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.actions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.result{margin-top:18px;padding:16px;border-radius:13px;background:#f3f5ff;display:none}.result strong{font-size:22px;color:#3648b6}.muted{color:#8790a3;font-size:12px}.error{color:#b42318;font-size:13px;margin-top:12px}
+@media(max-width:600px){.wrap{padding:24px 14px}.panel{padding:17px}header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand">EDUISLAND AI · PRESENTATION DEMO</div><div id="apiStatus" class="status">Сервер шалгаж байна…</div></header>
+<h1>Сурагч бүрд тохирсон суралцах зам</h1>
+<p class="sub">Сурагчийн гүйцэтгэлийн үзүүлэлтэд үндэслэн ML загвар суралцах түвшний кластерыг таамаглана. Үүний дараа багш эсвэл AI туслах тухайн түвшинд тохирсон зөвлөгөө өгөх боломжтой.</p>
+<section class="panel"><h2>Жишээ сурагчид</h2><p class="muted">Доорх нь танилцуулгад зориулсан жишээ өгөгдөл; бодит сурагчийн мэдээлэл биш.</p><div id="students" class="grid">Мэдээлэл ачаалж байна…</div></section>
+<section class="panel"><h2>ML загварыг турших</h2><p class="sub">Сурагчийн үзүүлэлтийг оруулахад серверт байршуулсан ML загвар кластер таамаглана.</p>
+<form id="predictForm">
+<div><label for="questions">Бодлогын тоо</label><input id="questions" type="number" min="1" value="20" required></div>
+<div><label for="accuracy">Зөв хариултын хувь (0–1)</label><input id="accuracy" type="number" min="0" max="1" step="0.01" value="0.65" required></div>
+<div><label for="time">Дундаж хугацаа (секунд)</label><input id="time" type="number" min="0" step="0.1" value="45" required></div>
+<div><label for="attempts">Дундаж оролдлого</label><input id="attempts" type="number" min="1" step="0.1" value="1.4" required></div>
+<div><label for="hintRate">Hint ашигласан хувь (0–1)</label><input id="hintRate" type="number" min="0" max="1" step="0.01" value="0.2" required></div>
+<div><label for="hints">Дундаж hint тоо</label><input id="hints" type="number" min="0" step="0.1" value="0.3" required></div>
+<div class="actions"><button id="submit" type="submit">ML prediction хийх</button></div>
+</form><div id="error" class="error"></div><div id="result" class="result"></div>
+<p class="muted">Тайлбар: кластерын нэр нь загварын сургалтын үеийн шошго. Энэ нь сурагчийн чадварыг эцэслэн үнэлэх онош биш.</p>
+</section>
+<p class="muted" style="margin-top:22px">EduIsland AI · ML API · Demo data</p>
+</main>
+<script>
+const API='https://eduisland-api-2dhu.onrender.com';
+const statusEl=document.getElementById('apiStatus');
+async function loadStudents(){
+ try{
+  const r=await fetch(API+'/demo/students');if(!r.ok)throw new Error('Demo API: '+r.status);
+  const d=await r.json();
+  document.getElementById('students').innerHTML=d.students.map(s=>'<article class="student"><h3>'+s.name+'</h3><span class="tag">'+s.topic+' · '+s.cluster+'</span><div class="metric"><span>Зөв хариулт</span><b>'+s.accuracy+'%</b></div><div class="metric"><span>Бодлогын тоо</span><b>'+s.total_questions+'</b></div><div class="metric"><span>Дундаж хугацаа</span><b>'+s.avg_time+' сек</b></div><p class="advice">'+s.advice+'</p></article>').join('');
+  statusEl.textContent='API холбогдсон';statusEl.style.background='#e6f7ed';statusEl.style.color='#187443';
+ }catch(e){statusEl.textContent='API холболт шалгах';statusEl.style.background='#fff1f0';statusEl.style.color='#b42318';document.getElementById('students').textContent='Жишээ мэдээлэл ачаалж чадсангүй: '+e.message}
+}
+document.getElementById('predictForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('submit'),err=document.getElementById('error'),out=document.getElementById('result');
+ err.textContent='';out.style.display='none';btn.disabled=true;btn.textContent='Таамаглаж байна…';
+ const body={total_questions:Number(questions.value),accuracy:Number(accuracy.value),avg_time:Number(time.value),avg_attempts:Number(attempts.value),hint_rate:Number(hintRate.value),avg_hints:Number(hints.value)};
+ try{
+  const r=await fetch(API+'/student/ml',{method:'POST',headers:{'Content-Type':'application/json','accept':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw new Error(d.detail||'Хүсэлт амжилтгүй ('+r.status+')');
+  if(d.status!=='success')throw new Error('ML загвар амжилттай хариу буцаасангүй');
+  out.innerHTML='<div class="muted">ML загварын таамагласан кластер</div><strong>'+d.cluster_name+'</strong><div class="muted">Cluster ID: '+d.cluster_id+'</div><div class="muted" style="margin-top:10px">Загварт илгээсэн 6 үзүүлэлт амжилттай боловсруулагдлаа.</div>';
+  out.style.display='block';
+ }catch(ex){err.textContent=ex.message}
+ finally{btn.disabled=false;btn.textContent='ML prediction хийх'}
+});
+loadStudents();
+</script></body></html>
