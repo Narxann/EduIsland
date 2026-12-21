@@ -18,7 +18,7 @@ class LLMUnavailable(Exception):
     pass
 
 
-def ask(prompt: str, max_tokens: int = 400) -> str:
+def ask(prompt: str, max_tokens: int = 400, json_mode: bool = False) -> str:
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise LLMUnavailable("GEMINI_API_KEY tohiruulaagui")
@@ -26,6 +26,9 @@ def ask(prompt: str, max_tokens: int = 400) -> str:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.3},
     }
+    if json_mode:
+        # Gemini zuvhun JSON butsaana (eeljit tuluvluguu urt JSON tul hereg bolno)
+        body["generationConfig"]["responseMimeType"] = "application/json"
     r = None
     models = [GEMINI_MODEL] + ([GEMINI_FALLBACK_MODEL] if GEMINI_FALLBACK_MODEL and GEMINI_FALLBACK_MODEL != GEMINI_MODEL else [])
     for model in models:
@@ -36,7 +39,7 @@ def ask(prompt: str, max_tokens: int = 400) -> str:
             cfg["thinkingConfig"] = {"thinkingBudget": 0}
         for attempt in range(3):
             try:
-                r = httpx.post(url, params={"key": key}, json={**body, "generationConfig": cfg}, timeout=30)
+                r = httpx.post(url, params={"key": key}, json={**body, "generationConfig": cfg}, timeout=90 if json_mode else 30)
             except httpx.HTTPError:
                 r = None
             if r is not None and r.status_code not in RETRY_CODES:

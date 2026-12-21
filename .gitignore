@@ -45,3 +45,6 @@ teacher-web/dist/
 
 # test suragchdyn jagsaalt (simulate_students.py)
 backend/tools/.sim_students.json
+
+# eeljit tuluvluguunii oroltyn file (udirdamj PDF, surguuliin Excel) - repo-d oruulahgui
+backend/lesson/src/

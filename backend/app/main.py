@@ -374,3 +374,8 @@ app.include_router(_ai.make_router(store, teacher_class, student_model))
 
 # ---------- Teacher Web v2: burtgel, admin, elselt (Phase 6) ----------
 app.include_router(accounts_router(store, auth))
+
+# ---------- Eeljit hicheeliin tuluvluguu uusgegch ----------
+from . import lesson_plan as _lesson  # noqa: E402
+
+app.include_router(_lesson.make_router(teacher_class))

@@ -17,6 +17,8 @@ import type {
   Grading,
   GenerateInput,
   Group,
+  LessonCatalog,
+  LessonPlan,
   Period,
   StudentDetail,
   Submission,
@@ -71,6 +73,27 @@ async function call<T>(path: string, session?: Pick<Session, 'token'>, init: Req
   return data as T
 }
 
+/** Word file tatah: JSON bish, blob butsaana */
+async function downloadDocx(path: string, session: Pick<Session, 'token'>, body: unknown): Promise<{ blob: Blob; filename: string }> {
+  let res: Response
+  try {
+    res = await fetch(API_URL + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError('Сервертэй холбогдож чадсангүй.', 0)
+  }
+  if (!res.ok) {
+    const data: unknown = await res.json().catch(() => ({}))
+    const detail = typeof data === 'object' && data && 'detail' in data ? String((data as { detail: unknown }).detail) : ''
+    throw new ApiError(detail || `Серверийн алдаа (${res.status})`, res.status)
+  }
+  const m = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')
+  return { blob: await res.blob(), filename: m?.[1] ?? 'eeljit_hicheel.docx' }
+}
+
 const enc = encodeURIComponent
 
 const cls = (s: Session) => `/teacher/classes/${enc(s.classCode)}`
@@ -101,6 +124,11 @@ export const api = {
   aiMakeReport: (s: Session, period: Period, kind: 'weekly' | 'manual') => call<AiReport>(`${cls(s)}/ai/report`, s, json('POST', { period, kind })),
   aiAsk: (s: Session, question: string, period: Period, history: { role: 'teacher' | 'assistant'; text: string }[]) =>
     call<{ answer: string; redacted: boolean }>(`${cls(s)}/ai/ask`, s, json('POST', { question, period, history })),
+  // ---- eeljit hicheeliin tuluvluguu ----
+  lessonCatalog: (s: Session) => call<LessonCatalog>(`${cls(s)}/lesson-plans/catalog?subject=math`, s),
+  lessonGenerate: (s: Session, g: { lesson_id: string; minutes: 40 | 80; method: string; note: string }) =>
+    call<{ plan: LessonPlan; warnings: string[]; sources: TextbookSource[] }>(`${cls(s)}/lesson-plans/generate`, s, json('POST', { subject: 'math', ...g })),
+  lessonDocx: (s: Session, body: { plan: LessonPlan; approver: string; teacher: string; class_name: string }) => downloadDocx(`${cls(s)}/lesson-plans/docx`, s, body),
   // ---- burtgel ----
   login: (username: string, password: string) =>
     call<{ token: string; expires_at: number; user: User }>('/auth/login', undefined, json('POST', { username, password })),

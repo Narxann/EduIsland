@@ -10,6 +10,7 @@ import { ProgressPage } from './features/progress/ProgressPage'
 import { AssignmentsPage } from './features/assignments/AssignmentsPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { AiPage } from './features/ai/AiPage'
+import { LessonPlanPage } from './features/lessons/LessonPlanPage'
 import { useClassroom } from './features/classroom/useClassroom'
 import { AppShell } from './layout/AppShell'
 import { routeFromHash, type Route } from './layout/nav'
@@ -140,6 +141,7 @@ export function App() {
       {route === 'progress' && <ProgressPage source={source} />}
       {route === 'settings' && <SettingsPage onLogout={logout} session={source.kind === 'api' ? source.session ?? null : null} />}
       {route === 'assignments' && <AssignmentsRoute source={source} targets={assignTargets} onConsumed={clearTargets} />}
+      {route === 'lessons' && <LessonPlanPage session={source.kind === 'api' ? source.session ?? null : null} teacherName={account?.user.display_name ?? null} />}
       {route === 'dashboard' && <DashboardPage session={source.kind === 'api' ? source.session ?? null : null} />}
       {route === 'ai' && <AiPage session={source.kind === 'api' ? source.session ?? null : null} onGenerateAssignment={() => {
             setAssignTargets([])
