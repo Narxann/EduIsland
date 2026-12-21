@@ -177,6 +177,19 @@ def predict(body: PredictIn):
     row = make_features(hist, body.skill_id, body.difficulty, ts)
     p = student_model.predict([row])[0]
     return {"p_correct": round(p, 4), "model": student_model.name, "features": dict(zip(FEATURES, row))}
+    class StudentMLIn(BaseModel):
+    total_questions: float
+    accuracy: float
+    avg_time: float
+    avg_attempts: float
+    hint_rate: float
+    avg_hints: float
+
+
+@app.post("/student/ml")
+def student_ml(body: StudentMLIn):
+    return predict_cluster(body.model_dump())
+    
 
 
 @app.post("/sync")
