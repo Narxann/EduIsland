@@ -248,6 +248,23 @@ func add_profile(nickname: String, class_code: String) -> String:
 	return id
 
 
+## Profile vvsgesnii daraa angiin kod oruulah (bagshiin daalgavar delgetsees).
+## Kodgui hadgalagdsan event-uud ch ene kodtoi bolj serverd ochino.
+func set_class_code(code: String) -> void:
+	code = code.strip_edges().to_upper()
+	var p := profile()
+	if p.is_empty() or code == "":
+		return
+	p["class_code"] = code
+	SaveManager.save_profiles()
+	for e in SyncManager.queue:
+		if e.get("student_code", "") == p.get("student_code", "") and str(e.get("class_code", "")) == "":
+			e["class_code"] = code
+	SyncManager._save()
+	SyncManager.try_sync()
+	changed.emit()
+
+
 ## Neg utsaar olon hvvhed toglodog tul 4 orontoi nuuts kod (zaaval bish).
 ## Kodiig shuud hadgalahgvi, hash-iig n hadgalna.
 func pin_hash(id: String, pin: String) -> String:

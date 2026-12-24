@@ -189,14 +189,14 @@ func _build_detail() -> void:
 				b = UIB.button("Цүнхэнд байна", "Ghost", "gi/knapsack")
 				b.disabled = true
 		"buy":
-			b = UIB.button("Авах · %d GP" % int(it["price"]), "Gold", "gi/two-coins")
+			b = UIB.button("Авах · %d оноо" % int(it["price"]), "Gold", "gi/two-coins")
 			b.pressed.connect(func():
 				if GameState.buy_item(sel):
 					AudioManager.play("success", -6.0)
 					if main:
 						main.toast("%s цүнхэнд орлоо" % it["name"]))
 		"poor":
-			b = UIB.button("Дахиад %d GP хэрэгтэй" % (int(it["price"]) - GameState.coins), "Ghost", "gi/two-coins")
+			b = UIB.button("Дахиад %d оноо хэрэгтэй" % (int(it["price"]) - GameState.coins), "Ghost", "gi/two-coins")
 			b.disabled = true
 		"earn":
 			b = UIB.button("Даалгавраар олно", "Ghost", "gi/compass")

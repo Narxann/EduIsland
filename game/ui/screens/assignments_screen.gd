@@ -91,6 +91,9 @@ func _refresh() -> void:
 		var l := UIB.label(msg, "Caption", true)
 		l.name = "Empty"
 		_list.add_child(l)
+		# demo review: "ангийн кодоо оруул" gesen ch oruulah gazar bhgui bsan
+		if str(GameState.profile().get("class_code", "")) == "":
+			_list.add_child(_code_box())
 	for a in items:
 		_list.add_child(_card(a))
 	if SyncManager.assignments_fetched_at() > 0:
@@ -101,6 +104,36 @@ func _refresh() -> void:
 		selected = items[0]["assignment_id"]
 		still = [items[0]]
 	_show(still[0] if not still.is_empty() else {})
+
+
+## Angiin kod oruulah talbar (profile-d kod baihgvi uyd)
+func _code_box() -> Control:
+	var v := UIB.vbox(8)
+	v.name = "CodeBox"
+	v.add_child(UIB.label("Ангийн код (багшаасаа авна)", "Caption"))
+	var e := LineEdit.new()
+	e.name = "ClassCode"
+	e.placeholder_text = "жишээ нь: 8А-4821"
+	e.custom_minimum_size = Vector2(0, 56)
+	e.add_theme_font_size_override("font_size", 20)
+	v.add_child(e)
+	var ok := UIB.button("Хадгалах", "Primary", "lucide/check")
+	ok.name = "SaveCode"
+	var save := func():
+		var c := e.text.strip_edges()
+		if c.length() < 3:
+			if main:
+				main.toast("Ангийн кодоо бүтэн бичээрэй.")
+			return
+		GameState.set_class_code(c)
+		if main:
+			main.toast("Ангийн код хадгалагдлаа. Интернэттэй үед багшид илгээгдэнэ.")
+		SyncManager.try_assignments(true)
+		_refresh()
+	ok.pressed.connect(save)
+	e.text_submitted.connect(func(_t): save.call())
+	v.add_child(ok)
+	return v
 
 
 func _card(a: Dictionary) -> Button:

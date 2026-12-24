@@ -29,7 +29,7 @@ func _ready() -> void:
 	var h := UIB.hbox(16)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(h)
-	_gp = _stat(h, "gi/two-coins", S.GOLD, "Game Points", "GP")
+	_gp = _stat(h, "gi/two-coins", S.GOLD, "Оноо", "Оноо")
 	_ph = _stat(h, "gi/atom", S.EMERALD, "Физикийн мэдлэг", "Физик")
 	_ma = _stat(h, "gi/abacus", S.KNOW["math"]["col"], "Математикийн мэдлэг", "Мат")
 	var sep := ColorRect.new()

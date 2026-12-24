@@ -43,7 +43,7 @@ func _ready() -> void:
 	_list = UIB.vbox(8)
 	rv.add_child(_list)
 	rv.add_child(UIB.spacer())
-	_note = UIB.label("Game Points-ыг зөвхөн суралцаж цуглуулна. Бодит мөнгөөр юу ч худалдахгүй. Дүр нь гоёл, давуу тал өгөхгүй.", "Caption", true)
+	_note = UIB.label("Оноог зөвхөн суралцаж цуглуулна. Бодит мөнгөөр юу ч худалдахгүй. Дүр нь гоёл, давуу тал өгөхгүй.", "Caption", true)
 	rv.add_child(_note)
 	_action = UIB.button("", "Gold", "gi/two-coins")
 	_action.name = "Action"
@@ -82,10 +82,10 @@ func _refresh() -> void:
 			_action.text = "Энэ дүрээр тоглох"
 			_action.theme_type_variation = "Primary"
 		"buy":
-			_action.text = "Нээх · %d GP" % int(info.get("price", 0))
+			_action.text = "Нээх · %d оноо" % int(info.get("price", 0))
 			_action.theme_type_variation = "Gold"
 		"poor":
-			_action.text = "Дахиад %d GP хэрэгтэй" % (int(info.get("price", 0)) - GameState.coins)
+			_action.text = "Дахиад %d оноо хэрэгтэй" % (int(info.get("price", 0)) - GameState.coins)
 			_action.theme_type_variation = "Ghost"
 			_action.disabled = true
 		"locked":
