@@ -189,7 +189,9 @@ func _close_switch() -> void:
 			UI.set_ghost_style(b, Color.WHITE, UI.GREEN)
 	_items_row.visible = false
 	feedback.visible = true
-	feedback.add_theme_color_override("font_color", UI.GREEN)
+	feedback.add_theme_color_override("font_color", Color("#e4fbef"))
+	_set_bubble("ok")
+	_pop_bubble()
 	feedback.text = "Чийдэн асчээ! Хэлхээгээр гүйдэл урсаж байна."
 	_ask()
 

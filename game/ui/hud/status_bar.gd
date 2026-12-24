@@ -114,5 +114,5 @@ func refresh() -> void:
 	_ma.text = str(int(GameState.knowledge_by.get("math", 0)))
 	var n := SyncManager.pending()
 	_dot.visible = n > 0
-	_dot_label.text = str(mini(n, 99))
+	_dot_label.text = "↑%d" % mini(n, 99)   # "мессеж ирсэн" met haragdaj bsan -> "ilgeegvi" sum
 	_bell.tooltip_text = ("Офлайн · %d үйлдэл хадгалагдсан, интернэт орвол илгээнэ" % n) if n > 0 else "Бүгд синк хийгдсэн"

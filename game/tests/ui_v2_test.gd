@@ -59,7 +59,7 @@ func _initialize() -> void:
 	cs.sel = "Knight"
 	cs._refresh()
 	cs._on_action()
-	check(gs.char_state("Knight") == "owned" and gs.coins == 500, "Хамгаалагч 300 GP-ээр нээгдсэн")
+	check(gs.char_state("Knight") == "owned" and gs.coins == 700, "Хамгаалагч 100 оноогоор нээгдсэн")
 	cs._on_action()
 	check(gs.active_char() == "Knight", "Хамгаалагч идэвхтэй")
 	main.show_screen("world3d")

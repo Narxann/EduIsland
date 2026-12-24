@@ -45,7 +45,7 @@ func _build(_area: VBoxContainer) -> void:
 	_cont = SubViewportContainer.new()
 	_cont.stretch = true
 	_cont.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_cont.custom_minimum_size = Vector2(0, 420)
+	_cont.custom_minimum_size = Vector2(0, 280)   # 420 bol 720 ondor delgetsend hariult taslagddag bsan
 	_cont.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cont.gui_input.connect(_on_input)
 	body.add_child(_cont)

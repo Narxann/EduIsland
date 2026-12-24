@@ -6,14 +6,14 @@ extends Control
 
 const S := preload("res://ui/theme/ui_style.gd")
 
+## demo review: "Удахгүй" arluud olon bol "duusaagvi togloom" shig sanagdana -> Shidiin, Adal yavdlyn arlyn
+## marker-iig hasav. Nuutslag portal (neg nuuts) vldene.
 const ISLANDS := [
 	# id, ner, icon, bairlal (marker), tolov, tanilisuulga
 	["science", "Шинжлэх ухааны арал", "gi/atom", Vector3(-30, 14, -60), "open", "Хөдөлгөөн, дулаан, цахилгааны нууцыг туршилтаар тайлдаг арал. Станц бүр шинэ мэдлэг нээнэ."],
 	["academy", "Академи", "gi/stone-tower", Vector3(-12, 12, 0), "open", "Шидтэн суралцагчдын төв. Эндээс бүх арал руу гүүр, портал гардаг."],
 	["start", "Эхлэх арал", "gi/compass", Vector3(60, 6, 0), "done", "Аялал эхэлсэн жижиг арал."],
 	["math", "Математикийн арал", "gi/abacus", Vector3(-93, 6, -153), "open", "Дүрсийн хууль үйлчилдэг арал. Эхлээд Пифагорын гүүрийг засаж байж орно."],
-	["magic", "Шидийн арал", "gi/crystal-ball", Vector3(-150, 12, 10), "locked", "Хими, бодисын хувиргалт нуугдаж буй арал. Удахгүй."],
-	["adventure", "Адал явдлын арал", "gi/ancient-ruins", Vector3(85, 8, 60), "locked", "Эртний балгасын тайлагдаагүй оньсого. Удахгүй."],
 	["portal", "Нууцлаг портал", "gi/magic-portal", Vector3(-125, 24, -140), "locked", "Хаашаа хөтөлдөгийг хэн ч мэдэхгүй... Бүх арлыг судалсан хүнд нээгдэнэ гэдэг."],
 ]
 const AREA := {
@@ -374,6 +374,7 @@ func _area_row(area: String, stations: Dictionary) -> Control:
 	var ids := []
 	var done := 0
 	var ready := false
+	var practice := false   # 3D belen bish ch lab dasgaltai (Dulaany tov) -> "Дасгал" gej neelttei haruulna
 	for sid in stations:
 		if stations[sid].get("area", "") == area:
 			ids.append(sid)
@@ -381,6 +382,8 @@ func _area_row(area: String, stations: Dictionary) -> Control:
 				done += 1
 			if stations[sid].get("status", "") == "ready":
 				ready = true
+			if stations[sid].has("practice"):
+				practice = true
 	ids.sort_custom(func(x, y): return int(stations[x]["number"]) < int(stations[y]["number"]))
 	var b := Button.new()
 	b.name = "Area_" + area.replace(" ", "_")
@@ -400,20 +403,23 @@ func _area_row(area: String, stations: Dictionary) -> Control:
 	var l := UIB.label(AREA[area][0], "Body")
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if not ready:
+	if not ready and not practice:
 		l.add_theme_color_override("font_color", Color(S.IVORY, 0.45))
 	h.add_child(l)
-	if not ready:
+	if not ready and not practice:
 		var lk := UIB.icon("lucide/lock", 16, Color(S.IVORY, 0.4))
 		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(lk)
-	var stl := UIB.label("%d / %d" % [done, ids.size()] if ready else "Удахгүй", "Caption")
+	var stl := UIB.label("%d / %d" % [done, ids.size()] if ready else ("Лаб дасгал" if practice else "Удахгүй"), "Caption")
 	stl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if all_done:
 		stl.add_theme_color_override("font_color", S.EMERALD)
 	h.add_child(stl)
-	b.disabled = not ready
+	b.disabled = not ready and not practice
 	b.pressed.connect(func():
+		if not ready and not ids.is_empty():
+			_show_station(ids[0])
+			return
 		for sid in ids:
 			if not GameState.done_stations.has(sid) and stations[sid].get("status", "") == "ready":
 				_show_station(sid)
@@ -438,7 +444,8 @@ func _show_station(id: String) -> void:
 	_side_box.add_child(UIB.label("Зорилго: " + str(info.get("objective", "")), "Caption", true))
 	var done := GameState.done_stations.has(id)
 	var ready: bool = info.get("status", "") == "ready"
-	var st := UIB.chip("lucide/check" if done else ("gi/compass" if ready else "lucide/lock"), "Дууссан" if done else ("Нээлттэй" if ready else "Удахгүй"), S.EMERALD if done else (S.GOLD if ready else S.IVORY_DIM), "Chip", "Caption")
+	var prac: bool = not ready and info.has("practice")
+	var st := UIB.chip("lucide/check" if done else ("gi/compass" if ready else ("gi/quill-ink" if prac else "lucide/lock")), "Дууссан" if done else ("Нээлттэй" if ready else ("Лаб дасгалаар нээлттэй" if prac else "Удахгүй")), S.EMERALD if done else (S.GOLD if ready or prac else S.IVORY_DIM), "Chip", "Caption")
 	_side_box.add_child(st)
 	if not nodes.is_empty() and screen.player:
 		var d: float = Vector2(pos.x - screen.player.global_position.x, pos.z - screen.player.global_position.z).length()
