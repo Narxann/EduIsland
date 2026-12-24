@@ -9,7 +9,6 @@ import os
 import secrets
 import time
 from collections import defaultdict
-from .student_clustering import predict_cluster
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -25,6 +24,7 @@ from .classroom import build_classroom, build_student_detail
 from .features import FEATURES, label, make_features
 from .model import StudentModel, TeacherCluster
 from .store import make_store
+from .student_clustering import ModelUnavailable, predict_cluster
 
 load_dotenv()
 
@@ -171,6 +171,7 @@ def app_version():
 
 @app.post("/predict")
 def predict(body: PredictIn):
+    """Suragch daraagiin asuultad (skill_id) anh udaa zuv hariulah magadlal."""
     hist = [a.model_dump() for a in body.history]
     ts = body.ts or (hist[-1]["ts"] + 60 if hist else time.time())
     row = make_features(hist, body.skill_id, body.difficulty, ts)
@@ -183,17 +184,22 @@ def predict(body: PredictIn):
 
 
 class StudentMLIn(BaseModel):
-    total_questions: float
-    accuracy: float
-    avg_time: float
-    avg_attempts: float
-    hint_rate: float
-    avg_hints: float
+    # suragchiin ner, kod bish - zuvhun negtgesen too
+    total_questions: float = Field(ge=0, le=100000)
+    accuracy: float = Field(ge=0, le=1, description="0-1")
+    avg_time: float = Field(ge=0, le=36000, description="sekund")
+    avg_attempts: float = Field(ge=0, le=100)
+    hint_rate: float = Field(ge=0, le=1)
+    avg_hints: float = Field(ge=0, le=100)
 
 
 @app.post("/student/ml")
 def student_ml(body: StudentMLIn):
-    return predict_cluster(body.model_dump())
+    """Suragchiin suraltsah tuvshnii buleg (KMeans, Bayarmaagiin zagvar)."""
+    try:
+        return predict_cluster(body.model_dump())
+    except ModelUnavailable as e:
+        raise HTTPException(503, str(e))
 
 
 # ---------- demo API: presentation-only sample data ----------

@@ -89,3 +89,18 @@ def test_student_ml_clustering():
     assert isinstance(body["cluster_id"], int)
     assert isinstance(body["cluster_name"], str) and body["cluster_name"]
 
+
+
+def test_student_ml_validation_and_missing_model(monkeypatch):
+    from app import student_clustering as sc
+
+    bad = {"total_questions": 14, "accuracy": 1.5, "avg_time": 45, "avg_attempts": 1.5, "hint_rate": 0.1, "avg_hints": 0.3}
+    assert client.post("/student/ml", json=bad).status_code == 422          # accuracy 0-1
+    ok = {**bad, "accuracy": 0.65}
+    assert client.post("/student/ml", json=ok).json()["cluster_name_mn"]
+
+    def boom():
+        raise sc.ModelUnavailable("test")
+
+    monkeypatch.setattr(sc, "_model", boom)
+    assert client.post("/student/ml", json=ok).status_code == 503         # server unahgvi
