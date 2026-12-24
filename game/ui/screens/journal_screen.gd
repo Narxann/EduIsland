@@ -217,7 +217,7 @@ func _build_right() -> void:
 	_right.add_child(UIB.label("ШАГНАЛ", "InkOverline"))
 	var rw := UIB.hbox(10)
 	rw.add_child(_reward(S.KNOW[subject]["icon"], "+1 %s мэдлэг" % S.KNOW[subject]["name"], S.EMERALD if subject == "physics" else S.VIOLET))
-	rw.add_child(_reward("gi/two-coins", "+%d Game Points" % GameState.COIN_PER_ROOM, S.GOLD))
+	rw.add_child(_reward("gi/two-coins", "+%d оноо" % GameState.COIN_PER_ROOM, S.GOLD))
 	_right.add_child(rw)
 	_right.add_child(UIB.spacer())
 	var bs := UIB.hbox(10)

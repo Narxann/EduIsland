@@ -132,3 +132,57 @@ def test_saved_plans_per_owner(monkeypatch):
     assert client.put(f"{base}/xx-99", json={"plan": plan}, headers=h).status_code == 404
     client.delete(f"{base}/{l['id']}", headers=h)
     assert client.get(base, headers=h).json() == []
+
+
+def test_template_without_ai(monkeypatch):
+    # AI-gvi zagvar: Gemini duudagdah yostoi bish
+    def boom(*a, **k):
+        raise AssertionError("AI duudagdsan")
+    monkeypatch.setattr(llm, "ask", boom)
+    code, h = setup_class()
+    u, l = pyth_lesson()
+    r = client.post(f"/teacher/classes/{code}/lesson-plans/template",
+                    json={"lesson_id": l["id"], "minutes": 80, "methods": ["Багаар ажиллах", "Миний арга"]}, headers=h)
+    assert r.status_code == 200, r.text
+    p = r.json()["plan"]
+    assert sum(s["minutes"] for s in p["stages"]) == 80
+    assert p["method"] == "Багаар ажиллах, Миний арга"
+    assert p["code"] == "8.6г" and p["unit"] == u["name"]
+    assert all(p["tasks"][k] for k in ("knowledge", "application", "thinking"))
+    assert p["stages"][1]["teacher"].startswith("ҮА-")
+    assert client.post(f"/teacher/classes/{code}/lesson-plans/template", json={"lesson_id": l["id"], "minutes": 45},
+                       headers=h).status_code == 422
+
+
+def test_methods_suggest():
+    code, h = setup_class()
+    _, l = pyth_lesson()
+    r = client.get(f"/teacher/classes/{code}/lesson-plans/methods", params={"lesson_id": l["id"]}, headers=h).json()
+    assert 3 <= len(r["suggested"]) <= 5 and set(r["suggested"]) <= set(r["all"])
+    assert lp.suggest_methods("Рационал тоог тоон шулуун дээр тэмдэглэх, жиших")[0] in ("Хосоор ажиллах", "Самбарт бодуулах")
+
+
+def test_objective_items():
+    assert lp._objective_items("Рационал тоог тоон шулуун дээр тэмдэглэх, жиших (CБ 6 )") == [
+        "Рационал тоог тоон шулуун дээр тэмдэглэх", "Рационал тоог тоон шулуун дээр жиших"]
+    assert lp._objective_items("Төгсгөлгүй, үет аравтын бутархайг энгийн бутархайд шилжүүлэх") == [
+        "Төгсгөлгүй, үет аравтын бутархайг энгийн бутархайд шилжүүлэх"]
+
+
+def test_docx_batch():
+    from docx import Document
+    code, h = setup_class()
+    cat = lp.public_catalog("math")
+    ids = [l["id"] for l in cat["units"][1]["lessons"][:3]]
+    base = f"/teacher/classes/{code}/lesson-plans"
+    for lid in ids[:2]:
+        p = client.post(f"{base}/template", json={"lesson_id": lid}, headers=h).json()["plan"]
+        assert client.put(f"{base}/saved/{lid}", json={"plan": p}, headers=h).status_code == 200
+    # 3 dahi hicheel hadgalagdaagvi -> algasna
+    r = client.post(f"{base}/docx-batch", json={"lesson_ids": ids, "teacher": "Туяа"}, headers=h)
+    assert r.status_code == 200, r.text
+    assert r.headers["x-lesson-count"] == "2"
+    doc = Document(io.BytesIO(r.content))
+    heads = [p.text for p in doc.paragraphs if p.text.startswith("Ээлжит хичээлийн хөтөлбөр")]
+    assert len(heads) == 2
+    assert client.post(f"{base}/docx-batch", json={"lesson_ids": [ids[2]]}, headers=h).status_code == 404

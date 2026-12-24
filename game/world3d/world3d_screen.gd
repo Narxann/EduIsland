@@ -45,6 +45,7 @@ var objective: Dictionary = {}     # {"id", "title", "pos"}
 var _obj_label: Label
 var _obj_dist: Label
 var _obj_arrow: Control
+var _go_btn: Button
 var _beacon: Node3D
 var _cross: Control
 var _nav_col: Control
@@ -87,6 +88,13 @@ func _ready() -> void:
 	# map-iin chimeglel (layer 20) togloomyn kamert haragdahgvi
 	player.camera.cull_mask &= ~(1 << (IsoMap.MAP_LAYER - 1))
 	_build_controls()
+	# demo review: kamer dvriin ar talaas doogvur bsan tul shidteenii malgai delgetsiin 40%-iig halhalj bsan.
+	# Jaahan deeshees (≈16°) harna -> zam, station tod haragdana
+	player.spring.rotation.x = deg_to_rad(-15.0)
+	player._tp_length = 8.0
+	player.spring.spring_length = 8.0
+	# naluu (layer 2, zovhon bombogt) dotor kamer orj delgets bvten shar bolj bsan
+	player.spring.collision_mask |= 2
 	_build_nav()
 	_build_card()
 	_remove_fake_readings()
@@ -110,6 +118,7 @@ func _ready() -> void:
 	academy.attach()
 	# hongon gorim (utas): suuder, glow, hol gerel untraana (Akademiin daraa: tvvnii gerluud ch orno)
 	Graphics.apply_world(scene)
+	_fix_goto_spawn()
 	if main and not args.get("open_map", false):
 		if IntroStory.should_show():
 			# anh udaa: ehleed nomiin sanchiin tanilsuulga, daraa ni tovchnuudyn zaavar
@@ -121,14 +130,25 @@ func _ready() -> void:
 			_start_tour()
 
 
+## Utas/tablet eseh (web demo-g komp'yuteroos toglodog -> WASD gej helne)
+static func is_touch() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
+static func move_hint() -> String:
+	if is_touch():
+		return "Зүүн доод дугуйг чирж явна. Дэлгэцийг чирвэл камер эргэнэ."
+	return "W A S D (эсвэл сум) товчоор алхана, Shift - гүйх. Дэлгэцийг хулганаар чирвэл камер эргэнэ."
+
+
 ## Anhnii udaagiin zaavar: zorilgo -> zuun tses -> vildliin tovch
 func _start_tour() -> void:
 	var t := CoachTour.new()
 	t.name = "CoachTour"
 	t.steps = [
-		[_chip, "Дараагийн эрэл", "Дээд талд хаашаа явахыг харуулна. Алтан сум ба гэрлийн багана замыг заана."],
+		[_chip, "Дараагийн эрэл", "Дээд талд хаашаа явахыг харуулна. Алтан сум ба гэрлийн багана замыг заана. «Очих» дарвал шууд хүрнэ."],
 		[main.rail, "Зүүн цэс", "Газрын зураг, Даалгаврын тэмдэглэл, Дүр, Цүнх энд байна. Дарж үзээрэй."],
-		[joy, "Хөдлөх", "Зүүн доод дугуйг чирж явна. Дэлгэцийг чирвэл камер эргэнэ."],
+		[joy, "Хөдлөх", move_hint()],
 		[null, "Станц нээх", "Станцад ойртоход баруун доод талд «Станц нээх» товч гарна (E). Амжилт!"],
 	]
 	main.add_child(t)
@@ -151,6 +171,103 @@ func _place_player() -> void:
 	if target != Vector3.ZERO:
 		player.global_position = target
 		player.cam_pivot.rotation.y = deg_to_rad(yaw)
+	if args.has("goto"):
+		var found := scene.find_children("Station_" + str(args["goto"]), "", true, false)
+		if not found.is_empty():
+			_goto_st = found[0]
+
+
+## _ready dotor physics bvten belen bish tul goto-giin bairlaliig 2 physics frame-iin daraa dahin zasna
+var _goto_st: Node3D = null
+
+
+func _fix_goto_spawn() -> void:
+	if _goto_st == null or not is_instance_valid(_goto_st):
+		return
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_put_at(safe_spot(_goto_st), _goto_st.global_position)
+	_goto_st = null
+
+
+## Toglogchiig tavih + kameriig harah tseg ruu ergvvlne
+func _put_at(pos: Vector3, look := Vector3.INF) -> void:
+	player.global_position = pos
+	player.velocity = Vector3.ZERO
+	if look != Vector3.INF:
+		var d := look - pos
+		if Vector2(d.x, d.z).length() > 0.1:
+			var yaw := atan2(-d.x, -d.z)
+			player.cam_pivot.rotation.y = yaw
+			player.model.rotation.y = yaw + PI
+
+
+## Station-ii hajuud AYULGUI zogsooh gazar.
+## Omno ni (2.5, 0, 2.5) eswel 2.2 m-iin tseg songodog bsan -> naluu, shat dotor garch gatsdag bsan (demo review).
+## Odoo: station-ii ergen toirond 3 toirog x 12 tseg, deerees ni raycast hiij
+##   - gazar tegsh (normal.y > 0.9), station-tai ijil ondortei
+##   - kapsul bagtana (hana, shat, naluu bhgui)
+##   - busad station-aas hol
+## Ali ch tohirohgvi bol huuchin _spot_near.
+func safe_spot(st: Node3D) -> Vector3:
+	var space := player.get_world_3d().direct_space_state
+	var base := st.global_position
+	var others := []
+	for n in scene.find_children("Station_*", "", true, false):
+		if n != st and n is Node3D:
+			others.append((n as Node3D).global_position)
+	var cam_ball := SphereShape3D.new()
+	cam_ball.radius = 0.45
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.5
+	cap.height = 1.8
+	var best := Vector3.INF
+	var best_score := -1e9
+	for ring: float in [1.8, 2.4, 3.0]:
+		for k in 12:
+			var a := TAU * k / 12.0
+			var p := base + Vector3(cos(a) * ring, 0, sin(a) * ring)
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -3, 0), player.collision_mask, [player.get_rid()])
+			var hit := space.intersect_ray(q)
+			if hit.is_empty() or (hit["normal"] as Vector3).y < 0.9:
+				continue
+			var hp: Vector3 = hit["position"]
+			if absf(hp.y - base.y) > 0.6:
+				continue
+			var sq := PhysicsShapeQueryParameters3D.new()
+			sq.shape = cap
+			sq.transform = Transform3D(Basis(), hp + Vector3(0, 1.05, 0))
+			sq.collision_mask = player.collision_mask
+			sq.exclude = [player.get_rid()]
+			if not space.intersect_shape(sq, 1).is_empty():
+				continue
+			var gap := 1e9
+			for o in others:
+				gap = minf(gap, hp.distance_to(o))
+			# kamer ar talaar (station-aas holdoh zug) chololtei baih: hana baival kamer dvr ruu shahagdaj
+			# dvr haragdahgvi bolj bsan (demo review)
+			var away := (hp - base)
+			away.y = 0
+			away = away.normalized()
+			# SpringArm shig bombogoor (sphere) shalgana - nimgen ray ni naluugiin ireeg algasaad bsan
+			var head := hp + Vector3(0, 1.6, 0)
+			var mv := away * 7.5 + Vector3(0, 2.0, 0)
+			var cq := PhysicsShapeQueryParameters3D.new()
+			cq.shape = cam_ball
+			cq.transform = Transform3D(Basis(), head)
+			cq.motion = mv
+			cq.collision_mask = player.spring.collision_mask
+			cq.exclude = [player.get_rid()]
+			var frac := space.cast_motion(cq)
+			var clear := mv.length() * (frac[0] if frac.size() > 0 else 1.0)
+			# oir baival sain (tovch garna), busad station-aas hol, kamer chololtei baival sain
+			var score := minf(gap, 6.0) - ring * 0.8 + minf(clear, 7.0) * 1.5
+			if score > best_score:
+				best_score = score
+				best = hp + Vector3(0, 0.15, 0)
+	if best == Vector3.INF:
+		return _spot_near(st)
+	return best
 
 
 ## Station-ii hajuud zogsooh gazar. Umnu ni (2.5, 0, 2.5) togtmol bsan tul tsahilgaanii lab-d
@@ -189,6 +306,13 @@ func _remove_fake_readings() -> void:
 		# hanan deerh sambariin bichig araas ni harahad toliin tusgal shig urvuu haragdaj bsan
 		if l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
 			l.double_sided = false
+			# demo review: tsagaan bichig tsaivar tsonh/hanan deer unshigdahgvi bsan -> baraan hvree
+			if l.outline_size < 8:
+				l.outline_size = 10
+				l.outline_modulate = Color(0.04, 0.09, 0.18, 0.95)
+		# hoyor helter sambar: angli mor hasna (busad bvh ug mongol)
+		if l.text.contains("\nScience District"):
+			l.text = l.text.replace("\nScience District", "")
 
 
 # ---------- udirdlaga ----------
@@ -310,7 +434,8 @@ func _update_hand_chip() -> void:
 		UIB.place(self, _hand_chip, Control.PRESET_CENTER_BOTTOM, Vector2(0, -110))
 	_hand_chip.visible = c != null
 	if c:
-		_hand_label.text = "Гарт: %s · үүр рүү очоод E-ээр тавина" % str(c.get_meta("label", c.name))
+		# node-iin ner (ExperimentBall g.m.) huuhedd haragdahgvi
+		_hand_label.text = "Гарт: %s · %s" % [str(c.get_meta("label", "эд зүйл")), str(c.get_meta("hint", "үүр рүү очоод E-ээр тавина"))]
 const ARROWS := ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
 
 
@@ -390,6 +515,15 @@ func _build_nav() -> void:
 	_obj_dist = UIB.label("", "Caption")
 	_obj_dist.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(_obj_dist)
+	# demo review: ehnii station 98 m zaitai, alhaj hvrehed hetsvv -> neg tovchoor shuud ochno
+	_go_btn = UIB.button("Очих", "Primary", "lucide/chevron-right")
+	_go_btn.name = "GoObjective"
+	_go_btn.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_go_btn.custom_minimum_size = Vector2(0, 44)
+	_go_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_go_btn.tooltip_text = "Зорилго руу шууд очих"
+	_go_btn.pressed.connect(go_objective)
+	h.add_child(_go_btn)
 
 
 func _build_card() -> void:
@@ -444,7 +578,9 @@ func open_station(id: String) -> void:
 		return
 	var info := StationInfo.get_info(id)
 	var b := card_clear()
-	b.add_child(UIB.label(("СТАНЦ %d · " % info.get("number", 0)) + str(info.get("area", "")).to_upper(), "InkOverline"))
+	# area ni json-d angliar ("Motion & Speed Park") -> mongol ner (gazriin zurgiin AREA)
+	var area_mn: String = str(WorldMapV2.AREA.get(info.get("area", ""), [info.get("area", "")])[0])
+	b.add_child(UIB.label(("СТАНЦ %d · " % info.get("number", 0)) + area_mn.to_upper(), "InkOverline"))
 	b.add_child(UIB.label(info.get("title", ""), "InkH2"))
 	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
 	if info.has("hook"):
@@ -557,7 +693,7 @@ func open_map() -> void:
 
 
 ## Gazriin zurgaas: shuud ochih (fade + teleport)
-func travel_to(pos: Vector3) -> void:
+func travel_to(pos: Vector3, look := Vector3.INF) -> void:
 	AudioManager.play("teleport", -8.0)
 	var fade := ColorRect.new()
 	fade.color = Color(1, 1, 1, 0)
@@ -566,11 +702,25 @@ func travel_to(pos: Vector3) -> void:
 	add_child(fade)
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 1.0, 0.25)
-	tw.tween_callback(func():
-		player.global_position = pos + Vector3(0, 0.5, 0)
-		player.velocity = Vector3.ZERO)
+	tw.tween_callback(func(): _put_at(pos + Vector3(0, 0.5, 0), look))
 	tw.tween_property(fade, "color:a", 0.0, 0.35)
 	tw.tween_callback(fade.queue_free)
+
+
+## Station ruu shuud ochih (gazriin zurag, deed talyn "Очих" tovch)
+func travel_to_station(st: Node3D) -> void:
+	travel_to(safe_spot(st) - Vector3(0, 0.5, 0), st.global_position)
+
+
+## Deed talyn "Дараагийн эрэл" -> "Очих": odoogiin zorilgo ruu shuud
+func go_objective() -> void:
+	if objective.is_empty():
+		return
+	var nodes := scene.find_children("Station_" + str(objective.get("id", "")), "", true, false)
+	if nodes.is_empty():
+		travel_to(objective["pos"])
+	else:
+		travel_to_station(nodes[0])
 
 
 func zone_name(p: Vector3) -> String:
@@ -587,7 +737,7 @@ func zone_name(p: Vector3) -> String:
 			bd = d
 			best = pl[0]
 	if best == "Академийн арал" and p.z < -30:
-		best = "Science District"
+		best = "Шинжлэх ухааны дүүрэг"
 	return best
 
 
@@ -610,6 +760,7 @@ func _process(_delta: float) -> void:
 	var z := zone_name(player.global_position)
 	if z != _zone:
 		_zone = z
+		_zone_hint(z)
 		if main:
 			main.set_top("EduIsland", z, Callable())
 	# zorilgo: zai + chiglel (kameriin hargaltai haritsangui)
@@ -617,11 +768,13 @@ func _process(_delta: float) -> void:
 		_obj_label.text = "Бүх бэлэн станцыг дуусгалаа!"
 		_obj_dist.text = "Тэмдэглэлээс үргэлжлүүл"
 		_obj_arrow.visible = false
+		_go_btn.visible = false
 	else:
 		var d: Vector3 = objective["pos"] - player.global_position
 		_obj_label.text = objective["title"]
 		_obj_dist.text = "%d м" % int(Vector2(d.x, d.z).length())
 		_obj_arrow.visible = true
+		_go_btn.visible = Vector2(d.x, d.z).length() > 6.0
 		var cam_fwd: Vector3 = -player.camera.global_transform.basis.z
 		var a := atan2(d.x, d.z) - atan2(cam_fwd.x, cam_fwd.z)
 		# sum deesh = kameriin omno. Baruun tald baival tsagiin zvvnii daguu ergene (huuchin +PI ni esreg zaaj bsan)
@@ -629,6 +782,20 @@ func _process(_delta: float) -> void:
 		_obj_arrow.queue_redraw()
 		if Vector2(d.x, d.z).length() < 4.0 and _beacon.visible:
 			_beacon.visible = false
+
+
+## Belen bish lab-d orohod huuhed "end yu hiih ve" gej gaihahgvi baih (demo review)
+var _hinted := {}
+
+
+func _zone_hint(z: String) -> void:
+	if z != "Дулааны төв" or _hinted.has(z):
+		return
+	_hinted[z] = true
+	for id in ["thermal_heating", "thermal_cooling"]:
+		if StationInfo.get_info(id).get("status", "") != "ready":
+			toast("Дулааны төвийн 3D туршилт удахгүй нээгдэнэ. Станц дээр очвол ижил сэдвийн дасгал хийж болно.", 4.5)
+			return
 
 
 func _pick_interactable() -> void:

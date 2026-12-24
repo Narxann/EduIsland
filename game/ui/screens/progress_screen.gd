@@ -10,7 +10,7 @@ var args := {}
 
 func _ready() -> void:
 	if main:
-		main.set_top("Миний явц", "Мэдлэг ба Game Points тусдаа", func(): main.show_screen("world3d"))
+		main.set_top("Миний явц", "Мэдлэг ба оноо тусдаа", func(): main.show_screen("world3d"))
 	var v := UIB.vbox(14)
 	add_child(UIB.full(v))
 	var row := UIB.hbox(16)
@@ -91,10 +91,10 @@ func _points_bar() -> Control:
 	h.add_child(UIB.icon("gi/two-coins", 34, S.GOLD))
 	var v := UIB.vbox(-2)
 	v.add_child(UIB.label("GAME POINTS", "Overline"))
-	v.add_child(UIB.label("%d GP" % GameState.coins, "H2"))
+	v.add_child(UIB.label("%d оноо" % GameState.coins, "H2"))
 	h.add_child(v)
 	h.add_child(UIB.spacer())
-	var lim := UIB.label("Өнөөдөр: %d / %d GP · Мэдлэг ба GP тусдаа тоологдоно" % [GameState.coins_today, GameState.DAILY_COIN_LIMIT], "Caption")
+	var lim := UIB.label("Өнөөдөр: %d / %d оноо · Мэдлэг ба оноо тусдаа тоологдоно" % [GameState.coins_today, GameState.DAILY_COIN_LIMIT], "Caption")
 	h.add_child(lim)
 	var st := UIB.vbox(-2)
 	st.add_child(UIB.label("СТАНЦ", "Overline"))

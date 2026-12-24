@@ -181,15 +181,17 @@ func _build_lane(i: int) -> void:
 	var ll := _label(g, "Барианы шугам · %d м" % int(finish_s[i]), Vector3(0, 2.1, 0), 40, Color("#1d2733"))
 	_lane_labels.append(ll)
 	# naluugiin oroi: bombog tavih / sullah
+	# demo review: shataar ogsoh hetsvv bsan (kamer shat dotor ordog). Bvs naluugiin oroi-gaas
+	# gazar hvrtel sungasan -> naluugiin hajuu gazar zogsood ch "Бөмбөг тавих" garna
 	var rp := ReleasePoint.new()
 	rp.ex = self
 	rp.lane = i
-	rp.position = Vector3(-11.0, h, 0)
+	rp.position = Vector3(-11.0, 0, 0)
 	var rcs := CollisionShape3D.new()
-	var rsp := SphereShape3D.new()
-	rsp.radius = 1.5
-	rcs.shape = rsp
-	rcs.position.y = 0.8
+	var rbx := BoxShape3D.new()
+	rbx.size = Vector3(4.2, h + 2.6, 3.4)
+	rcs.shape = rbx
+	rcs.position.y = (h + 2.6) / 2.0
 	rp.add_child(rcs)
 	lane.add_child(rp)
 
@@ -219,6 +221,8 @@ func _build_ball() -> void:
 	_label(self, "Бөмбөг", stand_pos + Vector3(0, 0.9, 0), 48, Color("#1d2733"))
 	ball = RigidBody3D.new()
 	ball.name = "ExperimentBall"
+	ball.set_meta("label", "Туршилтын бөмбөг")   # gart barihad "ExperimentBall" gej garch bsan
+	ball.set_meta("hint", "налуугийн дэргэд очоод E-ээр тавина")
 	ball.mass = 0.4
 	ball.collision_layer = BALL_LAYER
 	ball.collision_mask = RAMP_LAYER

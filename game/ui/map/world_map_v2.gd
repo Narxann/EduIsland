@@ -460,7 +460,8 @@ func _show_station(id: String) -> void:
 	go.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	go.disabled = nodes.is_empty()
 	go.pressed.connect(func():
-		screen.travel_to(pos + Vector3(2.5, 0, 2.5))
+		# demo review: (2.5,0,2.5) tseg naluu/shat dotor taardag bsan -> aygui gazar
+		screen.travel_to_station(nodes[0])
 		close_map())
 	bs.add_child(guide)
 	bs.add_child(go)

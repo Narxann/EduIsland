@@ -127,8 +127,15 @@ export const api = {
     call<{ answer: string; redacted: boolean }>(`${cls(s)}/ai/ask`, s, json('POST', { question, period, history })),
   // ---- eeljit hicheeliin tuluvluguu ----
   lessonCatalog: (s: Session) => call<LessonCatalog>(`${cls(s)}/lesson-plans/catalog?subject=math`, s),
-  lessonGenerate: (s: Session, g: { lesson_id: string; minutes: 40 | 80; method: string; note: string }) =>
+  lessonGenerate: (s: Session, g: { lesson_id: string; minutes: 40 | 80; methods: string[]; note: string }) =>
     call<{ plan: LessonPlan; warnings: string[]; sources: TextbookSource[] }>(`${cls(s)}/lesson-plans/generate`, s, json('POST', { subject: 'math', ...g })),
+  // AI-gvi zagvar: internetgvi, key-gvi ved ch ajillana
+  lessonTemplate: (s: Session, g: { lesson_id: string; minutes: 40 | 80; methods: string[]; note: string }) =>
+    call<{ plan: LessonPlan; warnings: string[]; sources: TextbookSource[] }>(`${cls(s)}/lesson-plans/template`, s, json('POST', { subject: 'math', ...g })),
+  lessonMethods: (s: Session, lessonId: string) =>
+    call<{ suggested: string[]; all: string[] }>(`${cls(s)}/lesson-plans/methods?lesson_id=${enc(lessonId)}`, s),
+  lessonDocxBatch: (s: Session, body: { lesson_ids: string[]; approver: string; teacher: string; class_name: string }) =>
+    downloadDocx(`${cls(s)}/lesson-plans/docx-batch`, s, body),
   lessonSavedList: (s: Session) => call<{ lesson_id: string; code: string | null; topic: string; updated_at: number }[]>(`${cls(s)}/lesson-plans/saved`, s),
   lessonSaved: (s: Session, lessonId: string) => call<{ plan: LessonPlan; updated_at: number }>(`${cls(s)}/lesson-plans/saved/${enc(lessonId)}`, s),
   lessonSave: (s: Session, lessonId: string, plan: LessonPlan) =>

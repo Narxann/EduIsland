@@ -1,41 +1,42 @@
-// Eeljit hicheeliin tuluvluguu: jiliin tuluvlultuus hicheel songoh -> AI noorog -> bagsh zasna -> Word tatna.
-// Noorog bagshiin burtgeltei holbogdoj SERVERT hadgalagdana (huvaaltsdag komp'yuter deer browser-t uldehgvi,
-// uur komp'yuteraas ch neej bolno). Zasvar bvriin daraa 1.5 sek-iin dotor avtomataar hadgalna.
+// Eeljit hicheeliin tuluvluguu.
+// 1) Jagsaalt: negjees olon hicheel songood neg dor gargana (Zagvaraar = AI-gvi, esvel AI-aar).
+//    Hicheeliig daraalan neg negeer gargana: Gemini-iin hyazgaart orohgvi, neg ni aldaa ugvul busad ni vrgeljilne.
+//    Umnu hadgalsan ("Бэлэн") hicheeliig algasna: bagshiin zasvar dargdahgvi.
+// 2) Zasvar: hevleh haragdaltai (A4) huudsan deer shuud zasna, avtomataar serverd hadgalna.
+// Noorog bagshiin burtgeltei holbogdoj serverd hadgalagdana (huvaaltsdag komp'yuter deer uldehgvi).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, api, type Session } from '../../api/client'
-import type { LessonCatalog, LessonPlan, LessonStage, LessonTask, LessonTaskLevel, TextbookSource } from '../../api/types'
+import { api, type Session } from '../../api/client'
+import type { LessonCatalog, LessonItem } from '../../api/types'
+import { MethodPicker } from './MethodPicker'
+import { SheetEditor } from './SheetEditor'
+import { loadPrefs, saveBlob, savePrefs, schoolWeek, type LessonPrefs, type Mode } from './lessonUtil'
+import './lessons.css'
 
-const LEVELS: { key: LessonTaskLevel; label: string; hint: string }[] = [
-  { key: 'knowledge', label: 'Мэдлэг ойлголт', hint: 'Тодорхойлолт, томьёо, энгийн хэрэглээ' },
-  { key: 'application', label: 'Хэрэглээ, асуудал шийдвэрлэх', hint: 'Ахуй амьдралын бодлого' },
-  { key: 'thinking', label: 'Сэтгэн бодох', hint: 'Үндэслэх, харьцуулах, олон аргаар' },
-]
-
-type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: number } | { kind: 'error'; text: string }
-
-function clock(ts: number) {
-  const d = new Date(ts * 1000)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
+type QStatus = 'wait' | 'run' | 'done' | 'skip' | 'error'
+interface QItem { id: string; status: QStatus; msg?: string }
 
 export function LessonPlanPage({ session, teacherName }: { session: Session | null; teacherName: string | null }) {
   const [cat, setCat] = useState<LessonCatalog | null>(null)
   const [unitId, setUnitId] = useState('')
-  const [lessonId, setLessonId] = useState('')
-  const [minutes, setMinutes] = useState<40 | 80>(40)
-  const [method, setMethod] = useState('Сурагчдыг 5-6 багт хувааж багаар болон хосоор ажиллуулах')
+  const [saved, setSaved] = useState<Map<string, number>>(new Map())
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [prefs, setPrefsState] = useState<LessonPrefs>(() => loadPrefs(teacherName ?? ''))
   const [note, setNote] = useState('')
-  const [plan, setPlan] = useState<LessonPlan | null>(null)
-  const [sources, setSources] = useState<TextbookSource[]>([])
-  const [warnings, setWarnings] = useState<string[]>([])
-  const [busy, setBusy] = useState(false)
+  const [methodsAll, setMethodsAll] = useState<string[]>([])
+  const [suggested, setSuggested] = useState<string[]>([])
+  const [queue, setQueue] = useState<QItem[]>([])
+  const [running, setRunning] = useState<Mode | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [approver, setApprover] = useState('')
-  const [teacher, setTeacher] = useState(teacherName ?? '')
+  const [editId, setEditId] = useState<string | null>(null)
   const [downloading, setDownloading] = useState(false)
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
-  const [save, setSave] = useState<SaveState>({ kind: 'idle' })
-  const timer = useRef<number | null>(null)
+  const stop = useRef(false)
+  const week = useMemo(() => schoolWeek(), [])
+
+  const setPrefs = (p: Partial<LessonPrefs>) => setPrefsState((old) => {
+    const n = { ...old, ...p }
+    savePrefs(n)
+    return n
+  })
 
   useEffect(() => {
     if (!session) return
@@ -43,112 +44,28 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
       .lessonCatalog(session)
       .then((c) => {
         setCat(c)
-        const first = c.units.find((u) => u.lessons.some((l) => l.code))
+        // ene 7 hongiin hicheel orson negjiig ehend neene
+        const now = c.units.find((u) => u.lessons.some((l) => l.week === week))
+        const first = now ?? c.units.find((u) => u.lessons.some((l) => l.code))
         if (first) setUnitId(first.id)
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Алдаа'))
-    api.lessonSavedList(session).then((l) => setSavedIds(new Set(l.map((x) => x.lesson_id)))).catch(() => undefined)
-  }, [session])
+    api.lessonSavedList(session).then((l) => setSaved(new Map(l.map((x) => [x.lesson_id, x.updated_at])))).catch(() => undefined)
+  }, [session, week])
 
   const unit = useMemo(() => cat?.units.find((u) => u.id === unitId) ?? null, [cat, unitId])
-  const lesson = useMemo(() => unit?.lessons.find((l) => l.id === lessonId) ?? null, [unit, lessonId])
 
+  // negj solihod songolt arilna, arga zviin sanalyg negjiin ehnii hicheeleer avna
   useEffect(() => {
-    if (unit && !unit.lessons.some((l) => l.id === lessonId)) setLessonId(unit.lessons[0]?.id ?? '')
-  }, [unit, lessonId])
+    setSelected(new Set())
+    setQueue([])
+    const first = unit?.lessons[0]
+    if (!session || !first) return
+    api.lessonMethods(session, first.id).then((r) => { setMethodsAll(r.all); setSuggested(r.suggested) }).catch(() => undefined)
+  }, [unit, session])
 
-  const persist = useCallback(
-    async (id: string, p: LessonPlan) => {
-      if (!session) return
-      setSave({ kind: 'saving' })
-      try {
-        const r = await api.lessonSave(session, id, p)
-        setSave({ kind: 'saved', at: r.updated_at })
-        setSavedIds((s) => new Set(s).add(id))
-      } catch (e) {
-        setSave({ kind: 'error', text: e instanceof Error ? e.message : 'Алдаа' })
-      }
-    },
-    [session],
-  )
-
-  // hicheel solihod serverees hadgalsan noorgiig achaalna
-  useEffect(() => {
-    if (!lessonId || !session) return
-    if (timer.current) window.clearTimeout(timer.current)
-    let alive = true
-    setPlan(null)
-    setWarnings([])
-    setSources([])
-    setSave({ kind: 'idle' })
-    api
-      .lessonSaved(session, lessonId)
-      .then((r) => {
-        if (!alive) return
-        setPlan(r.plan)
-        setMinutes(r.plan.minutes === 80 ? 80 : 40)
-        setSave({ kind: 'saved', at: r.updated_at })
-      })
-      .catch((e) => {
-        if (alive && !(e instanceof ApiError && e.status === 404)) setError(e instanceof Error ? e.message : 'Алдаа')
-      })
-    return () => {
-      alive = false
-    }
-  }, [lessonId, session])
-
-  const update = useCallback(
-    (fn: (p: LessonPlan) => LessonPlan) => {
-      setPlan((p) => {
-        if (!p) return p
-        const n = fn(p)
-        // bichij duussny daraa 1.5 sek-d hadgalna (vseg bvrt server ruu ilgeehgvi)
-        if (timer.current) window.clearTimeout(timer.current)
-        const id = lessonId
-        timer.current = window.setTimeout(() => void persist(id, n), 1500)
-        setSave({ kind: 'saving' })
-        return n
-      })
-    },
-    [lessonId, persist],
-  )
-
-  const generate = async () => {
-    if (!session || !lesson) return
-    if (plan && !window.confirm('Одоогийн ноорог устаж, шинээр гарна. Үргэлжлүүлэх үү?')) return
-    setBusy(true)
-    setError(null)
-    try {
-      const r = await api.lessonGenerate(session, { lesson_id: lesson.id, minutes, method, note })
-      setPlan(r.plan)
-      void persist(lesson.id, r.plan)
-      setWarnings(r.warnings)
-      setSources(r.sources)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Алдаа')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const download = async () => {
-    if (!session || !plan) return
-    setDownloading(true)
-    setError(null)
-    try {
-      const { blob, filename } = await api.lessonDocx(session, { plan, approver, teacher, class_name: '' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = filename
-      a.click()
-      URL.revokeObjectURL(url)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Алдаа')
-    } finally {
-      setDownloading(false)
-    }
-  }
+  const onSaved = useCallback((id: string, ts: number) => setSaved((m) => new Map(m).set(id, ts)), [])
+  const onDeleted = useCallback((id: string) => setSaved((m) => { const n = new Map(m); n.delete(id); return n }), [])
 
   if (!session) {
     return (
@@ -159,261 +76,223 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
     )
   }
 
-  const total = plan?.stages.reduce((s, x) => s + (Number(x.minutes) || 0), 0) ?? 0
+  if (editId && unit) {
+    return (
+      <SheetEditor
+        session={session}
+        unit={unit}
+        lessonId={editId}
+        saved={saved}
+        prefs={prefs}
+        setPrefs={setPrefs}
+        methodsAll={methodsAll}
+        onSelect={setEditId}
+        onBack={() => setEditId(null)}
+        onSaved={onSaved}
+        onDeleted={onDeleted}
+      />
+    )
+  }
+
+  const lessons = unit?.lessons ?? []
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const allOn = lessons.length > 0 && lessons.every((l) => selected.has(l.id))
+  const chosen = lessons.filter((l) => selected.has(l.id))
+  const toMake = chosen.filter((l) => !saved.has(l.id))
+  const readyChosen = chosen.filter((l) => saved.has(l.id))
+  const readyInUnit = lessons.filter((l) => saved.has(l.id))
+  const doneCount = queue.filter((q) => q.status === 'done' || q.status === 'skip').length
+
+  const run = async (mode: Mode) => {
+    if (!chosen.length) return
+    stop.current = false
+    setRunning(mode)
+    setError(null)
+    const q: QItem[] = chosen.map((l) => ({ id: l.id, status: saved.has(l.id) ? 'skip' : 'wait' }))
+    setQueue(q)
+    const set = (id: string, patch: Partial<QItem>) => setQueue((old) => old.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+    for (const item of q) {
+      if (item.status === 'skip') continue
+      if (stop.current) { set(item.id, { status: 'error', msg: 'Зогсоосон' }); continue }
+      set(item.id, { status: 'run' })
+      try {
+        const body = { lesson_id: item.id, minutes: prefs.minutes, methods: prefs.methods, note }
+        const r = mode === 'ai' ? await api.lessonGenerate(session, body) : await api.lessonTemplate(session, body)
+        const s = await api.lessonSave(session, item.id, r.plan)
+        onSaved(item.id, s.updated_at)
+        set(item.id, { status: 'done' })
+      } catch (e) {
+        set(item.id, { status: 'error', msg: e instanceof Error ? e.message : 'Алдаа' })
+      }
+    }
+    setRunning(null)
+  }
+
+  const downloadAll = async (ids: string[]) => {
+    if (!ids.length) return
+    setDownloading(true)
+    setError(null)
+    try {
+      const { blob, filename } = await api.lessonDocxBatch(session, { lesson_ids: ids, approver: prefs.approver, teacher: prefs.teacher, class_name: '' })
+      saveBlob(blob, filename)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Алдаа')
+    } finally {
+      setDownloading(false)
+    }
+  }
+  const dlIds = (readyChosen.length ? readyChosen : readyInUnit).map((l) => l.id)
 
   return (
-    <div className="page page--wide">
-      <header className="page__head">
-        <h1>Ээлжит хичээлийн төлөвлөгөө</h1>
+    <div className="page page--wide lp">
+      <header className="page__head row-between">
+        <div>
+          <h1>Ээлжит хичээлийн төлөвлөгөө</h1>
+          <p className="muted small">Нэгжээс хичээлүүдээ сонгоод нэг дор гаргаж, дараа нь нэг нэгээр нь харж засна.</p>
+        </div>
       </header>
+      {error && <div className="notice notice--error">{error}</div>}
+      {!cat && !error && <p className="muted small">Жилийн төлөвлөлтийг ачаалж байна…</p>}
 
-      <section className="card form ai-box">
-        <h3>1. Хичээл сонгох</h3>
-        {!cat && !error && <p className="muted small">Жилийн төлөвлөлтийг ачаалж байна…</p>}
-        {cat && (
-          <>
-            <div className="form-row">
-              <label className="field field--grow">
-                <span>Нэгж хичээл</span>
-                <select value={unitId} onChange={(e) => setUnitId(e.target.value)}>
-                  {cat.units.map((u) => (
-                    <option key={u.id} value={u.id}>{`${u.term} · ${u.name} (${u.hours} цаг)`}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="form-row">
-              <label className="field field--grow">
-                <span>Ээлжит хичээл</span>
-                <select value={lessonId} onChange={(e) => setLessonId(e.target.value)}>
-                  {unit?.lessons.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {`${l.no}. ${l.code ?? ''} ${l.objective}`.slice(0, 140)}
-                      {savedIds.has(l.id) ? ' ✓' : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field field--sm">
-                <span>Хугацаа</span>
-                <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value) === 80 ? 80 : 40)}>
-                  <option value={40}>40 минут</option>
-                  <option value={80}>80 минут</option>
-                </select>
-              </label>
-            </div>
-            {lesson && (
-              <p className="small">
-                <strong>Суралцахуйн зорилт {lesson.code ?? ''}:</strong> {lesson.objective}
-                {lesson.textbook_pages.length > 0 && <span className="muted"> · Төлөвлөлтөд: СБ х.{lesson.textbook_pages.join(', ')}</span>}
-                {lesson.week ? <span className="muted"> · {lesson.week}-р 7 хоног</span> : null}
-              </p>
-            )}
+      {cat && (
+        <div className="lp-grid">
+          <section className="card lp-list" aria-label="Хичээлүүд">
             <label className="field">
-              <span>Сургалт явуулах хэлбэр, арга зүй</span>
-              <input value={method} onChange={(e) => setMethod(e.target.value)} maxLength={300} />
+              <span>Нэгж хичээл</span>
+              <select value={unitId} onChange={(e) => setUnitId(e.target.value)}>
+                {cat.units.map((u) => (
+                  <option key={u.id} value={u.id}>{`${u.term} · ${u.name} (${u.hours} цаг)`}</option>
+                ))}
+              </select>
             </label>
-            <label className="field">
-              <span>Нэмэлт хүсэлт (заавал биш)</span>
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500}
-                placeholder="ж: Сурагчид бутархайг сул мэддэг, практик ажил оруулаарай" />
-            </label>
-            <div className="btn-row">
-              <button type="button" className="btn btn--primary" onClick={generate} disabled={busy || !lesson}>
-                {busy ? 'AI бэлтгэж байна… (30-60 сек)' : plan ? 'AI-аар дахин гаргах' : 'AI-аар ноорог гаргах'}
+            <div className="row-between lp-list__bar">
+              <span className="muted small">{lessons.length} хичээл · {readyInUnit.length} бэлэн</span>
+              <button type="button" className="link-btn" onClick={() => setSelected(allOn ? new Set() : new Set(lessons.map((l) => l.id)))}>
+                {allOn ? 'Сонголт арилгах' : 'Бүгдийг сонгох'}
               </button>
             </div>
-            <p className="muted small">
-              AI руу зөвхөн суралцахуйн зорилт, удирдамж, сурах бичгийн хуудас очно. Сурагчийн мэдээлэл илгээхгүй.
-              Эх сурвалж: {cat.source.year_plan}; {cat.source.guide}; {cat.source.textbook}.
-            </p>
-          </>
-        )}
-        {error && <div className="notice notice--error">{error}</div>}
-      </section>
+            <ul className="lp-lessons">
+              {lessons.map((l) => (
+                <LessonRow key={l.id} l={l} on={selected.has(l.id)} ready={saved.has(l.id)} thisWeek={l.week === week}
+                  status={queue.find((q) => q.id === l.id)?.status} onToggle={() => toggle(l.id)} onOpen={() => setEditId(l.id)} />
+              ))}
+            </ul>
+          </section>
 
-      {plan && (
-        <>
-          <section className="card form">
-            <div className="row-between">
-              <h3>2. Ноорог засах <span className="tag tag--brass">AI ноорог — шалгаж батална уу</span></h3>
-              <span className="btn-row">
-                <span className={`small ${save.kind === 'error' ? 'notice--error' : 'muted'}`} role="status">
-                  {save.kind === 'saving' ? 'Хадгалж байна…' : save.kind === 'saved' ? `Хадгалсан ${clock(save.at)}` : save.kind === 'error' ? `Хадгалж чадсангүй: ${save.text}` : ''}
-                </span>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={async () => {
-                  if (!session || !window.confirm('Ноорог устгах уу? Буцаах боломжгүй.')) return
-                  if (timer.current) window.clearTimeout(timer.current)
-                  await api.lessonDelete(session, lessonId).catch(() => undefined)
-                  setSavedIds((s) => { const n = new Set(s); n.delete(lessonId); return n })
-                  setPlan(null)
-                  setSave({ kind: 'idle' })
-                }}>
-                  Ноорог устгах
+          <div className="lp-side">
+            <section className="card form">
+              <div className="row-between">
+                <h2 className="lp-h2">{chosen.length ? `Сонгосон ${chosen.length} хичээлд нийтлэг` : 'Хичээлээ зүүн талаас сонгоно уу'}</h2>
+                <label className="lp-min">
+                  <span className="muted small">Хугацаа</span>
+                  <select value={prefs.minutes} onChange={(e) => setPrefs({ minutes: Number(e.target.value) === 80 ? 80 : 40 })}>
+                    <option value={40}>40 минут</option>
+                    <option value={80}>80 минут</option>
+                  </select>
+                </label>
+              </div>
+              <div className="field">
+                <span>Сургалт явуулах хэлбэр, арга зүй <span className="muted">(олныг сонгож болно)</span></span>
+                <MethodPicker value={prefs.methods} suggested={suggested} all={methodsAll} onChange={(m) => setPrefs({ methods: m })} />
+                {!prefs.methods.length && <small className="muted">Сонгохгүй бол хичээл бүрийн зорилтод тохирох аргыг автоматаар сонгоно.</small>}
+              </div>
+              <label className="field">
+                <span>Нэмэлт хүсэлт (заавал биш)</span>
+                <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="ж: Сурагчид бутархайг сул мэддэг, практик ажил оруулаарай" />
+              </label>
+              <div className="lp-actions">
+                <button type="button" className="btn btn--primary" disabled={!toMake.length || !!running} onClick={() => void run('template')}>
+                  {running === 'template' ? 'Гаргаж байна…' : `Загвараар гаргах${toMake.length ? ` (${toMake.length})` : ''}`}
                 </button>
-              </span>
-            </div>
-            {warnings.length > 0 && <div className="notice">{warnings.join(' · ')}</div>}
-            {sources.length > 0 && (
-              <p className="small"><strong>Ашигласан эх сурвалж:</strong> {sources.map((s) => (s.page ? `${s.book}, х.${s.page}` : `${s.book} (${s.chapter})`)).join(' · ')}</p>
+                <button type="button" className="btn" disabled={!toMake.length || !!running} onClick={() => void run('ai')}>
+                  {running === 'ai' ? 'AI бэлтгэж байна…' : `AI-аар гаргах${toMake.length ? ` (${toMake.length})` : ''}`}
+                </button>
+              </div>
+              <p className="muted small lp-explain">
+                <strong>Загвараар</strong> — интернэтгүй ч секундэд гарна, удирдамжийн үйл ажиллагааг ашиглана, дэлгэрэнгүйг та нөхнө.{' '}
+                <strong>AI-аар</strong> — интернэт хэрэгтэй, хичээл бүрт 20-40 сек, илүү дэлгэрэнгүй.
+                {readyChosen.length > 0 && <> Сонгосноос {readyChosen.length} нь бэлэн тул алгасна.</>}
+              </p>
+            </section>
+
+            {queue.length > 0 && (
+              <section className="card lp-progress" aria-live="polite">
+                <div className="row-between">
+                  <strong>Явц {doneCount} / {queue.length}</strong>
+                  {running && <button type="button" className="link-btn" onClick={() => { stop.current = true }}>Зогсоох</button>}
+                </div>
+                <div className="lp-bar"><div style={{ width: `${queue.length ? (doneCount / queue.length) * 100 : 0}%` }} /></div>
+                <ul className="lp-queue">
+                  {queue.map((q) => {
+                    const l = lessons.find((x) => x.id === q.id)
+                    return (
+                      <li key={q.id}>
+                        <span className={`lp-dot lp-dot--${q.status}`} aria-hidden="true" />
+                        <span className="lp-queue__name">{l ? `${l.code ?? ''} ${l.objective}` : q.id}</span>
+                        <span className="muted small">
+                          {q.status === 'run' ? 'гаргаж байна…' : q.status === 'wait' ? 'хүлээж байна' : q.status === 'skip' ? 'бэлэн байсан' : q.status === 'error' ? q.msg : 'бэлэн'}
+                        </span>
+                        {(q.status === 'done' || q.status === 'skip') && (
+                          <button type="button" className="link-btn" onClick={() => setEditId(q.id)}>Харах, засах</button>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
             )}
-            <div className="form-row">
-              <label className="field field--grow">
-                <span>Хичээлийн сэдэв</span>
-                <input value={plan.topic} onChange={(e) => update((p) => ({ ...p, topic: e.target.value }))} maxLength={200} />
-              </label>
-              <label className="field field--sm">
-                <span>Хугацаа (мин)</span>
-                <input value={plan.minutes} readOnly />
-              </label>
-            </div>
-            <label className="field">
-              <span>Сурах үйл ажиллагааны зорилго</span>
-              <textarea rows={2} value={plan.goal} onChange={(e) => update((p) => ({ ...p, goal: e.target.value }))} maxLength={1000} />
-            </label>
-            <label className="field">
-              <span>Сургалт явуулах хэлбэр, арга зүй</span>
-              <input value={plan.method} onChange={(e) => update((p) => ({ ...p, method: e.target.value }))} maxLength={500} />
-            </label>
-            <label className="field">
-              <span>Хэрэглэгдэхүүн</span>
-              <input value={plan.materials} onChange={(e) => update((p) => ({ ...p, materials: e.target.value }))} maxLength={800} />
-            </label>
-          </section>
 
-          <section className="card form">
-            <div className="row-between">
-              <h3>Хичээлийн явц</h3>
-              <span className={`tag ${total === plan.minutes ? '' : 'tag--err'}`}>{total} / {plan.minutes} минут</span>
-            </div>
-            {plan.stages.map((s, i) => (
-              <StageEditor
-                key={i}
-                stage={s}
-                onChange={(ns) => update((p) => ({ ...p, stages: p.stages.map((x, j) => (j === i ? ns : x)) }))}
-              />
-            ))}
-          </section>
-
-          <section className="card form">
-            <h3>Жишиг даалгавар (3 түвшин)</h3>
-            {LEVELS.map((lv) => (
-              <TaskLevel
-                key={lv.key}
-                label={lv.label}
-                hint={lv.hint}
-                tasks={plan.tasks[lv.key] ?? []}
-                onChange={(ts) => update((p) => ({ ...p, tasks: { ...p.tasks, [lv.key]: ts } }))}
-              />
-            ))}
-          </section>
-
-          <section className="card form">
-            <h3>Бие даалт, гэрийн даалгавар, үнэлгээ</h3>
-            <label className="field">
-              <span>Сурагчдын бие даан гүйцэтгэх даалгавар</span>
-              <textarea rows={2} value={plan.independent} onChange={(e) => update((p) => ({ ...p, independent: e.target.value }))} maxLength={800} />
-            </label>
-            <label className="field">
-              <span>Гэрийн даалгавар</span>
-              <textarea rows={2} value={plan.homework} onChange={(e) => update((p) => ({ ...p, homework: e.target.value }))} maxLength={800} />
-            </label>
-            <label className="field">
-              <span>Үнэлгээний шалгуур (мөр бүрт нэг)</span>
-              <textarea rows={3} value={plan.criteria.join('\n')}
-                onChange={(e) => update((p) => ({ ...p, criteria: e.target.value.split('\n').slice(0, 8) }))} />
-            </label>
-          </section>
-
-          <section className="card form">
-            <h3>3. Word файл татах</h3>
-            <div className="form-row">
-              <label className="field field--grow">
-                <span>Батлах сургалтын менежер</span>
-                <input value={approver} onChange={(e) => setApprover(e.target.value)} maxLength={80} placeholder="ж: Э.Батчимэг" />
-              </label>
-              <label className="field field--grow">
-                <span>Багш</span>
-                <input value={teacher} onChange={(e) => setTeacher(e.target.value)} maxLength={80} />
-              </label>
-              <button type="button" className="btn btn--primary align-end" onClick={download} disabled={downloading || total !== plan.minutes}>
-                {downloading ? 'Бэлтгэж байна…' : 'Word (.docx) татах'}
-              </button>
-            </div>
-            {total !== plan.minutes && <p className="small notice--error">Үе шатын минутын нийлбэр {plan.minutes} байх ёстой.</p>}
-            <p className="muted small">Ноорог таны бүртгэлд автоматаар хадгалагдана, өөр компьютерээс нээж болно. Word файлыг сургуулийн загвараар нээж цааш засаж болно.</p>
-          </section>
-        </>
-      )}
-    </div>
-  )
-}
-
-function StageEditor({ stage, onChange }: { stage: LessonStage; onChange: (s: LessonStage) => void }) {
-  return (
-    <div className="lp-stage">
-      <div className="form-row">
-        <label className="field field--grow">
-          <span>Үйлийн алхам</span>
-          <input value={stage.name} onChange={(e) => onChange({ ...stage, name: e.target.value })} maxLength={120} />
-        </label>
-        <label className="field field--sm">
-          <span>Минут</span>
-          <input type="number" min={0} max={80} value={stage.minutes}
-            onChange={(e) => onChange({ ...stage, minutes: Math.max(0, Math.min(80, Number(e.target.value) || 0)) })} />
-        </label>
-      </div>
-      <div className="lp-cols">
-        <label className="field">
-          <span>Багшийн дэмжлэг</span>
-          <textarea rows={6} value={stage.teacher} onChange={(e) => onChange({ ...stage, teacher: e.target.value })} maxLength={4000} />
-        </label>
-        <label className="field">
-          <span>Сурагчийн үйл ажиллагаа</span>
-          <textarea rows={6} value={stage.student} onChange={(e) => onChange({ ...stage, student: e.target.value })} maxLength={4000} />
-        </label>
-      </div>
-      <label className="field">
-        <span>Ашиглах материал, анхаарах зүйл</span>
-        <input value={stage.notes} onChange={(e) => onChange({ ...stage, notes: e.target.value })} maxLength={1500} />
-      </label>
-    </div>
-  )
-}
-
-function TaskLevel({ label, hint, tasks, onChange }: { label: string; hint: string; tasks: LessonTask[]; onChange: (t: LessonTask[]) => void }) {
-  const set = (i: number, t: LessonTask) => onChange(tasks.map((x, j) => (j === i ? t : x)))
-  return (
-    <div className="lp-level">
-      <div className="row-between">
-        <strong>{label}</strong>
-        <span className="muted small">{hint}</span>
-      </div>
-      {tasks.length === 0 && <p className="muted small">Даалгавар алга. Доороос нэмнэ үү.</p>}
-      {tasks.map((t, i) => (
-        <div key={i} className="lp-task">
-          <label className="field field--grow">
-            <span>{i + 1}. Даалгавар</span>
-            <textarea rows={2} value={t.text} onChange={(e) => set(i, { ...t, text: e.target.value })} maxLength={1500} />
-          </label>
-          <div className="form-row">
-            <label className="field field--grow">
-              <span>Хариу</span>
-              <input value={t.answer} onChange={(e) => set(i, { ...t, answer: e.target.value })} maxLength={500} />
-            </label>
-            <label className="field">
-              <span>Эх сурвалж</span>
-              <input value={t.source} onChange={(e) => set(i, { ...t, source: e.target.value })} maxLength={120} />
-            </label>
-            <button type="button" className="btn btn--ghost btn--sm align-end" onClick={() => onChange(tasks.filter((_, j) => j !== i))}>Устгах</button>
+            <section className="card form">
+              <h2 className="lp-h2">Word татах</h2>
+              <div className="form-row">
+                <label className="field field--grow">
+                  <span>Батлах сургалтын менежер</span>
+                  <input value={prefs.approver} onChange={(e) => setPrefs({ approver: e.target.value })} maxLength={80} placeholder="ж: Э.Батчимэг" />
+                </label>
+                <label className="field field--grow">
+                  <span>Багш</span>
+                  <input value={prefs.teacher} onChange={(e) => setPrefs({ teacher: e.target.value })} maxLength={80} />
+                </label>
+              </div>
+              <div className="btn-row">
+                <button type="button" className="btn btn--primary" disabled={!dlIds.length || downloading} onClick={() => void downloadAll(dlIds)}>
+                  {downloading ? 'Бэлтгэж байна…' : dlIds.length ? `${dlIds.length} хичээлийг нэг Word-оор татах` : 'Бэлэн хичээл алга'}
+                </button>
+              </div>
+              <p className="muted small">
+                {readyChosen.length ? 'Сонгосон бэлэн хичээлүүд' : 'Энэ нэгжийн бүх бэлэн хичээл'} нэг файлд орж, хичээл бүр шинэ хуудаснаас эхэлнэ.
+              </p>
+            </section>
+            <p className="muted small">Эх сурвалж: {cat.source.year_plan}; {cat.source.guide}; {cat.source.textbook}. AI руу сурагчийн мэдээлэл илгээхгүй.</p>
           </div>
         </div>
-      ))}
-      {tasks.length < 4 && (
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => onChange([...tasks, { text: '', answer: '', source: 'Багш' }])}>
-          + Даалгавар нэмэх
-        </button>
       )}
     </div>
+  )
+}
+
+function LessonRow({ l, on, ready, thisWeek, status, onToggle, onOpen }: {
+  l: LessonItem; on: boolean; ready: boolean; thisWeek: boolean; status?: QStatus; onToggle: () => void; onOpen: () => void
+}) {
+  return (
+    <li className={`lp-row${on ? ' is-on' : ''}${thisWeek ? ' is-week' : ''}`}>
+      <label className="lp-row__check">
+        <input type="checkbox" checked={on} onChange={onToggle} aria-label={`${l.no}-р хичээл сонгох`} />
+        <span className="lp-row__no">{l.no}</span>
+        <span className="lp-row__text">
+          <span className="lp-row__code">{l.code ?? ''}</span> {l.objective}
+          <span className="lp-row__meta">
+            {l.textbook_pages.length > 0 && <span>СБ х.{l.textbook_pages.join(', ')}</span>}
+            {l.week ? <span>{l.week}-р 7 хоног</span> : null}
+          </span>
+        </span>
+      </label>
+      <span className="lp-row__tags">
+        {status === 'run' && <span className="tag tag--brass">Гаргаж байна</span>}
+        {thisWeek && <span className="tag tag--academy">Энэ 7 хоног</span>}
+        {ready && <span className="tag tag--ok">Бэлэн</span>}
+        <button type="button" className="link-btn" onClick={onOpen}>{ready ? 'Засах' : 'Нээх'}</button>
+      </span>
+    </li>
   )
 }
