@@ -1,3 +1,4 @@
+import { PasswordInput } from './PasswordInput'
 import { useState, type FormEvent } from 'react'
 import { api, ApiError, type Account, type Session } from '../api/client'
 
@@ -72,7 +73,7 @@ export function LoginPage({ onAccount, onLegacy }: Props) {
         </label>
         <label className="field">
           <span>{mode === 'account' ? 'Нууц үг' : 'Багшийн түлхүүр'}</span>
-          <input type="password" value={b} onChange={(e) => setB(e.target.value)} autoComplete="current-password" />
+          <PasswordInput value={b} onChange={setB} autoComplete="current-password" label={mode === 'account' ? 'Нууц үг' : 'Түлхүүр'} />
         </label>
         {error && <div className="notice notice--error" role="alert">{error}</div>}
         <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
@@ -113,9 +114,9 @@ export function ChangePasswordPage({ account, onDone, onLogout }: { account: Acc
       <form className="login__form card" onSubmit={submit} noValidate>
         <h2>Нууц үг солих</h2>
         <p className="muted small">{account.user.display_name}, админы өгсөн түр нууц үгээ өөрийн нууц үгээр солино уу.</p>
-        <label className="field"><span>Түр нууц үг</span><input type="password" value={oldPw} onChange={(e) => setOld(e.target.value)} autoComplete="current-password" /></label>
-        <label className="field"><span>Шинэ нууц үг (8+ тэмдэгт)</span><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /></label>
-        <label className="field"><span>Шинэ нууц үг дахин</span><input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" /></label>
+        <label className="field"><span>Түр нууц үг</span><PasswordInput value={oldPw} onChange={setOld} autoComplete="current-password" label="Түр нууц үг" /></label>
+        <label className="field"><span>Шинэ нууц үг (8+ тэмдэгт)</span><PasswordInput value={pw} onChange={setPw} autoComplete="new-password" label="Шинэ нууц үг" /></label>
+        <label className="field"><span>Шинэ нууц үг дахин</span><PasswordInput value={pw2} onChange={setPw2} autoComplete="new-password" label="Шинэ нууц үг" /></label>
         {error && <div className="notice notice--error" role="alert">{error}</div>}
         <button type="submit" className="btn btn--primary btn--block" disabled={busy}>Хадгалах</button>
         <button type="button" className="btn btn--ghost btn--block" onClick={onLogout}>Гарах</button>

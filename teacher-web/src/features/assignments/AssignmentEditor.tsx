@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { api, type Session } from '../../api/client'
 import type { Assignment, AssignmentInput, AssignmentKind, AssignmentQuestion, ClassroomStudent, CurriculumSubject, GenerateInput, Group, TargetKind, TextbookSource } from '../../api/types'
+import { DeadlineInput } from './DeadlineInput'
 import { KIND_LABEL, targetText } from './labels'
 
 interface Props {
@@ -342,10 +343,11 @@ export function AssignmentEditor({ session, students, groups, curriculum, initia
             ))}
           </div>
         ))}
-        <label className="field field--md">
+        {/* label dotor label baij bolohgui tul div */}
+        <div className="field" role="group" aria-label="Хугацаа">
           <span>Хугацаа (заавал биш)</span>
-          <input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-        </label>
+          <DeadlineInput value={deadline} onChange={setDeadline} />
+        </div>
       </section>
 
       {error && <div className="notice notice--error" role="alert">{error}</div>}

@@ -47,13 +47,7 @@ export function AppShell({ route, onNavigate, classLabel, classCode, isFixture, 
         <div className="sidebar__foot">
           {isFixture && <div className="fixture-flag">ТЕСТ FIXTURE · бодит өгөгдөл биш</div>}
           <div className="class-chip">
-            {classes.length > 1 ? (
-              <select className="class-switch" value={classCode} onChange={(e) => onSwitchClass(e.target.value)} aria-label="Анги солих">
-                {classes.map((c) => <option key={c.class_code} value={c.class_code}>{c.name} анги</option>)}
-              </select>
-            ) : (
-              <span className="class-chip__name">{classLabel}</span>
-            )}
+            <span className="class-chip__name">{classLabel}</span>
             <span className="mono">{classCode}</span>
             {userName && <span className="class-chip__user">{userName}</span>}
           </div>
@@ -62,7 +56,24 @@ export function AppShell({ route, onNavigate, classLabel, classCode, isFixture, 
           </button>
         </div>
       </aside>
-      <main className="main">{children}</main>
+      <main className="main">
+        <div className="classbar" role="region" aria-label="Одоогийн анги">
+          <span className="classbar__label">Анги</span>
+          {classes.length > 1 ? (
+            <select className="classbar__select" value={classCode} onChange={(e) => onSwitchClass(e.target.value)} aria-label="Анги солих">
+              {classes.map((c) => <option key={c.class_code} value={c.class_code}>{c.name} анги</option>)}
+            </select>
+          ) : (
+            <strong className="classbar__name">{classLabel}</strong>
+          )}
+          <span className="mono muted small">{classCode}</span>
+          {classes.length > 1 && <span className="muted small">· {classes.length} анги</span>}
+          <span className="spacer" />
+          {userName && <span className="muted small">{userName}</span>}
+        </div>
+        {/* angi solihod huudas dotorh tuluv (neesen daalgavar g.m.) shineer achaalagdana */}
+        <div className="main__body" key={classCode}>{children}</div>
+      </main>
     </div>
   )
 }

@@ -452,4 +452,4 @@ app.include_router(accounts_router(store, auth))
 # ---------- Eeljit hicheeliin tuluvluguu uusgegch ----------
 from . import lesson_plan as _lesson  # noqa: E402
 
-app.include_router(_lesson.make_router(teacher_class))
+app.include_router(_lesson.make_router(teacher_class, store, auth))

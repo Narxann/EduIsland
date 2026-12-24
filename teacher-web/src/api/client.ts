@@ -129,6 +129,11 @@ export const api = {
   lessonCatalog: (s: Session) => call<LessonCatalog>(`${cls(s)}/lesson-plans/catalog?subject=math`, s),
   lessonGenerate: (s: Session, g: { lesson_id: string; minutes: 40 | 80; method: string; note: string }) =>
     call<{ plan: LessonPlan; warnings: string[]; sources: TextbookSource[] }>(`${cls(s)}/lesson-plans/generate`, s, json('POST', { subject: 'math', ...g })),
+  lessonSavedList: (s: Session) => call<{ lesson_id: string; code: string | null; topic: string; updated_at: number }[]>(`${cls(s)}/lesson-plans/saved`, s),
+  lessonSaved: (s: Session, lessonId: string) => call<{ plan: LessonPlan; updated_at: number }>(`${cls(s)}/lesson-plans/saved/${enc(lessonId)}`, s),
+  lessonSave: (s: Session, lessonId: string, plan: LessonPlan) =>
+    call<{ ok: boolean; updated_at: number }>(`${cls(s)}/lesson-plans/saved/${enc(lessonId)}`, s, json('PUT', { plan })),
+  lessonDelete: (s: Session, lessonId: string) => call<{ ok: boolean }>(`${cls(s)}/lesson-plans/saved/${enc(lessonId)}`, s, json('DELETE')),
   lessonDocx: (s: Session, body: { plan: LessonPlan; approver: string; teacher: string; class_name: string }) => downloadDocx(`${cls(s)}/lesson-plans/docx`, s, body),
   // ---- burtgel ----
   login: (username: string, password: string) =>

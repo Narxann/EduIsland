@@ -10,16 +10,19 @@ Urgal:
   4. Kod shalgana: minutyn niilber = 40/80, daalgavar bvr eh surwaljtai.
   5. Bagsh webed zasna -> /docx-eer Word file tatna.
 
-AI zuvhun noorog gargana. Serverd hadgalahgvi (bagshiin browser-t noorog hadgalagdana).
+AI zuvhun noorog gargana. Noorgiig bagshiin burtgeltei holboj serverd hadgalna (lesson_plans):
+negen bagsh ijil hicheeliig olon angid zaadag tul angi bish BAGSHAAR hadgalna, huvaaltsdag
+kompyuter deer browser-t uldehgvi.
 Suragchiin ner, medeelel LLM ruu ogt ochihgvi: zuvhun hutulburiin tekst.
 """
 import io
 import json
 import re
+import time
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -79,6 +82,10 @@ class Plan(BaseModel):
     homework: str = Field(default="", max_length=800)
     criteria: list[str] = Field(default_factory=list, max_length=8)
     sources: list[dict] = Field(default_factory=list, max_length=10)
+
+
+class SaveIn(BaseModel):
+    plan: Plan
 
 
 class DocxIn(BaseModel):
@@ -414,8 +421,46 @@ def docx_name(p: Plan) -> str:
 
 # ---------- router ----------
 
-def make_router(teacher_class) -> APIRouter:
+def make_router(teacher_class, store=None, auth=None) -> APIRouter:
     r = APIRouter()
+
+    def owner_of(cls: dict, authorization: str) -> str:
+        """Noorog ezemshigch: bagshiin burtgel bol teacher_id, huuchin angiin tulhuur bol angi."""
+        u = auth.user_from_token(authorization.removeprefix("Bearer ").strip()) if auth else None
+        return f"t:{u['teacher_id']}" if u else f"c:{cls['class_code']}"
+
+    def need_store():
+        if store is None:
+            raise HTTPException(503, "Хадгалах сан тохируулаагүй")
+        return store
+
+    @r.get("/teacher/classes/{class_code}/lesson-plans/saved")
+    def list_saved(cls: dict = Depends(teacher_class), authorization: str = Header(default="")):
+        rows = need_store().select("lesson_plans", {"owner": owner_of(cls, authorization)}, "updated_at", desc=True)
+        return [{k: x.get(k) for k in ("lesson_id", "code", "topic", "updated_at")} for x in rows]
+
+    @r.get("/teacher/classes/{class_code}/lesson-plans/saved/{lesson_id}")
+    def get_saved(lesson_id: str, cls: dict = Depends(teacher_class), authorization: str = Header(default="")):
+        rows = need_store().select("lesson_plans", {"plan_id": f"{owner_of(cls, authorization)}|{lesson_id}"})
+        if not rows:
+            raise HTTPException(404, "Хадгалсан ноорог алга")
+        return {"plan": rows[0]["plan"], "updated_at": rows[0]["updated_at"]}
+
+    @r.put("/teacher/classes/{class_code}/lesson-plans/saved/{lesson_id}")
+    def save(lesson_id: str, body: SaveIn, cls: dict = Depends(teacher_class), authorization: str = Header(default="")):
+        find_lesson(body.plan.subject, lesson_id)     # baihgvi hicheel bol 404
+        owner = owner_of(cls, authorization)
+        now = time.time()
+        need_store().upsert("lesson_plans", {
+            "plan_id": f"{owner}|{lesson_id}", "owner": owner, "lesson_id": lesson_id, "subject": body.plan.subject,
+            "code": body.plan.code, "topic": body.plan.topic[:200], "plan": body.plan.model_dump(), "updated_at": now,
+        }, "plan_id")
+        return {"ok": True, "updated_at": now}
+
+    @r.delete("/teacher/classes/{class_code}/lesson-plans/saved/{lesson_id}")
+    def delete_saved(lesson_id: str, cls: dict = Depends(teacher_class), authorization: str = Header(default="")):
+        need_store().delete("lesson_plans", "plan_id", f"{owner_of(cls, authorization)}|{lesson_id}")
+        return {"ok": True}
 
     @r.get("/teacher/classes/{class_code}/lesson-plans/catalog")
     def get_catalog(subject: str = "math", cls: dict = Depends(teacher_class)):

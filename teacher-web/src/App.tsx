@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, type Account, type Session } from './api/client'
+import type { ClassInfo } from './api/types'
 import { ChangePasswordPage, LoginPage } from './auth/LoginPage'
 import { clearSession, loadAccount, loadSession, saveAccount, saveSession } from './auth/session'
 import { AdminApp } from './features/admin/AdminApp'
@@ -117,7 +118,7 @@ export function App() {
     <AppShell
       route={route}
       onNavigate={navigate}
-      classLabel={className}
+      classLabel={account?.classes.find((c) => c.class_code === code)?.name ? `${account.classes.find((c) => c.class_code === code)!.name} анги` : className}
       classCode={code}
       isFixture={source.kind === 'fixture'}
       onLogout={logout}
@@ -125,8 +126,8 @@ export function App() {
       classes={account?.classes ?? []}
       onSwitchClass={(c) => {
         if (!account) return
+        // angi solihod odoogiin huudsandaa vldene (umnu ni 3D angi ruu butsaadag baisan)
         applyAccount(account, c)
-        window.location.hash = '#/classroom'
       }}
     >
       {route === 'classroom' && <ClassroomPage
@@ -140,7 +141,7 @@ export function App() {
         />}
       {route === 'progress' && <ProgressPage source={source} />}
       {route === 'settings' && <SettingsPage onLogout={logout} session={source.kind === 'api' ? source.session ?? null : null} />}
-      {route === 'assignments' && <AssignmentsRoute source={source} targets={assignTargets} onConsumed={clearTargets} />}
+      {route === 'assignments' && <AssignmentsRoute source={source} targets={assignTargets} onConsumed={clearTargets} classes={account?.classes ?? []} />}
       {route === 'lessons' && <LessonPlanPage session={source.kind === 'api' ? source.session ?? null : null} teacherName={account?.user.display_name ?? null} />}
       {route === 'dashboard' && <DashboardPage session={source.kind === 'api' ? source.session ?? null : null} />}
       {route === 'ai' && <AiPage session={source.kind === 'api' ? source.session ?? null : null} onGenerateAssignment={() => {
@@ -151,7 +152,7 @@ export function App() {
   )
 }
 
-function AssignmentsRoute({ source, targets, onConsumed }: { source: DataSource; targets: string[] | null; onConsumed: () => void }) {
+function AssignmentsRoute({ source, targets, onConsumed, classes }: { source: DataSource; targets: string[] | null; onConsumed: () => void; classes: ClassInfo[] }) {
   const { data } = useClassroom(source)
   return (
     <AssignmentsPage
@@ -159,6 +160,7 @@ function AssignmentsRoute({ source, targets, onConsumed }: { source: DataSource;
       students={data?.students ?? []}
       initialTargets={targets}
       onTargetsConsumed={onConsumed}
+      classes={classes}
     />
   )
 }

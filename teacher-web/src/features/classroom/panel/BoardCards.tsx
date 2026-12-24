@@ -59,7 +59,7 @@ export function BoardCards({ data, sync, lastSuccess, error, onRefresh }: Props)
       <Card
         title="Идэвхтэй сурагчдын тоо"
         value={b?.active_students == null ? '—' : `${b.active_students}/${b.student_count}`}
-        sub={b && b.active_students == null ? 'Тоглоомоос heartbeat ирээгүй' : 'Одоо тоглоомд онлайн'}
+        sub={b && b.active_students == null ? 'Одоогоор тоглоомд онлайн сурагч алга' : 'Одоо тоглоомд онлайн'}
         muted={b != null && b.active_students == null}
       />
       <div className={`sync sync--${sync}`} role="status" aria-live="polite">

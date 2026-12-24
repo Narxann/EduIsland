@@ -1,12 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
+export type Home = 'classroom' | 'dashboard'
+
 export interface Settings {
   showTeacher: boolean
   animateAvatars: boolean
+  /** nevtersnii daraa neegdeh huudas (huuchin komp'yuter deer 3D angi udaan) */
+  home: Home
 }
 
 const KEY = 'eduisland.teacher.settings'
-const DEFAULTS: Settings = { showTeacher: true, animateAvatars: true }
+const DEFAULTS: Settings = { showTeacher: true, animateAvatars: true, home: 'classroom' }
 
 function load(): Settings {
   try {
@@ -14,6 +18,7 @@ function load(): Settings {
     return {
       showTeacher: typeof v.showTeacher === 'boolean' ? v.showTeacher : DEFAULTS.showTeacher,
       animateAvatars: typeof v.animateAvatars === 'boolean' ? v.animateAvatars : DEFAULTS.animateAvatars,
+      home: v.home === 'dashboard' ? 'dashboard' : DEFAULTS.home,
     }
   } catch {
     return DEFAULTS
@@ -32,6 +37,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }
   }, [settings])
   return <Ctx.Provider value={{ settings, update: (p) => setSettings((s) => ({ ...s, ...p })) }}>{children}</Ctx.Provider>
+}
+
+/** Provider-ees gadna (nav.ts) nvvr huudsyg unshina */
+export function loadHome(): Home {
+  return load().home
 }
 
 export function useSettings() {

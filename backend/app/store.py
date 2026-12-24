@@ -17,7 +17,7 @@ class LocalStore:
     def __init__(self, path: str = "eduisland.db"):
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.db.executescript("""
         create table if not exists classes (
             class_code text primary key, school text, grade int, name text,
@@ -54,14 +54,18 @@ class LocalStore:
         create table if not exists ai_reports (
             report_id text primary key, class_code text, kind text, period text, created_at real,
             stats text, content text);
+        create table if not exists lesson_plans (
+            plan_id text primary key, owner text, lesson_id text, subject text, code text,
+            topic text, plan text, updated_at real);
+        create index if not exists lesson_plans_owner_idx on lesson_plans(owner, updated_at);
         """)
         # huuchin db-d shine baganuud baihgui bol nemne (umnuh suragchid 'active')
-        cols = [r[1] for r in self.db.execute("pragma table_info(students)")]
+        cols = [r[1] for r in self._rows("pragma table_info(students)")]
         for col, ddl in [("avatar", "text"), ("status", "text default 'active'"), ("manual", "int default 0"),
                          ("requested_at", "real"), ("decided_at", "real")]:
             if col not in cols:
                 self.db.execute(f"alter table students add column {col} {ddl}")
-        scols = [r[1] for r in self.db.execute("pragma table_info(class_settings)")]
+        scols = [r[1] for r in self._rows("pragma table_info(class_settings)")]
         if "join_approval" not in scols:
             self.db.execute("alter table class_settings add column join_approval int")
         self.db.commit()
@@ -74,8 +78,17 @@ class LocalStore:
                  row["student_count"], row["token_hash"], time.time()))
             self.db.commit()
 
+    def _rows(self, sql: str, params=()) -> list:
+        # unshih uyd ch lock avna: neg connection-iig olon thread zereg ashiglaj bolohgui
+        with self.lock:
+            return self.db.execute(sql, params).fetchall()
+
+    def _one(self, sql: str, params=()):
+        with self.lock:
+            return self.db.execute(sql, params).fetchone()
+
     def get_class(self, code: str) -> dict | None:
-        r = self.db.execute("select * from classes where class_code=?", (code,)).fetchone()
+        r = self._one("select * from classes where class_code=?", (code,))
         return dict(r) if r else None
 
     def upsert_student(self, student_code: str, class_code: str, nickname: str, avatar: dict | None = None) -> None:
@@ -97,14 +110,14 @@ class LocalStore:
 
     def class_students(self, code: str) -> list[dict]:
         """Zuvhun idevhtei (elselt batlagdsan) suragchid. Huleegdej bui, tatgalzsan, hasagdsan suragch orohgui."""
-        return [dict(r) for r in self.db.execute(
+        return [dict(r) for r in self._rows(
             "select * from students where class_code=? and coalesce(status, 'active')='active' order by created_at", (code,))]
 
     def class_students_all(self, code: str) -> list[dict]:
-        return [dict(r) for r in self.db.execute("select * from students where class_code=? order by created_at", (code,))]
+        return [dict(r) for r in self._rows("select * from students where class_code=? order by created_at", (code,))]
 
     def get_student(self, code: str) -> dict | None:
-        r = self.db.execute("select * from students where student_code=?", (code,)).fetchone()
+        r = self._one("select * from students where student_code=?", (code,))
         return dict(r) if r else None
 
     def new_student(self, row: dict) -> None:
@@ -118,13 +131,13 @@ class LocalStore:
             self.db.commit()
 
     def all_students(self) -> list[dict]:
-        return [dict(r) for r in self.db.execute("select * from students order by created_at")]
+        return [dict(r) for r in self._rows("select * from students order by created_at")]
 
     def all_classes(self) -> list[dict]:
-        return [dict(r) for r in self.db.execute("select * from classes order by created_at")]
+        return [dict(r) for r in self._rows("select * from classes order by created_at")]
 
     # ---- erunhii CRUD (daalgavar, buleg). JSON baganuudyg text-eer hadgalna ----
-    JSON_COLS = {"members", "questions", "target_ids", "answers", "stats", "content"}
+    JSON_COLS = {"members", "questions", "target_ids", "answers", "stats", "content", "plan"}
 
     def _decode(self, r) -> dict:
         d = dict(r)
@@ -168,7 +181,7 @@ class LocalStore:
         q = f"select * from {table} where " + " and ".join(f"{k}=?" for k in where)
         if order:
             q += f" order by {order}{' desc' if desc else ''}"
-        return [self._decode(r) for r in self.db.execute(q, list(where.values()))]
+        return [self._decode(r) for r in self._rows(q, list(where.values()))]
 
     def heartbeat(self, row: dict) -> None:
         """Togloomiin idevhtei session-ii heartbeat. Neg session = neg mur."""
@@ -181,12 +194,12 @@ class LocalStore:
             self.db.commit()
 
     def class_presence(self, code: str) -> list[dict]:
-        return [dict(r) for r in self.db.execute(
+        return [dict(r) for r in self._rows(
             "select * from presence where class_code=? order by last_heartbeat", (code,))]
 
     def class_events(self, code: str) -> list[dict]:
         out = []
-        for r in self.db.execute("select * from events where class_code=? order by ts", (code,)):
+        for r in self._rows("select * from events where class_code=? order by ts", (code,)):
             d = dict(r)
             d["payload"] = json.loads(d["payload"])
             out.append(d)

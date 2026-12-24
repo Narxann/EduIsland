@@ -1,3 +1,5 @@
+import { loadHome } from '../lib/settings'
+
 export type Route = 'classroom' | 'dashboard' | 'assignments' | 'lessons' | 'progress' | 'ai' | 'settings'
 
 export const NAV: { id: Route; label: string; phase?: number; icon: string }[] = [
@@ -12,5 +14,5 @@ export const NAV: { id: Route; label: string; phase?: number; icon: string }[] =
 
 export function routeFromHash(): Route {
   const h = window.location.hash.replace(/^#\/?/, '') as Route
-  return NAV.some((n) => n.id === h) ? h : 'classroom'
+  return NAV.some((n) => n.id === h) ? h : loadHome()
 }

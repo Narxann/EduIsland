@@ -133,11 +133,11 @@ function Overview({ s, d, now }: { s: ClassroomStudent; d: StudentDetail; now: n
         <div className="row-between">
           <PresenceBadge status={d.presence.status} />
           <span className="muted small">
-            {d.presence.last_heartbeat ? `Сүүлийн дохио: ${formatAgo(d.presence.last_heartbeat, now)}` : 'Тоглоомоос heartbeat ирээгүй'}
+            {d.presence.last_heartbeat ? `Сүүлийн дохио: ${formatAgo(d.presence.last_heartbeat, now)}` : 'Тоглоомоос дохио ирээгүй'}
           </span>
         </div>
         {d.presence.status === 'unknown' && (
-          <p className="muted small">Тоглоом идэвхтэй session-ийн дохио (heartbeat) илгээж эхлэхэд онлайн төлөв харагдана. Сүүлийн үйлдлээс таамаглахгүй.</p>
+          <p className="muted small">Сурагч тоглоомоо интернэттэй үед нээхэд «онлайн» гэж харагдана. Офлайн тоглож байвал дасгал нь дараа синк хийгдэнэ.</p>
         )}
         {loc && <p className="small">Сүүлд: <strong>{roomName(loc.subject, loc.chapter, loc.room, loc.room_title)}</strong></p>}
       </section>

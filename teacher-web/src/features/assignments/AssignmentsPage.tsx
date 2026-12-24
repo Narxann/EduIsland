@@ -1,7 +1,7 @@
 // Daalgavar (Phase 3): jagsaalt -> uusgeh/zasah -> delgerengui (guitsetgel, hariult shalgah).
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Session } from '../../api/client'
-import type { Assignment, AssignmentStatus, ClassroomStudent, CurriculumSubject, Group } from '../../api/types'
+import type { Assignment, AssignmentStatus, ClassInfo, ClassroomStudent, CurriculumSubject, Group } from '../../api/types'
 import { formatDateTime } from '../../lib/format'
 import { AssignmentDetailView } from './AssignmentDetailView'
 import { AssignmentEditor } from './AssignmentEditor'
@@ -14,6 +14,7 @@ interface Props {
   students: ClassroomStudent[]
   initialTargets: string[] | null
   onTargetsConsumed: () => void
+  classes: ClassInfo[]
 }
 
 const TABS: { id: AssignmentStatus; label: string }[] = [
@@ -22,7 +23,7 @@ const TABS: { id: AssignmentStatus; label: string }[] = [
   { id: 'archived', label: 'Архив' },
 ]
 
-export function AssignmentsPage({ session, students, initialTargets, onTargetsConsumed }: Props) {
+export function AssignmentsPage({ session, students, initialTargets, onTargetsConsumed, classes }: Props) {
   const [view, setView] = useState<View>(() => (initialTargets ? { name: 'new', targets: initialTargets } : { name: 'list' }))
   const [list, setList] = useState<Assignment[] | null>(null)
   const [groups, setGroups] = useState<Group[]>([])
@@ -87,6 +88,7 @@ export function AssignmentsPage({ session, students, initialTargets, onTargetsCo
   if (view.name === 'detail') {
     return (
       <AssignmentDetailView
+        classes={classes}
         session={session}
         id={view.id}
         students={students}

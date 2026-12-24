@@ -1,7 +1,8 @@
 // Eeljit hicheeliin tuluvluguu: jiliin tuluvlultuus hicheel songoh -> AI noorog -> bagsh zasna -> Word tatna.
-// Noorog zuvhun ene browser-t (localStorage) hadgalagdana, serverd hadgalahgui.
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, type Session } from '../../api/client'
+// Noorog bagshiin burtgeltei holbogdoj SERVERT hadgalagdana (huvaaltsdag komp'yuter deer browser-t uldehgvi,
+// uur komp'yuteraas ch neej bolno). Zasvar bvriin daraa 1.5 sek-iin dotor avtomataar hadgalna.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ApiError, api, type Session } from '../../api/client'
 import type { LessonCatalog, LessonPlan, LessonStage, LessonTask, LessonTaskLevel, TextbookSource } from '../../api/types'
 
 const LEVELS: { key: LessonTaskLevel; label: string; hint: string }[] = [
@@ -10,24 +11,11 @@ const LEVELS: { key: LessonTaskLevel; label: string; hint: string }[] = [
   { key: 'thinking', label: 'Сэтгэн бодох', hint: 'Үндэслэх, харьцуулах, олон аргаар' },
 ]
 
-const draftKey = (lessonId: string) => `eduisland.lessonplan.${lessonId}`
+type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: number } | { kind: 'error'; text: string }
 
-function loadDraft(lessonId: string): LessonPlan | null {
-  try {
-    const raw = localStorage.getItem(draftKey(lessonId))
-    return raw ? (JSON.parse(raw) as LessonPlan) : null
-  } catch {
-    return null
-  }
-}
-
-function saveDraft(lessonId: string, p: LessonPlan | null) {
-  try {
-    if (p) localStorage.setItem(draftKey(lessonId), JSON.stringify(p))
-    else localStorage.removeItem(draftKey(lessonId))
-  } catch {
-    // localStorage haagdsan bol zugeer (noorog hadgalagdahgui)
-  }
+function clock(ts: number) {
+  const d = new Date(ts * 1000)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 export function LessonPlanPage({ session, teacherName }: { session: Session | null; teacherName: string | null }) {
@@ -45,6 +33,9 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
   const [approver, setApprover] = useState('')
   const [teacher, setTeacher] = useState(teacherName ?? '')
   const [downloading, setDownloading] = useState(false)
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
+  const [save, setSave] = useState<SaveState>({ kind: 'idle' })
+  const timer = useRef<number | null>(null)
 
   useEffect(() => {
     if (!session) return
@@ -56,6 +47,7 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
         if (first) setUnitId(first.id)
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Алдаа'))
+    api.lessonSavedList(session).then((l) => setSavedIds(new Set(l.map((x) => x.lesson_id)))).catch(() => undefined)
   }, [session])
 
   const unit = useMemo(() => cat?.units.find((u) => u.id === unitId) ?? null, [cat, unitId])
@@ -65,26 +57,60 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
     if (unit && !unit.lessons.some((l) => l.id === lessonId)) setLessonId(unit.lessons[0]?.id ?? '')
   }, [unit, lessonId])
 
-  // hicheel solihod umnu hadgalsan noorgiig achaalna
+  const persist = useCallback(
+    async (id: string, p: LessonPlan) => {
+      if (!session) return
+      setSave({ kind: 'saving' })
+      try {
+        const r = await api.lessonSave(session, id, p)
+        setSave({ kind: 'saved', at: r.updated_at })
+        setSavedIds((s) => new Set(s).add(id))
+      } catch (e) {
+        setSave({ kind: 'error', text: e instanceof Error ? e.message : 'Алдаа' })
+      }
+    },
+    [session],
+  )
+
+  // hicheel solihod serverees hadgalsan noorgiig achaalna
   useEffect(() => {
-    if (!lessonId) return
-    const d = loadDraft(lessonId)
-    setPlan(d)
+    if (!lessonId || !session) return
+    if (timer.current) window.clearTimeout(timer.current)
+    let alive = true
+    setPlan(null)
     setWarnings([])
     setSources([])
-    if (d) setMinutes(d.minutes === 80 ? 80 : 40)
-  }, [lessonId])
+    setSave({ kind: 'idle' })
+    api
+      .lessonSaved(session, lessonId)
+      .then((r) => {
+        if (!alive) return
+        setPlan(r.plan)
+        setMinutes(r.plan.minutes === 80 ? 80 : 40)
+        setSave({ kind: 'saved', at: r.updated_at })
+      })
+      .catch((e) => {
+        if (alive && !(e instanceof ApiError && e.status === 404)) setError(e instanceof Error ? e.message : 'Алдаа')
+      })
+    return () => {
+      alive = false
+    }
+  }, [lessonId, session])
 
   const update = useCallback(
     (fn: (p: LessonPlan) => LessonPlan) => {
       setPlan((p) => {
         if (!p) return p
         const n = fn(p)
-        saveDraft(lessonId, n)
+        // bichij duussny daraa 1.5 sek-d hadgalna (vseg bvrt server ruu ilgeehgvi)
+        if (timer.current) window.clearTimeout(timer.current)
+        const id = lessonId
+        timer.current = window.setTimeout(() => void persist(id, n), 1500)
+        setSave({ kind: 'saving' })
         return n
       })
     },
-    [lessonId],
+    [lessonId, persist],
   )
 
   const generate = async () => {
@@ -95,7 +121,7 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
     try {
       const r = await api.lessonGenerate(session, { lesson_id: lesson.id, minutes, method, note })
       setPlan(r.plan)
-      saveDraft(lesson.id, r.plan)
+      void persist(lesson.id, r.plan)
       setWarnings(r.warnings)
       setSources(r.sources)
     } catch (e) {
@@ -163,7 +189,7 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
                   {unit?.lessons.map((l) => (
                     <option key={l.id} value={l.id}>
                       {`${l.no}. ${l.code ?? ''} ${l.objective}`.slice(0, 140)}
-                      {loadDraft(l.id) ? ' ✓' : ''}
+                      {savedIds.has(l.id) ? ' ✓' : ''}
                     </option>
                   ))}
                 </select>
@@ -211,9 +237,21 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
           <section className="card form">
             <div className="row-between">
               <h3>2. Ноорог засах <span className="tag tag--brass">AI ноорог — шалгаж батална уу</span></h3>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => { if (window.confirm('Ноорог устгах уу?')) { saveDraft(lessonId, null); setPlan(null) } }}>
-                Ноорог устгах
-              </button>
+              <span className="btn-row">
+                <span className={`small ${save.kind === 'error' ? 'notice--error' : 'muted'}`} role="status">
+                  {save.kind === 'saving' ? 'Хадгалж байна…' : save.kind === 'saved' ? `Хадгалсан ${clock(save.at)}` : save.kind === 'error' ? `Хадгалж чадсангүй: ${save.text}` : ''}
+                </span>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={async () => {
+                  if (!session || !window.confirm('Ноорог устгах уу? Буцаах боломжгүй.')) return
+                  if (timer.current) window.clearTimeout(timer.current)
+                  await api.lessonDelete(session, lessonId).catch(() => undefined)
+                  setSavedIds((s) => { const n = new Set(s); n.delete(lessonId); return n })
+                  setPlan(null)
+                  setSave({ kind: 'idle' })
+                }}>
+                  Ноорог устгах
+                </button>
+              </span>
             </div>
             {warnings.length > 0 && <div className="notice">{warnings.join(' · ')}</div>}
             {sources.length > 0 && (
@@ -303,7 +341,7 @@ export function LessonPlanPage({ session, teacherName }: { session: Session | nu
               </button>
             </div>
             {total !== plan.minutes && <p className="small notice--error">Үе шатын минутын нийлбэр {plan.minutes} байх ёстой.</p>}
-            <p className="muted small">Ноорог энэ browser-т автоматаар хадгалагдана. Word файлыг сургуулийн загвараар нээж цааш засаж болно.</p>
+            <p className="muted small">Ноорог таны бүртгэлд автоматаар хадгалагдана, өөр компьютерээс нээж болно. Word файлыг сургуулийн загвараар нээж цааш засаж болно.</p>
           </section>
         </>
       )}

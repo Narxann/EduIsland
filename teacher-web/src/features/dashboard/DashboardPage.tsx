@@ -156,6 +156,7 @@ export function DashboardPage({ session }: { session: Session | null }) {
 
             <section className="card">
               <h3>Сул сэдэв</h3>
+              <p className="muted small">Эхний оролдлогоор зөв хариулсан хувь багатай сэдвүүд. 60%-аас доош бол улаанаар тэмдэглэнэ.</p>
               {d.weak_topics.length === 0 ? (
                 <div className="empty">Дүгнэлт гаргахад хангалттай өгөгдөл алга (сэдэв бүрт 5+ дасгал хэрэгтэй).</div>
               ) : (
@@ -166,7 +167,7 @@ export function DashboardPage({ session }: { session: Session | null }) {
                         <strong>{t.skill_id}</strong>
                         <span className="muted small block">{subjectName(t.subject)} · {t.attempts} дасгал · {t.students} сурагч · {t.struggling_students} нь хүндрэлтэй</span>
                       </span>
-                      <span className="tag">{formatPercent(t.first_try_acc)}</span>
+                      <span className="tag" title="Эхний оролдлогоор зөв хариулсан хувь">Эхний оролдлогоор зөв {formatPercent(t.first_try_acc)}</span>
                     </li>
                   ))}
                 </ul>

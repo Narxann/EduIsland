@@ -113,3 +113,22 @@ def test_docx(monkeypatch):
     text = "\n".join(p.text for p in doc.paragraphs)
     assert "БАТЛАВ" in text and "Багш зассан сэдэв" in text and "Э.Батчимэг" in text
     assert len(doc.tables) == 2 and "Төлөвлөлт" in doc.tables[0].rows[0].cells[0].text
+
+
+def test_saved_plans_per_owner(monkeypatch):
+    code, h = setup_class()
+    code2, h2 = setup_class()
+    _, l = pyth_lesson()
+    monkeypatch.setattr(llm, "ask", lambda *a, **k: json.dumps(FAKE, ensure_ascii=False))
+    plan = client.post(f"/teacher/classes/{code}/lesson-plans/generate", json={"lesson_id": l["id"]}, headers=h).json()["plan"]
+    base = f"/teacher/classes/{code}/lesson-plans/saved"
+    assert client.get(f"{base}/{l['id']}", headers=h).status_code == 404
+    plan["topic"] = "Миний засвар"
+    assert client.put(f"{base}/{l['id']}", json={"plan": plan}, headers=h).json()["ok"]
+    assert client.get(f"{base}/{l['id']}", headers=h).json()["plan"]["topic"] == "Миний засвар"
+    assert [x["lesson_id"] for x in client.get(base, headers=h).json()] == [l["id"]]
+    # uur angiin tulhuur harahgvi
+    assert client.get(f"/teacher/classes/{code2}/lesson-plans/saved/{l['id']}", headers=h2).status_code == 404
+    assert client.put(f"{base}/xx-99", json={"plan": plan}, headers=h).status_code == 404
+    client.delete(f"{base}/{l['id']}", headers=h)
+    assert client.get(base, headers=h).json() == []

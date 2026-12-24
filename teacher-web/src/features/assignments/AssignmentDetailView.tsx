@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Session } from '../../api/client'
-import type { Assignment, AssignmentDetail, ClassroomStudent, Group } from '../../api/types'
+import type { Assignment, AssignmentDetail, ClassInfo, ClassroomStudent, Group } from '../../api/types'
+import { CopyToClass } from './CopyToClass'
 import { formatDateTime, formatPercent, subjectName } from '../../lib/format'
 import { KIND_LABEL, STATUS_LABEL, STATUS_TONE, targetText } from './labels'
 
@@ -11,10 +12,11 @@ interface Props {
   groups: Group[]
   onBack: () => void
   onEdit: (a: Assignment) => void
+  classes: ClassInfo[]
 }
 
 /** Daalgavriin delgerengui: suragch bureer guitsetgel, hariult shalgaj dungleh. */
-export function AssignmentDetailView({ session, id, students, groups, onBack, onEdit }: Props) {
+export function AssignmentDetailView({ session, id, students, groups, onBack, onEdit, classes }: Props) {
   const [d, setD] = useState<AssignmentDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<string | null>(null)
@@ -78,6 +80,7 @@ export function AssignmentDetailView({ session, id, students, groups, onBack, on
         )}
       </header>
       {error && <div className="notice notice--error">{error}</div>}
+      <CopyToClass session={session} a={d} classes={classes} />
       <section className="card">
         <dl className="kv">
           <dt>Төрөл</dt>

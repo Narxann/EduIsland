@@ -1,7 +1,7 @@
 import type { PresenceStatus } from '../../../api/types'
 
 export function presenceLabel(s: PresenceStatus): string {
-  return s === 'online' ? 'Онлайн' : s === 'offline' ? 'Офлайн' : 'Онлайн төлөв мэдэгдэхгүй'
+  return s === 'online' ? 'Онлайн' : s === 'offline' ? 'Офлайн' : 'Онлайн эсэх тодорхойгүй'
 }
 
 /** Online = togloomiin heartbeat (90 sek) - suuliin uildlees taamaglahgui. unknown = heartbeat ogt ireegui. */

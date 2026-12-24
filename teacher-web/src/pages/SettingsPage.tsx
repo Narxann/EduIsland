@@ -1,4 +1,4 @@
-import { API_URL, type Session } from '../api/client'
+import type { Session } from '../api/client'
 import { EnrollmentPanel } from '../features/enrollment/EnrollmentPanel'
 import { useSettings } from '../lib/settings'
 
@@ -27,12 +27,22 @@ export function SettingsPage({ onLogout, session }: { onLogout: () => void; sess
         </label>
       </section>
       <section className="card">
-        <h3>Холболт</h3>
-        <dl className="kv">
-          <dt>Backend</dt>
-          <dd className="mono">{API_URL}</dd>
-        </dl>
-        <button type="button" className="btn btn--ghost" onClick={onLogout}>Ангиас гарах</button>
+        <h3>Нүүр хуудас</h3>
+        <label className="switch-row">
+          <span>
+            <strong>Нэвтэрсний дараа нээгдэх хуудас</strong>
+            <small className="muted block">Сургуулийн компьютер удаан бол «Хянах самбар»-ыг сонгоорой (3D анги ачаалахгүй).</small>
+          </span>
+          <select className="mini-select" value={settings.home} onChange={(e) => update({ home: e.target.value === 'dashboard' ? 'dashboard' : 'classroom' })}>
+            <option value="classroom">Виртуал анги</option>
+            <option value="dashboard">Хянах самбар</option>
+          </select>
+        </label>
+      </section>
+      <section className="card">
+        <h3>Бүртгэл</h3>
+        <p className="muted small">Хуваалцдаг компьютер дээр ажлаа дуусгаад заавал гараарай.</p>
+        <button type="button" className="btn btn--ghost" onClick={onLogout}>Гарах</button>
       </section>
       {session && <EnrollmentPanel session={session} />}
     </div>

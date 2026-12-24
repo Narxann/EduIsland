@@ -57,6 +57,8 @@ export function ProgressPage({ source }: { source: DataSource }) {
     )
   }
 
+  // togloomoos ogt dohio ireegvi bol (bvgd 'Мэдээлэлгүй') baganyg nuuna
+  const showOnline = !!data && data.students.some((x) => x.presence.status !== 'unknown')
   return (
     <div className="page page--wide">
       <header className="page__head">
@@ -83,7 +85,7 @@ export function ProgressPage({ source }: { source: DataSource }) {
                   </button>
                 </th>
               ))}
-              <th>Онлайн</th>
+              {showOnline && <th>Онлайн</th>}
             </tr>
           </thead>
           <tbody>
@@ -103,7 +105,7 @@ export function ProgressPage({ source }: { source: DataSource }) {
                   {s.progress.rooms_total ? `${s.progress.rooms_practiced}/${s.progress.rooms_total}` : '—'}
                 </td>
                 <td>{s.last_event_ts ? formatAgo(s.last_event_ts, now) : '—'}</td>
-                <td><PresenceBadge status={s.presence.status} /></td>
+                {showOnline && <td><PresenceBadge status={s.presence.status} /></td>}
               </tr>
             ))}
           </tbody>
