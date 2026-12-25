@@ -383,13 +383,25 @@ func _update_scoreboard() -> void:
 # ---------- karta (hvsnegt, asuult) ----------
 
 func open_card(id: String) -> void:
-	var b: VBoxContainer = screen.card_clear()
 	var info := StationInfo.get_info(id)
-	b.add_child(UI.label("Станц %d · %s" % [info.get("number", 0), info.get("title", "")], 32, UI.INK, 900))
-	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
-	if info.has("hook"):
-		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
-	b.add_child(UI.label(info.get("objective", ""), 20, UI.BLUE2, 700))
+	# v3 quest karta: alham bvr avtomat ✔ (huuhed ali alham deer baigaagaa harna)
+	var got := ball_state != S.STAND or not results.is_empty()
+	var placed := ball_state in [S.PLACED, S.ROLLING, S.STOPPED] or not results.is_empty()
+	var ran := not results.is_empty()
+	var solved := GameState.done_stations.has("motion_speed")
+	var flags := [got, placed, placed, ran, solved] if id == "motion_speed" else [ran, results.size() >= 2, results.size() >= 2, GameState.done_stations.has(id)]
+	var meas := ""
+	if ran:
+		var lr: Dictionary = results[-1]
+		meas = "Сүүлийн хэмжилт: s = %d м · t = %.2f с" % [int(lr["s"]), lr["t"]]
+	var tips := ["Сагснаас бөмбөгөө аваарай.", "Налуугийн дэргэд очоод E дар — бөмбөг оройд нь тавигдана.", "Барианы хаалган дээр дарж зайгаа сонго.", "Одоо «Суллах» дар, хугацааг хаалга өөрөө хэмжинэ!", "Хүснэгтээс s, t-г аваад хурдаа бод."]
+	var tip := ""
+	if id == "motion_speed":
+		for k in flags.size():
+			if not flags[k]:
+				tip = tips[k]
+				break
+	var b: VBoxContainer = screen.quest_card(id, flags, meas, tip)
 	if id == "motion_speed" and pending >= 0:
 		var r: Dictionary = results[pending]
 		# review: "№ налуу s t v" hvsnegtiin orond energiin ugtsuur bichne
@@ -420,10 +432,6 @@ func open_card(id: String) -> void:
 	elif id == "motion_compare":
 		_compare(b)
 	else:
-		var i := 1
-		for s in info.get("steps", []):
-			b.add_child(UI.label("%d. %s" % [i, s], 23, UI.INK, 700))
-			i += 1
 		_table(b)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
