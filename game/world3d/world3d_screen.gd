@@ -611,6 +611,7 @@ func _build_card() -> void:
 
 ## Kartiig tseverleed shine aguulga oruulah (tuurshiltuud ashiglana)
 func card_clear() -> VBoxContainer:
+	set_meta("card_owner", null)   # circuit_bench ooroo dahin tavina
 	for ch in card_box.get_children():
 		ch.queue_free()
 	if not card.visible:
