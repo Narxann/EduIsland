@@ -18,7 +18,30 @@ func _ready() -> void:
 	v.add_child(row)
 	for s in ["physics", "math"]:
 		row.add_child(_subject_card(s))
+	v.add_child(_review_bar())
 	v.add_child(_points_bar())
+
+
+## Aldaanii devter: omno buruu hariulsan asuultaa davtah (demo review: dahin toglokh shaltgaan)
+func _review_bar() -> Control:
+	var p := UIB.panel("GlassThin")
+	p.name = "ReviewBar"
+	var h := UIB.hbox(16)
+	p.add_child(h)
+	h.add_child(UIB.icon("gi/quill-ink", 34, Color("#e9b949")))
+	var v := UIB.vbox(-2)
+	v.add_child(UIB.label("АЛДААНЫ ДЭВТЭР", "Overline"))
+	var n := GameState.mistakes.size()
+	v.add_child(UIB.label("%d асуулт давтах" % n if n > 0 else "Алдсан асуулт алга — гайхалтай!", "Title"))
+	v.add_child(UIB.label("Өмнө алдсан асуултаа дахин бодоход мэдлэг чинь бэхжинэ.", "Caption"))
+	h.add_child(v)
+	h.add_child(UIB.spacer())
+	var b := UIB.button("Давтах", "Primary", "lucide/refresh-cw")
+	b.name = "ReviewBtn"
+	b.disabled = n == 0
+	b.pressed.connect(func(): main.show_screen("room", {"subject": "physics", "c": 1, "r": 2, "legacy": true, "review": true}))
+	h.add_child(b)
+	return p
 
 
 func _subject_card(s: String) -> Control:
@@ -90,7 +113,7 @@ func _points_bar() -> Control:
 	p.add_child(h)
 	h.add_child(UIB.icon("gi/two-coins", 34, S.GOLD))
 	var v := UIB.vbox(-2)
-	v.add_child(UIB.label("GAME POINTS", "Overline"))
+	v.add_child(UIB.label("ОНОО", "Overline"))
 	v.add_child(UIB.label("%d оноо" % GameState.coins, "H2"))
 	h.add_child(v)
 	h.add_child(UIB.spacer())

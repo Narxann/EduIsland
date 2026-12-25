@@ -51,9 +51,10 @@ func load_world(key: String) -> Dictionary:
 const CHARACTERS := [
 	{"id": "Mage", "name": "Шидтэн", "rarity": "common", "price": 0},
 	{"id": "Rogue", "name": "Мөрдөгч", "rarity": "common", "price": 0, "unlock_level": 3},
-	{"id": "Knight", "name": "Хамгаалагч", "rarity": "common", "price": 300},
-	{"id": "Barbarian", "name": "Уулын баатар", "rarity": "rare", "price": 500},
-	{"id": "Rogue_Hooded", "name": "Сүүдрийн судлаач", "rarity": "legendary", "price": 1200},
+	# demo review: bvh dasgal ~250 onoo ogdog tul 300/500/1200 hvrch bolomjgvi bsan -> 100/160/220
+	{"id": "Knight", "name": "Хамгаалагч", "rarity": "common", "price": 100},
+	{"id": "Barbarian", "name": "Уулын баатар", "rarity": "rare", "price": 160},
+	{"id": "Rogue_Hooded", "name": "Сүүдрийн судлаач", "rarity": "legendary", "price": 220},
 	# Shine dvrvvd (KayKit + oor ongo, scripts/char_style.gd). 2 er + 2 emegtei anhnaasaa songogdono.
 	{"id": "Narnaa", "name": "Нарнаа", "rarity": "common", "price": 0},
 	{"id": "Star", "name": "Оддын судлаач", "rarity": "common", "price": 0},
@@ -217,6 +218,8 @@ var coins_day := ""
 var last_subject := "physics"
 # 3D ertontsiin yavts: dussan station-uud (station_id)
 var done_stations: Array = []
+# Aldaanii devter: buruu hariulsan asuult [{subject, c, r, qid, q}] -> daraa ni davtana (demo review)
+var mistakes: Array = []
 # progress["physics"]["1.2"] = {"done": true, "stars": 3}   (buleg.uruu)
 var progress := {}
 # suuld duussan uruu: aral deer butsaj irehed "sergeh" animation togloh (hadgalahgui)
@@ -464,6 +467,30 @@ func _give_coins(want: int) -> int:
 	return c
 
 
+## Buruu hariulsan asuultyg devterd nemne (qid-aar davhardahgvi, hamgiin ihdee 30)
+func add_mistake(subj: String, ch: int, rm: int, qid: String, q: Dictionary) -> void:
+	if qid == "":
+		return
+	for m in mistakes:
+		if m.get("qid", "") == qid:
+			return
+	mistakes.append({"subject": subj, "c": ch, "r": rm, "qid": qid, "q": q.duplicate(true)})
+	if mistakes.size() > 30:
+		mistakes.pop_front()
+	SaveManager.save_progress()
+
+
+## Davtlagad zuv hariulsan -> devterees arilna
+func remove_mistake(qid: String) -> void:
+	mistakes = mistakes.filter(func(m): return m.get("qid", "") != qid)
+	SaveManager.save_progress()
+
+
+## Davtlagyn asuultuud (hamgiin ehnii n aldsan ehend), n hvrtel
+func review_set(n := 3) -> Array:
+	return mistakes.slice(0, n)
+
+
 func mark_station_done(id: String) -> void:
 	if not done_stations.has(id):
 		done_stations.append(id)
@@ -496,6 +523,7 @@ func to_dict() -> Dictionary:
 		"coins": coins, "knowledge": knowledge, "coins_today": coins_today,
 		"coins_day": coins_day, "progress": progress, "last_subject": last_subject,
 		"world_state": world_state,
+		"mistakes": mistakes,
 	}
 
 
@@ -509,4 +537,5 @@ func from_dict(d: Dictionary) -> void:
 	progress = d.get("progress", {})
 	last_subject = str(d.get("last_subject", "physics"))
 	world_state = d.get("world_state", {})
+	mistakes = d.get("mistakes", [])
 	changed.emit()

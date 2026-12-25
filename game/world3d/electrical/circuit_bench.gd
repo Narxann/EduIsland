@@ -411,6 +411,7 @@ func pick_part(player: Node, tile: Node3D) -> void:
 	player.carry(tile)
 	simulate()
 	_save()
+	_after_change()
 
 
 func place_part(player: Node, key: String) -> void:
@@ -420,6 +421,7 @@ func place_part(player: Node, key: String) -> void:
 	slots[key] = tile
 	simulate()
 	_save()
+	_after_change()
 
 
 func toggle_switch() -> void:
@@ -427,9 +429,29 @@ func toggle_switch() -> void:
 	AudioManager.play("toggle")
 	simulate()
 	_save()
+	_after_change()
 
 
 ## Gartaa barisan ed angiig tavtsan deer ni butsaana
+## Hel hee oorchlogdoh bvrt: asuult belen bolson bol kartyg AVTOMAT neej asuultyg haruulna.
+## Omno ni asuult zovhon kart neeh vyd shalgagddag -> hvvhed helhee bitvvlsen ch asuult garch irdeggvi bsan.
+var _q_ready := false
+
+
+func _after_change() -> void:
+	if screen == null:
+		return
+	var ready := not _question().is_empty() and not GameState.done_stations.has(station_id)
+	var mine: bool = screen.card.visible and screen.get_meta("card_owner", null) == self
+	if ready and not _q_ready:
+		AudioManager.play("success", -6.0)
+		screen.toast("Хэлхээ бэлэн боллоо! Одоо асуултад хариулаарай.", 3.0)
+		open_card()
+	elif mine:
+		open_card()   # "Одоо: битүү · I = ..." hemjilt shinechlegdene
+	_q_ready = ready
+
+
 func drop_hand_home(player: Node) -> void:
 	var t: Node3D = player.carried
 	if t == null:
@@ -457,6 +479,7 @@ func reset_board() -> void:
 
 func open_card() -> void:
 	var b: VBoxContainer = screen.card_clear()
+	screen.set_meta("card_owner", self)
 	var info := StationInfo.get_info(station_id)
 	b.add_child(UI.label("Станц %d · %s" % [info.get("number", 0), info.get("title", "")], 32, UI.INK, 900))
 	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer

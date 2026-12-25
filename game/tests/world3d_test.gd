@@ -257,8 +257,8 @@ func _nav_tests(w, p) -> void:
 	w.map._show_station("circuit_1")
 	await frames(2)
 	check(w.map._side.find_child("Travel", true, false) != null and w.map._side.find_child("Guide", true, false) != null, "stants songohod sidebar: Zam zaah / Shuud ochih")
-	# matematikiin aral 2026-12-17-nd neegdsen -> tvgjeetei aral = shidiin aral
-	w.map._show_island("magic")
+	# matematikiin aral 2026-12-17-nd neegdsen, shidiin aral 12-25-nd mapaas hasagdsan -> tvgjeetei aral = portal
+	w.map._show_island("portal")
 	await frames(2)
 	var enter = w.map._side.find_child("Enter", true, false)
 	check(enter != null and enter.disabled, "tvgjeetei aral: Удахгүй (idevhgvi)")
@@ -277,7 +277,7 @@ func _nav_tests(w, p) -> void:
 	await frames(4)
 	check(main.current == "journal", "Hicheeluud -> Даалгаврын тэмдэглэл (journal)")
 	main.show_screen("world3d")
-	await frames(6)
+	await frames(40)   # _show_restore (dasgal duussan bol bvs ruu avaachdag) duustal
 	w = top()
 	p = w.player
 	# busad delgets -> butsahad omnoh bairlal

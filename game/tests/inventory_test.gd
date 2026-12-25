@@ -20,11 +20,11 @@ func _initialize() -> void:
 	ok(gs.inv_state("lantern") == "owned", "dengvv ehnees")
 	ok(gs.inv_state("compass") == "earn", "zvg zaagch oldoogvi")
 	gs.coins = 1000
-	ok(gs.buy_char("Knight") and gs.coins == 700, "Knight 300-aar avsan")
+	ok(gs.buy_char("Knight") and gs.coins == 900, "Knight 100-aar avsan")
 	ok(not gs.buy_char("Knight"), "dahin avahgvi")
 	ok(gs.set_char("Knight") and gs.active_char() == "Knight", "Knight songoson")
 	ok(not gs.set_char("Barbarian"), "avaagvi dvr songogdohgvi")
-	ok(gs.buy_item("cape_storm") and gs.coins == 580, "nomrog 120")
+	ok(gs.buy_item("cape_storm") and gs.coins == 780, "nomrog 120")
 	gs.toggle_equip("cape_storm")
 	ok(gs.equipped("cape") == "cape_storm", "tonoglogdson")
 	gs.mark_station_done("motion_speed")
@@ -35,6 +35,6 @@ func _initialize() -> void:
 	sm.save_profiles(); sm.save_progress()
 	var pid: String = gs.current_id
 	gs.switch_profile(pid)
-	ok(gs.active_char() == "Knight" and gs.equipped("cape") == "cape_storm" and gs.coins == 580, "hadgalsnii daraa hevereeree")
+	ok(gs.active_char() == "Knight" and gs.equipped("cape") == "cape_storm" and gs.coins == 780, "hadgalsnii daraa hevereeree")
 	print("FAIL: ", fails)
 	quit()

@@ -119,6 +119,7 @@ func _ready() -> void:
 	# hongon gorim (utas): suuder, glow, hol gerel untraana (Akademiin daraa: tvvnii gerluud ch orno)
 	Graphics.apply_world(scene)
 	_fix_goto_spawn()
+	_show_restore()
 	if main and not args.get("open_map", false):
 		if IntroStory.should_show():
 			# anh udaa: ehleed nomiin sanchiin tanilsuulga, daraa ni tovchnuudyn zaavar
@@ -188,6 +189,67 @@ func _fix_goto_spawn() -> void:
 	await get_tree().physics_frame
 	_put_at(safe_spot(_goto_st), _goto_st.global_position)
 	_goto_st = null
+
+
+## Dasgal duusgaad 3D ruu butsahad: tuhain bvs ruu avaachaad altan och + "sergelee" (demo review #4)
+## Umnu ni dasgal 3D ertontsoos tusdaa "shalgalt" shig sanagddag bsan.
+const RESTORE_ST := {"physics": {1: "motion_speed", 2: "thermal_heating", 3: "circuit_1"}, "math": {1: "math_bridge", 2: "math_bridge", 3: "math_bridge"}}
+const RESTORE_NAME := {"physics": {1: "Хөдөлгөөн & Хурд", 2: "Дулааны төв", 3: "Цахилгааны лаб"}, "math": {1: "Математикийн арал", 2: "Математикийн арал", 3: "Математикийн арал"}}
+
+
+func _show_restore() -> void:
+	var lr: Dictionary = GameState.last_restore
+	if lr.is_empty() or args.has("goto"):
+		return
+	GameState.last_restore = {}
+	var subj := str(lr.get("subject", ""))
+	var ch := int(lr.get("c", 1))
+	var sid := str(RESTORE_ST.get(subj, {}).get(ch, ""))
+	var nodes := scene.find_children("Station_" + sid, "", true, false)
+	if nodes.is_empty():
+		return
+	var st: Node3D = nodes[0]
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_put_at(safe_spot(st), st.global_position)
+	var fx := _sparkle()
+	scene.add_child(fx)
+	fx.global_position = st.global_position + Vector3(0, 1.0, 0)
+	fx.emitting = true
+	get_tree().create_timer(4.0).timeout.connect(fx.queue_free)
+	AudioManager.play("success", -4.0)
+	var nm := str(RESTORE_NAME.get(subj, {}).get(ch, "Арал"))
+	if lr.get("chapter_done", false):
+		toast("Бүлэг бүтэн дууслаа! %s бүрэн сэргэлээ." % nm, 4.5)
+	else:
+		toast("Даалгавар дууслаа! %s-д гэрэл нэмэгдэж, нэг хэсэг сэргэлээ." % nm, 4.5)
+
+
+## Altan och (CPUParticles3D: huuchin utsan deer GPU particle shaardahgvi)
+func _sparkle() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 60
+	p.one_shot = true
+	p.explosiveness = 0.7
+	p.lifetime = 2.2
+	p.direction = Vector3.UP
+	p.spread = 70
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 7.0
+	p.gravity = Vector3(0, -3.0, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.4
+	var m := SphereMesh.new()
+	m.radius = 0.09
+	m.height = 0.18
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.85, 0.3)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.8, 0.2)
+	m.material = mat
+	p.mesh = m
+	return p
 
 
 ## Toglogchiig tavih + kameriig harah tseg ruu ergvvlne
@@ -549,6 +611,7 @@ func _build_card() -> void:
 
 ## Kartiig tseverleed shine aguulga oruulah (tuurshiltuud ashiglana)
 func card_clear() -> VBoxContainer:
+	set_meta("card_owner", null)   # circuit_bench ooroo dahin tavina
 	for ch in card_box.get_children():
 		ch.queue_free()
 	if not card.visible:
@@ -599,7 +662,7 @@ func open_station(id: String) -> void:
 
 ## Belen bish station: huuhdiig hooson orhihgui, ijil sedviin dasgal ruu chigluulne
 func _soon_box(b: VBoxContainer, info: Dictionary) -> void:
-	b.add_child(UI.label("Энэ станцын 3D туршилт удахгүй нээгдэнэ.", 24, Color("#8a5a00"), 800))
+	b.add_child(UI.label("Энэ станцын том 3D туршилт бэлтгэгдэж байна. Харин лаб дасгалыг нь одоо хийж болно!", 24, Color("#8a5a00"), 800))
 	var pr: Dictionary = info.get("practice", {})
 	if pr.is_empty():
 		return
@@ -794,7 +857,7 @@ func _zone_hint(z: String) -> void:
 	_hinted[z] = true
 	for id in ["thermal_heating", "thermal_cooling"]:
 		if StationInfo.get_info(id).get("status", "") != "ready":
-			toast("Дулааны төвийн 3D туршилт удахгүй нээгдэнэ. Станц дээр очвол ижил сэдвийн дасгал хийж болно.", 4.5)
+			toast("Дулааны төв: ус халаах, хөргөх лаб дасгал энд байна. Станц дээр очоод «Дасгал хийх» дар.", 4.5)
 			return
 
 

@@ -298,6 +298,9 @@ func navigate(id: String) -> void:
 
 func show_screen(name: String, args := {}) -> void:
 	_menu.visible = false
+	# omnoh delgetsiin toast shine delgets deer bvdeg vldej bsan
+	if _toast:
+		_toast.visible = false
 	if ROUTES.has(name):
 		# huuchin 3D delgets -> hub. Hicheeliin jagsaalt neegdeh (subject bol)
 		var a2 := {}
@@ -340,6 +343,11 @@ func show_screen(name: String, args := {}) -> void:
 		s.offset_top = TOP_H
 		s.offset_left = 32
 		s.offset_right = -32
+	elif name == "room":
+		# v3 dasgal: hevtee 2 bagana (zuun togloom, baruun hariult) -> bvten orgon
+		s.offset_top = TOP_H
+		s.offset_left = 8
+		s.offset_right = -8
 	elif not FULL_BLEED.has(name):
 		s.offset_top = TOP_H
 		# hevtee delgets: 2D delgetsiig dund ni COLUMN_W orgontei bagana bolgono

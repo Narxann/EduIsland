@@ -382,7 +382,9 @@ func _on_finish(b: Node) -> void:
 	_start_btn.disabled = false
 	_slider.editable = true
 	feedback.visible = true
-	feedback.add_theme_color_override("font_color", Color("#8fd0ff"))
+	feedback.add_theme_color_override("font_color", Color("#e3f1ff"))
+	_set_bubble("info")
+	_pop_bubble()
 	feedback.text = "%d°: t = %.2f с, v = %.2f м/с" % [int(angle), t, path_len / t]
 	_update_goal()
 	if results.size() >= need and not _asked:
