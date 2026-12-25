@@ -33,14 +33,26 @@ func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: 
 	hints_used = 0
 	help_sent = false
 	_start = Time.get_ticks_msec() / 1000.0
-	box.add_child(UI.label(text, 28, UI.INK, 900))
-	var fb := UI.label("", 24, Color("#8a5a00"), 800)
+	# v3: asuult tod kartand, hariult A/B/V vsegtei, zuv = nogoon, buruu = shar (shiitgel bish)
+	var qp := PanelContainer.new()
+	var qs := UI.box_style(Color("#14263a"), 18, Color("#e9b949"), 0)
+	qs.border_width_top = 5
+	qs.set_content_margin_all(14)
+	qp.add_theme_stylebox_override("panel", qs)
+	var qv := UI.vbox(4)
+	qp.add_child(qv)
+	qv.add_child(UI.label("АСУУЛТ", 16, Color("#f2cf73"), 900))
+	qv.add_child(UI.label(text, 26, Color.WHITE, 900))
+	box.add_child(qp)
+	var fb := UI.label("", 22, UI.INK, 800)
 	var opts := VBoxContainer.new()
 	opts.add_theme_constant_override("separation", 10)
 	box.add_child(opts)
 	var btns: Array = []
 	for i in options.size():
-		var b := UI.ghost(str(options[i]), 26)
+		var b := UI.ghost("%s   %s" % [["А", "Б", "В", "Г", "Д"][i % 5], str(options[i])], 26)
+		b.add_theme_font_override("font", UI.font(900))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size.y = 72
 		opts.add_child(b)
 		btns.append(b)
@@ -53,12 +65,14 @@ func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: 
 				var sec := Time.get_ticks_msec() / 1000.0 - _start
 				SyncManager.log_attempt({"qid": qid, "difficulty": 1}, subject, c, r, section, wrong, hints_used, sec)
 				var res := GameState.add_question_result(wrong == 0, hints_used > 0, subject)
-				fb.add_theme_color_override("font_color", UI.GREEN)
-				fb.text = "Зөв! %s\n+%d мэдлэг (%s) · +%d coin" % [explanation, res["knowledge"], "Физик" if subject == "physics" else "Математик", res["coins"]]
+				_paint(b, true)
+				fb.add_theme_color_override("font_color", Color("#1f6b4a"))
+				fb.text = "Зөв! %s\n+%d мэдлэг (%s) · +%d оноо" % [explanation, res["knowledge"], "Физик" if subject == "physics" else "Математик", res["coins"]]
 				on_correct.call(res)
 			else:
 				wrong += 1
-				b.disabled = true
+				_paint(b, false)
+				fb.add_theme_color_override("font_color", Color("#7a5200"))
 				if i < why.size() and why[i] != null and str(why[i]) != "":
 					fb.text = str(why[i])
 				else:
@@ -85,7 +99,7 @@ func ask(box: VBoxContainer, qid: String, text: String, options: Array, answer: 
 			screen.toast("Энэ дасгалд 4 зөвлөмж ашигласан. Өөрөө бодоод үз, эсвэл багшаасаа асуу.", 3.5)
 			return
 		if not GameState.buy_hint(room_hints):
-			screen.toast("Зөвлөмж %d coin. Coin хүрэлцэхгүй байна — багшаасаа асуугаарай." % cost, 3.5)
+			screen.toast("Зөвлөмж %d оноо. Оноо хүрэлцэхгүй байна — багшаасаа асуугаарай." % cost, 3.5)
 			return
 		room_hints += 1
 		hint_lbl.text += ("" if hint_lbl.text == "" else "\n") + "→ " + str(hints[hints_used])
@@ -106,4 +120,16 @@ func _hint_label() -> String:
 	var cost := GameState.hint_cost(room_hints)
 	if cost < 0:
 		return "Зөвлөмж (4/4)"
-	return "Зөвлөмж (үнэгүй)" if cost == 0 else "Зөвлөмж (%d coin)" % cost
+	return "Зөвлөмж (үнэгүй)" if cost == 0 else "Зөвлөмж (%d оноо)" % cost
+
+
+## Hariultiin tovchiig budna (zuv = nogoon, buruu = shar), dahin darahgvi
+static func _paint(b: Button, ok: bool) -> void:
+	var bg := Color("#d9f3e6") if ok else Color("#fff1cc")
+	var bd := Color("#2f9d6f") if ok else Color("#e0a92e")
+	var st := UI.box_style(bg, 22, bd, 3)
+	st.set_border_width_all(3)
+	for k in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(k, st)
+	b.add_theme_color_override("font_disabled_color", UI.INK)
+	b.disabled = true

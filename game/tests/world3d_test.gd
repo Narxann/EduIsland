@@ -121,7 +121,7 @@ func _run(w, p, lane: int) -> Dictionary:
 
 func _answer(w, text: String) -> bool:
 	for b in w.card_box.find_children("*", "Button", true, false):
-		if b.text == text:
+		if b.text == text or str(b.text).ends_with("   " + text):   # v3: "А   4.96 м/с"
 			b.pressed.emit()
 			return true
 	return false
@@ -198,11 +198,9 @@ func _circuit_tests(w, p) -> void:
 		if c.station_id == "circuit_1":
 			b = c
 	_put(b, p, "switch", "A")
-	_put(b, p, "plastic", "M")
 	b.toggle_switch()
-	check(not b.state["closed"] and b.state["warn"].contains("Хуванцар"), "huvantsar tsuvaa -> zadgai, aldaa tanigdav")
-	b.pick_part(p, _tile(b, "plastic"))
-	b.drop_hand_home(p)
+	# 2026-12-25: huvantsar savaa hasagdsan (hvvhded stress) -> hooson M vvr = zadgai
+	check(not b.state["closed"], "M vvr hooson -> helhee zadgai")
 	_put(b, p, "voltmeter", "M")
 	_put(b, p, "r9", "B")
 	check(b.state["warn"].contains("Вольтметр цуваа") and b.state["I"] < 0.001, "voltmetr tsuvaa -> I ~ 0, aldaa tanigdav")

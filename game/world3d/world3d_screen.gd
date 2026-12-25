@@ -46,6 +46,18 @@ var _obj_label: Label
 var _obj_dist: Label
 var _obj_arrow: Control
 var _go_btn: Button
+var _right_col: Control
+var bench_mode := false   # ширээний горим (цахилгааны лаб): alhah HUD nuugdana
+
+
+## Shireenii gorimd ertontsiin HUD (joystick, vildliin tovch, zorilgo, rail) nuugdana
+func set_world_hud(on: bool) -> void:
+	bench_mode = not on
+	for n in [joy, _right_col, _chip, _hand_chip]:
+		if n:
+			n.visible = on
+	if main and main.rail:
+		main.rail.visible = on
 var _beacon: Node3D
 var _cross: Control
 var _nav_col: Control
@@ -407,6 +419,7 @@ func _build_controls() -> void:
 	act_btn.visible = false
 	act_btn.pressed.connect(do_interact)
 	right.add_child(act_btn)
+	_right_col = right
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.alignment = BoxContainer.ALIGNMENT_END
@@ -609,6 +622,137 @@ func _build_card() -> void:
 	card.offset_bottom = -110
 
 
+## ---------- v3 QUEST KARTA (bvh 3D station, 2026-12-25) ----------
+## Omno ni tsaasan deer zovhon tekst (4 alham, "A vvr, M vvr...") bsan -> huuhed ali alham deer yavaagaa medehgvi.
+## Odoo: bvsiin ongot tolgoi + alham bvr AVTOMAT ✔ + odoogiin alham tod + hemjilt tom + nomiin sanchiin zuvluguu.
+const AREA_COL := {
+	"Motion & Speed Park": Color("#e08a2e"), "Thermal Science Center": Color("#e0553a"),
+	"Electrical Lab": Color("#3a86e0"), "Pythagoras Bridge": Color("#9b7be0"), "Geometry Dimension": Color("#9b7be0"),
+}
+
+
+func quest_card(id: String, done: Array = [], measure := "", tip := "") -> VBoxContainer:
+	var b := card_clear()
+	var info := StationInfo.get_info(id)
+	var area := str(info.get("area", ""))
+	var amn: Array = WorldMapV2.AREA.get(area, [area, "gi/compass"])
+	var col: Color = AREA_COL.get(area, Color("#3fb68b"))
+	var steps: Array = info.get("steps", [])
+	var n_done := 0
+	for d in done:
+		if d:
+			n_done += 1
+	# tolgoi: baraan, bvsiin ongotei zuun hvree
+	var hp := PanelContainer.new()
+	var hs := UI.box_style(Color("#14263a"), 22, col, 0)
+	hs.border_width_left = 7
+	hs.set_content_margin_all(14)
+	hp.add_theme_stylebox_override("panel", hs)
+	var hh := UI.hbox(12)
+	hp.add_child(hh)
+	var circ := PanelContainer.new()
+	var cs := UI.box_style(Color(col, 0.25), 99, col, 2)
+	cs.set_corner_radius_all(999)
+	cs.set_content_margin_all(7)
+	circ.add_theme_stylebox_override("panel", cs)
+	circ.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	circ.add_child(UIB.icon(str(amn[1]), 30, col.lightened(0.35)))
+	hh.add_child(circ)
+	var tv := UI.vbox(0)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_child(UI.label("%s · СТАНЦ %d" % [str(amn[0]).to_upper(), int(info.get("number", 0))], 16, col.lightened(0.4), 900))
+	tv.add_child(UI.label(str(info.get("title", "")), 28, Color.WHITE, 900))
+	hh.add_child(tv)
+	if not steps.is_empty():
+		var pill := UI.label("%d/%d" % [mini(n_done, steps.size()), steps.size()], 22, Color("#14263a"), 900, false)
+		var pp := PanelContainer.new()
+		var ps := UI.box_style(col.lightened(0.25) if n_done < steps.size() else Color("#6fe39b"), 99)
+		ps.set_content_margin_all(6)
+		ps.content_margin_left = 12
+		ps.content_margin_right = 12
+		pp.add_theme_stylebox_override("panel", ps)
+		pp.add_child(pill)
+		pp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hh.add_child(pp)
+	b.add_child(hp)
+	if info.has("hook"):
+		b.add_child(UI.label(str(info["hook"]), 22, UI.INK, 800))
+	# alhamuud: ✔ hiisen (bvdeg), ▶ odoogiin (shar dewsgertei, tod), ○ daraagiin
+	var cur := -1
+	for i in steps.size():
+		if not (i < done.size() and done[i]):
+			cur = i
+			break
+	for i in steps.size():
+		var is_done: bool = i < done.size() and done[i]
+		var row := PanelContainer.new()
+		var rs := UI.box_style(Color("#fff3cf") if i == cur else Color(0, 0, 0, 0), 14, Color("#e9b949") if i == cur else Color(0, 0, 0, 0), 2 if i == cur else 0)
+		rs.set_content_margin_all(8)
+		row.add_theme_stylebox_override("panel", rs)
+		var rh := UI.hbox(10)
+		row.add_child(rh)
+		var ic := UIB.icon("lucide/check" if is_done else ("lucide/chevron-right" if i == cur else "lucide/minus"), 24,
+			Color("#2f9d6f") if is_done else (Color("#c58a00") if i == cur else Color("#9aa3ad")))
+		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		rh.add_child(ic)
+		var lb := UI.label(str(steps[i]), 21, UI.QUIET if is_done else UI.INK, 900 if i == cur else 700)
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rh.add_child(lb)
+		b.add_child(row)
+	if measure != "":
+		var mp := PanelContainer.new()
+		var ms := UI.box_style(Color("#e3f0fb"), 16, Color("#5aa9e6"), 2)
+		ms.set_content_margin_all(12)
+		mp.add_theme_stylebox_override("panel", ms)
+		var mh := UI.hbox(10)
+		mp.add_child(mh)
+		mh.add_child(UIB.icon("gi/pencil-ruler", 28, Color("#2b6cb0")))
+		var ml := UI.label(measure, 25, Color("#1d3f66"), 900)
+		ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mh.add_child(ml)
+		b.add_child(mp)
+	if tip != "":
+		b.add_child(sanch_bubble(tip))
+	return b
+
+
+## Nomiin sanchiin jijig "yaria" (zuvluguu): huuhded daraagiin alhamyg engiin vgeer helne
+func sanch_bubble(text: String, tone := "info") -> Control:
+	var cols := {"info": Color("#3fb68b"), "warn": Color("#e9b949"), "ok": Color("#2f9d6f")}
+	var col: Color = cols.get(tone, cols["info"])
+	var p := PanelContainer.new()
+	var st := UI.box_style(Color("#f1faf4") if tone != "warn" else Color("#fff6dc"), 18, col, 2)
+	st.set_content_margin_all(12)
+	p.add_theme_stylebox_override("panel", st)
+	var h := UI.hbox(10)
+	p.add_child(h)
+	var face := PanelContainer.new()
+	var fs := UI.box_style(Color("#2f6b45"), 99, Color("#8fd6a8"), 2)
+	fs.set_corner_radius_all(999)
+	fs.set_content_margin_all(5)
+	face.add_theme_stylebox_override("panel", fs)
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	face.add_child(UIB.icon("gi/cowled", 24, Color("#e9f7ee")))
+	h.add_child(face)
+	var l := UI.label(text, 21, UI.INK, 800)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	return p
+
+
+## Asuult kartiin dood tald nuugdaad bsan -> garch irehed door ni gvilgene
+func card_scroll_bottom(target: Control = null) -> void:
+	var sc := card.get_child(0) as ScrollContainer
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if sc == null:
+		return
+	if target and is_instance_valid(target):
+		sc.scroll_vertical = int(maxf(target.position.y - 8.0, 0.0))   # asuultyn tolgoi deed tald
+	else:
+		sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
+
+
 ## Kartiig tseverleed shine aguulga oruulah (tuurshiltuud ashiglana)
 func card_clear() -> VBoxContainer:
 	set_meta("card_owner", null)   # circuit_bench ooroo dahin tavina
@@ -640,19 +784,9 @@ func open_station(id: String) -> void:
 		math_isle.open_cube()
 		return
 	var info := StationInfo.get_info(id)
-	var b := card_clear()
-	# area ni json-d angliar ("Motion & Speed Park") -> mongol ner (gazriin zurgiin AREA)
-	var area_mn: String = str(WorldMapV2.AREA.get(info.get("area", ""), [info.get("area", "")])[0])
-	b.add_child(UIB.label(("СТАНЦ %d · " % info.get("number", 0)) + area_mn.to_upper(), "InkOverline"))
-	b.add_child(UIB.label(info.get("title", ""), "InkH2"))
-	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
-	if info.has("hook"):
-		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
-	b.add_child(UI.label("Зорилго: " + info.get("objective", ""), 22, UI.BLUE2, 800))
-	var i := 1
-	for s in info.get("steps", []):
-		b.add_child(UI.label("%d. %s" % [i, s], 24, UI.INK, 700))
-		i += 1
+	var done := GameState.done_stations.has(id)
+	var b := quest_card(id, [done, done, done, done].slice(0, info.get("steps", []).size()), "",
+		"Зорилго: " + str(info.get("objective", "")))
 	if info.get("status", "") != "ready":
 		_soon_box(b, info)
 	var close := UI.ghost("Хаах", 26)
@@ -808,6 +942,8 @@ func zone_name(p: Vector3) -> String:
 
 func _process(_delta: float) -> void:
 	player.ext_move = joy.value if joy and not player.controls_locked else Vector2.ZERO
+	if bench_mode:
+		return
 	# butsaj irehed end garna (gazar deer baigaa uyiin bairlal)
 	if player.is_on_floor():
 		last_pos = player.global_position + Vector3(0, 0.3, 0)

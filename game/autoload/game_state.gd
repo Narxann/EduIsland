@@ -56,7 +56,8 @@ const CHARACTERS := [
 	{"id": "Barbarian", "name": "Уулын баатар", "rarity": "rare", "price": 160},
 	{"id": "Rogue_Hooded", "name": "Сүүдрийн судлаач", "rarity": "legendary", "price": 220},
 	# Shine dvrvvd (KayKit + oor ongo, scripts/char_style.gd). 2 er + 2 emegtei anhnaasaa songogdono.
-	{"id": "Narnaa", "name": "Нарнаа", "rarity": "common", "price": 0},
+	{"id": "Narnaa", "name": "Ухаалаг",   # 2026-12-25: hvnii ner bish (id hevereeree - save evdrehgvi)
+	  "rarity": "common", "price": 0},
 	{"id": "Star", "name": "Оддын судлаач", "rarity": "common", "price": 0},
 	{"id": "Ranger", "name": "Тал нутгийн аялагч", "rarity": "common", "price": 0},
 	{"id": "Engineer", "name": "Залуу инженер", "rarity": "common", "price": 200},

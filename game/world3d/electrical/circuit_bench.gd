@@ -24,12 +24,13 @@ const PARTS := {
 	"voltmeter": {"name": "Вольтметр", "r": 1.0e6, "col": Color("#2c8a4f")},
 }
 ## Bench bvriin tohirgoo (station_id -> ...). room = A-iin content (fizik bvleg 3).
+## 2026-12-25: "huvantsar savaa"-g hasav - huuhded stress ogdog, hereggvi alham (hereglegchiin sanal)
 const BENCHES := {
-	"circuit_1": {"parts": ["switch", "r9", "plastic", "ammeter", "voltmeter"], "room": [3, 2]},
-	"circuit_2": {"parts": ["switch", "r5", "r9", "r15", "ammeter", "plastic"], "room": [3, 3]},
-	"circuit_3": {"parts": ["switch", "rx", "ammeter", "voltmeter", "plastic"], "room": [3, 1]},
+	"circuit_1": {"parts": ["switch", "r9", "ammeter", "voltmeter"], "room": [3, 2]},
+	"circuit_2": {"parts": ["switch", "r5", "r9", "r15", "ammeter"], "room": [3, 3]},
+	"circuit_3": {"parts": ["switch", "rx", "ammeter", "voltmeter"], "room": [3, 1]},
 	# 4: 2 chiiden - neg chiiden -> zeregtsee 2 chiiden (V vvrend) -> niit gvideliig haritsuulna
-	"circuit_4": {"parts": ["switch", "bulb", "bulb", "ammeter", "plastic"], "room": []},
+	"circuit_4": {"parts": ["switch", "bulb", "bulb", "ammeter"], "room": []},
 }
 # uur: [ner, bairlal (bench local), tsuvaa uu]
 const SOCKETS := [
@@ -72,7 +73,7 @@ static func attach_all(world: Node, scr: Node) -> Array:
 		b.position = st.position - Vector3(0, 0, 1.9)
 		if st.station_used.is_connected(scr.open_station):
 			st.station_used.disconnect(scr.open_station)
-		st.station_used.connect(func(_id): b.open_card())
+		st.station_used.connect(func(_id): b.enter_bench())
 		out.append(b)
 	return out
 
@@ -89,6 +90,12 @@ func _ready() -> void:
 	_build_tray()
 	_restore()
 	simulate()
+	# ширээний 2.6 m dotor hamaagvi gazraas "Ширээнд суух" (tooirog ruu ochih shaardlagagvi)
+	var sit := BenchSit.new()
+	sit.bench = self
+	sit.position = Vector3(0.18, 0.8, -0.05)
+	_sphere_area(sit, 2.6)
+	add_child(sit)
 
 
 # ---------- sambar ----------
@@ -478,27 +485,24 @@ func reset_board() -> void:
 # ---------- karta: zorilgo, hemjilt, asuult ----------
 
 func open_card() -> void:
-	var b: VBoxContainer = screen.card_clear()
-	screen.set_meta("card_owner", self)
-	var info := StationInfo.get_info(station_id)
-	b.add_child(UI.label("Станц %d · %s" % [info.get("number", 0), info.get("title", "")], 32, UI.INK, 900))
-	# review: eheld tomyoo bish sonirhol tatah asuult ("hook") garna, zorilgo ni door jijigeer
-	if info.has("hook"):
-		b.add_child(UI.label(str(info["hook"]), 25, UI.INK, 800))
-	b.add_child(UI.label(info.get("objective", ""), 20, UI.BLUE2, 700))
-	var i := 1
-	for s in info.get("steps", []):
-		b.add_child(UI.label("%d. %s" % [i, s], 22, UI.INK, 700))
-		i += 1
+	# v3 quest karta: alham bvr helheenii tolovoos AVTOMAT ✔
+	var closed: bool = state.get("closed", false)
 	var I: float = state.get("I", 0.0)
-	b.add_child(UI.label("Одоо: %s · I = %.2f А" % ["битүү" if state.get("closed", false) else "задгай", I], 22, UI.QUIET, 800))
+	var flags := _flags()
+	var meas := "Хэлхээ %s · I = %.2f А" % ["битүү ✓" if closed else "задгай", I]
+	if station_id == "circuit_3" and closed:
+		meas += " · U = %.2f В" % float(state.get("U_B", 0.0))
+	var tip := str(state.get("warn", ""))
+	if tip == "" and _question().is_empty():
+		tip = _todo_text() if seated else "Ширээнд суугаад (E) эд ангийг дарж аваад үүр дээр дарж тавиарай."
+	var b: VBoxContainer = screen.quest_card(station_id, flags, meas, tip)
+	screen.set_meta("card_owner", self)
 	if station_id == "circuit_2" and not readings.is_empty():
 		for r in readings:
 			b.add_child(UI.label("R = %d Ом  →  I = %.2f А" % [int(r["R"]), r["I"]], 22, UI.INK, 800))
 	var q := _question()
-	if q.is_empty():
-		b.add_child(UI.label(_todo_text(), 22, Color("#8a5a00"), 800))
-	else:
+	var qi := b.get_child_count()
+	if not q.is_empty():
 		session.ask(b, "physics-w3d-%s-%d" % [station_id, Time.get_ticks_msec() % 100000], q["text"], q["opts"], q["answer"], q["hints"], q["expl"], func(res):
 			var room: Array = cfg["room"]
 			if room.size() == 2:
@@ -506,25 +510,53 @@ func open_card() -> void:
 			GameState.mark_station_done(station_id)
 			AudioManager.play("success")
 			screen.update_objective(), q.get("why", []))
+		screen.card_scroll_bottom(b.get_child(qi))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	b.add_child(row)
 	var reset := UI.ghost("Самбар цэвэрлэх", 22)
 	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reset.pressed.connect(func():
-		if screen.player.carried != null and screen.player.carried.get_parent() != self:
-			screen.toast("Гартаа барьсан эд ангиа эхлээд тавь.")
-			return
+		_held = null
 		reset_board()
-		screen.card_close())
+		_update_hand()
+		_q_ready = false
+		open_card())
 	row.add_child(reset)
-	var close := UI.ghost("Хаах", 22)
+	var close := UI.ghost("Ширээнээс гарах" if seated else "Хаах", 22)
 	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	close.pressed.connect(screen.card_close)
+	close.pressed.connect(func(): exit_bench() if seated else screen.card_close())
 	row.add_child(close)
+	if not seated:
+		var sit := UI.primary("Ширээнд суух · хэлхээ угсрах")
+		sit.pressed.connect(enter_bench)
+		b.add_child(sit)
+
+
+## Quest kartiin alham bvriin ✔ (stations.json-ii steps-tei ijil daraalal)
+func _flags() -> Array:
+	var closed: bool = state.get("closed", false)
+	var done := GameState.done_stations.has(station_id)
+	match station_id:
+		"circuit_1":
+			return [kind_at("A") == "switch", kind_at("M") == "ammeter", kind_at("B") == "r9", (closed and _slot_of("ammeter") != "") or done]
+		"circuit_2":
+			return [kind_at("A") == "switch" and kind_at("M") == "ammeter", readings.size() >= 1 or done, readings.size() >= 2 or done, done]
+		"circuit_3":
+			var base: bool = kind_at("A") == "switch" and kind_at("M") == "ammeter" and kind_at("B") == "rx"
+			return [base or done, kind_at("V") == "voltmeter" or done, kind_at("V") == "voltmeter" or done, (base and closed and kind_at("V") == "voltmeter") or done]
+		"circuit_4":
+			return [bulb_readings.has("one") or done, kind_at("V") == "bulb" or done, bulb_readings.has("two") or done, done]
+	return []
 
 
 func _todo_text() -> String:
+	if station_id == "circuit_1":
+		var tips := ["Тавиураас «S» унтраалгыг дарж аваад A үүр дээр дар.", "Сайн байна! Одоо «A» амперметрийг M үүрэнд тавь.", "9 Ом-ын резисторыг B үүрэнд тавь.", "Бүгд байрандаа! Унтраалга (A үүр) дээр дарж асаа."]
+		var f := _flags()
+		for i in f.size():
+			if not f[i]:
+				return tips[i]
 	match station_id:
 		"circuit_2":
 			return "Дор хаяж 2 өөр резистортой хэлхээг битүүлж хэмж (одоо: %d)." % readings.size()
@@ -687,9 +719,7 @@ class PartPick extends Interactable:
 	var tile: Node3D
 
 	func prompt_text(player: Node) -> String:
-		if player.carried != null or tile.get_parent() is BoneAttachment3D:
-			return ""
-		return "Авах: " + str(PARTS[tile.get_meta("kind")]["name"])
+		return ""   # v3: zovhon shireenii gorimd (dar -> av)
 
 	func interact(player: Node) -> void:
 		bench.pick_part(player, tile)
@@ -700,12 +730,7 @@ class SocketPoint extends Interactable:
 	var key := "A"
 
 	func prompt_text(player: Node) -> String:
-		var k := bench.kind_at(key)
-		if player.carried != null and player.carried.has_meta("kind") and k == "":
-			return "%s үүрэнд тавих" % key
-		if player.carried == null and k == "switch":
-			return "Унтраалга " + ("унтраах" if bench.switch_on else "асаах")
-		return ""
+		return ""   # v3: zovhon shireenii gorimd
 
 	func interact(player: Node) -> void:
 		if player.carried != null:
@@ -713,3 +738,237 @@ class SocketPoint extends Interactable:
 		elif bench.kind_at(key) == "switch":
 			player.play_action("Interact", 0.3)
 			bench.toggle_switch()
+
+
+class BenchSit extends Interactable:
+	var bench: CircuitBench
+
+	func prompt_text(player: Node) -> String:
+		if bench.seated or player.carried != null:
+			return ""
+		return "Ширээнд суух · хэлхээ угсрах"
+
+	func interact(player: Node) -> void:
+		bench.enter_bench()
+
+
+# ======================================================================
+# v3 ШИРЭЭНИЙ ГОРИМ (2026-12-25, hereglegchiin sanal)
+# Omno ni: kamer aravaas hana harj sambar haragdahgvi, gartaa barisan ed angi haragdahgvi,
+# zovhon hooson vvrend tavina (buruu yum avbal gatsna), kart neehiin tuld toirog dotor orno.
+# Odoo: E -> kamer sambaryg deeres harna. Ed angi deer DAR = av, vvr deer DAR = tav,
+#   vvr deer ed angi baival SOLINO, taviur/hooson gazar deer DAR = butsaana. Barisan yum kursoryg dagana.
+# ======================================================================
+var seated := false
+var _cam: Camera3D
+var _ui: Control
+var _held: Node3D = null
+var _hand_name: Label
+var _hand_icon: ColorRect
+var _mouse := Vector2(-1, -1)
+const PICK_PX := 64.0     # dars tseg ed angi/vvrees hed pixel dotor baival songogdono
+
+
+func enter_bench() -> void:
+	if seated or screen == null:
+		return
+	seated = true
+	var pl = screen.player
+	pl.controls_locked = true
+	pl.velocity = Vector3.ZERO
+	_cam = Camera3D.new()
+	_cam.fov = 46
+	add_child(_cam)
+	# sambar zuun tald (baruun tald kart) -> harah tseg baruun tiish shiljsen
+	var target := to_global(Vector3(0.66, 0.78, 0.16))
+	_cam.global_position = to_global(Vector3(0.66, 3.05, 1.55))
+	_cam.look_at(target, Vector3.UP)
+	_cam.make_current()
+	screen.set_world_hud(false)
+	_build_ui()
+	open_card()
+	AudioManager.play("open", -8.0)
+
+
+func exit_bench() -> void:
+	if not seated:
+		return
+	if _held:
+		_put_home(_held)
+		_held = null
+		simulate()
+		_save()
+	seated = false
+	if _ui:
+		_ui.queue_free()
+	if _cam:
+		_cam.queue_free()
+	screen.player.camera.make_current()
+	screen.set_world_hud(true)
+	screen.card_close()
+
+
+func _build_ui() -> void:
+	_ui = Control.new()
+	_ui.name = "BenchUI"
+	_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ui.mouse_filter = Control.MOUSE_FILTER_STOP
+	screen.add_child(_ui)
+	screen.move_child(screen.card, -1)   # kart deer ni dargdana
+	_ui.gui_input.connect(_on_gui)
+	# zuun deed: garah
+	var back := UIB.button("Ширээнээс гарах", "Ghost", "lucide/chevron-left")
+	back.position = Vector2(24, 96)
+	back.custom_minimum_size = Vector2(0, 52)
+	back.pressed.connect(exit_bench)
+	_ui.add_child(back)
+	# zuun dood: "Гарт" - yu barisan ni tod haragdana
+	var hp := PanelContainer.new()
+	var hs := UI.box_style(Color(0.05, 0.11, 0.17, 0.9), 18, Color("#e9b949"), 2)
+	hs.set_content_margin_all(12)
+	hp.add_theme_stylebox_override("panel", hs)
+	hp.anchor_top = 1.0
+	hp.anchor_bottom = 1.0
+	hp.offset_left = 24
+	hp.offset_top = -150
+	hp.offset_bottom = -24
+	hp.offset_right = 380
+	var hv := UI.vbox(4)
+	hp.add_child(hv)
+	hv.add_child(UI.label("ГАРТ", 16, Color("#f2cf73"), 900))
+	var hh := UI.hbox(10)
+	hv.add_child(hh)
+	_hand_icon = ColorRect.new()
+	_hand_icon.custom_minimum_size = Vector2(36, 36)
+	hh.add_child(_hand_icon)
+	_hand_name = UI.label("", 24, Color.WHITE, 900)
+	_hand_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hh.add_child(_hand_name)
+	hv.add_child(UI.label("Үүр дээр дарж тавь · тавиур дээр дарвал буцна", 16, UI.ON_GLASS_SUB, 700))
+	_ui.add_child(hp)
+	_update_hand()
+
+
+func _update_hand() -> void:
+	if _hand_name == null:
+		return
+	if _held:
+		var k: String = _held.get_meta("kind")
+		_hand_name.text = str(PARTS[k]["name"])
+		_hand_icon.color = PARTS[k]["col"]
+		_hand_icon.visible = true
+	else:
+		_hand_name.text = "Хоосон — эд анги дээр дар"
+		_hand_icon.visible = false
+
+
+func _on_gui(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		_mouse = e.position
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		_mouse = e.position
+		click_at(e.position)
+
+
+## Delgetsiin tseg -> oir ed angi/vvr (pixel zaigaar: jijig ed angi deer onoh hetsvv bish)
+func _nearest(pos: Vector2) -> Dictionary:
+	var best := {}
+	var bd := PICK_PX
+	for sk in SOCKETS:
+		var d := _cam.unproject_position(to_global(sk[1])).distance_to(pos)
+		if d < bd:
+			bd = d
+			best = {"socket": sk[0]}
+	for t in _tiles:
+		if t == _held or _slot_of_tile(t) != "":
+			continue
+		var d2 := _cam.unproject_position(t.global_position).distance_to(pos)
+		if d2 < bd:
+			bd = d2
+			best = {"tile": t}
+	return best
+
+
+func _slot_of_tile(t: Node3D) -> String:
+	for k in slots:
+		if slots[k] == t:
+			return k
+	return ""
+
+
+## Neg darals: av / tav / soli / butsaa / untraalga
+func click_at(pos: Vector2) -> void:
+	var hit := _nearest(pos)
+	if hit.has("tile"):
+		var t: Node3D = hit["tile"]
+		if _held:
+			_put_home(_held)
+		_hold(t)
+	elif hit.has("socket"):
+		var key: String = hit["socket"]
+		var cur: Node3D = slots[key]
+		if _held:
+			var h := _held
+			_held = null
+			if cur:
+				slots[key] = null
+				if cur.get_meta("kind") == "switch":
+					switch_on = false
+			_place(h, key)
+			if cur:
+				_hold(cur)   # solih: omnoh ni gart orno
+		elif cur:
+			if cur.get_meta("kind") == "switch":
+				toggle_switch()
+				return
+			slots[key] = null
+			_hold(cur)
+	elif _held:
+		_put_home(_held)
+		_held = null
+	else:
+		return
+	AudioManager.play("click", -10.0)
+	_update_hand()
+	simulate()
+	_save()
+	_after_change()
+
+
+func _hold(t: Node3D) -> void:
+	for k in slots:
+		if slots[k] == t:
+			slots[k] = null
+			if t.get_meta("kind") == "switch":
+				switch_on = false
+	_held = t
+	t.scale = Vector3.ONE * 1.35
+	_update_hand()
+
+
+func _place(t: Node3D, key: String) -> void:
+	var pos: Vector3 = SOCKETS.filter(func(x): return x[0] == key)[0][1]
+	t.position = pos
+	t.rotation = Vector3.ZERO
+	t.scale = Vector3.ONE
+	slots[key] = t
+
+
+func _put_home(t: Node3D) -> void:
+	t.position = t.get_meta("home")
+	t.rotation = Vector3.ZERO
+	t.scale = Vector3.ONE
+
+
+func _physics_process(_d: float) -> void:
+	# barisan ed angi kursoryg dagaj sambaraas 12 sm deer hovono
+	if not seated or _held == null or _cam == null or _mouse.x < 0:
+		return
+	var o := _cam.project_ray_origin(_mouse)
+	var n := _cam.project_ray_normal(_mouse)
+	var y := to_global(Vector3(0, 0.92, 0)).y
+	if absf(n.y) < 0.001:
+		return
+	var t := (y - o.y) / n.y
+	if t > 0:
+		_held.global_position = o + n * t
